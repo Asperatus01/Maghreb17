@@ -1,4 +1,6 @@
 #include "objects/chest_left.hpp"
+#include "main/shared_context.hpp"
+#include "main/asset_setter.hpp"
 #include <iostream>
 
 //bool ChestLeft::contains(const sf::Vector2f& pos) const {
@@ -72,6 +74,7 @@ void ChestLeft::setPosition(float x, float y) {
 }
 
 void ChestLeft::update(sf::Time dt) {
+	// Первая часть это открытие самого ларца
 	// Конвертируем в float (в секундах) — это стандарт для игровой логики
 	const float frameDt = dt.asSeconds();
 
@@ -92,16 +95,22 @@ void ChestLeft::update(sf::Time dt) {
 		// Обновляем указатель, который использует Entity::draw
 		setAnimationPointers(&m_spriteVect[m_currentFrameIndex]);
 
-		// Если дошли до последнего кадра — ларец открыт
-		if (m_currentFrameIndex == m_spriteVect.size() - 1) {
-			// Флаг уже стоит true, но можно добавить выдачу лута ровно один раз
-			if (!m_lootGiven && m_currentFrameIndex == static_cast<int>(m_spriteVect.size()) - 1) {
-				m_lootGiven = true;
-				std::cerr << "[EVENT] ChestLeft fully opened, loot given.\n";
-				// Тут логика выдачи предмета: m_context.m_aSetterPtr->m_obj.push_back(...)
-			}
+		// Проверка конца анимации
+		if (!m_lootGiven && !m_spriteVect.empty() &&
+			m_currentFrameIndex == static_cast<int>(m_spriteVect.size()) - 1) {
+
+			m_lootGiven = true;          // Флаг: лут выдан (логически)
+			m_needsLootSpawn = true;    // <-- НОВЫЙ ФЛАГ: "пожалуйста, создай меня в мире"
+
+			std::cerr << "[EVENT] ChestLeft animation finished, loot flag set.\n";
 		}
 	}
+}
+
+void ChestLeft::draw(sf::RenderTarget& target) const {
+	sf::Sprite drawSprite = m_spriteVect[m_currentFrameIndex];
+	drawSprite.setPosition(m_position);
+	target.draw(drawSprite);
 }
 
 

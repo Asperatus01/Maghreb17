@@ -6,6 +6,8 @@
 #include <unordered_map>
 #include "ai/direction.hpp"
 
+class AnimationHolder;
+
 class Animator {
 public:
 	struct Animation {
@@ -34,6 +36,13 @@ public:
 
 
 	explicit Animator(sf::Sprite& sprite);
+
+	void loadItemAnimation(
+		const std::string& name,
+		const std::string& path,
+		int framesCount,
+		float fps,
+		bool loop);
 
 	Animation& createAnimation(std::string const& name,
 		unsigned int cols,
@@ -78,9 +87,9 @@ public:
 private:
 	sf::Sprite& m_sprite;
 	//sf::Time m_currentTime;  можно оставить, если он нужен отдельно, но не используй его для расчёта кадра
-
+	size_t m_currentFrame = 0;
 	float m_elapsedTime = 0.0f;     // вместо m_currentTime для расчёта кадров
-	size_t m_currentFrame = 0;      // индекс текущего кадра
+	
 
 	// Карта с анимациями "обобщённое имя" : "структура Animation"
 	std::unordered_map<std::string, Animation> m_animations;

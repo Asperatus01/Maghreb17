@@ -1,4 +1,5 @@
 #include "main/animator.hpp"
+#include "main/animation_holder.hpp"
 #include <cassert>
 #include <iostream>
 
@@ -9,6 +10,74 @@ Animator::Animator(sf::Sprite& sprite)
 	, m_endAnim(false)
 	, m_currentDirection(Direction::Down)  // <-- Только тут
 {
+}
+
+void Animator::loadItemAnimation(
+	const std::string& name,
+	const std::string& path,
+	int framesCount,
+	float fps,
+	bool loop
+)
+{
+	try {
+		// 1. Получаем текстуру
+		sf::Texture& textureRef = AssetManager::getTexture(path);
+
+		// 2. Считаем размер одного кадра (rows = 1 для предмета)
+		auto texSize = textureRef.getSize();
+		int frameWidth = static_cast<int>(texSize.x) / framesCount;
+		int frameHeight = static_cast<int>(texSize.y); // rows = 1
+
+		// 3. Создаём/получаем запись в мапе — как в твоём loadSingleAnimation
+		auto& anim = m_animations[name]; // это аналог createAnimation
+
+		// Заполняем данные анимации
+		anim.m_name = name;
+		//anim.m_texturePath = path;
+		anim.m_cols = static_cast<unsigned int>(framesCount);
+		anim.m_rows = 1u;
+		anim.m_fps = fps;
+		anim.m_looping = loop;
+		anim.m_frameSize = { frameWidth, frameHeight };
+
+		// 4. Готовим полный список кадров (атлас)
+		const std::vector<sf::IntRect>& fullFrames = AssetManager::prepareAtlasFrames(
+			path,
+			sf::Vector2i(frameWidth, frameHeight),
+			framesCount,
+			1 // rows = 1 — однострочная анимация предмета
+		);
+
+		// Кладём кадры в структуру анимации в мапе
+		anim.m_frames = fullFrames;
+
+		if (anim.m_frames.empty()) {
+			std::cerr << "[Animator] Error: No frames generated for '" << name << "'\n";
+			return;
+		}
+
+		// 5. Сразу копируем кадры в локальный m_frames для проигрывания
+		//m_frames = anim.m_framesStorage;
+
+		// 6. Инициализируем состояние проигрывания
+		m_elapsedTime = 0.0f;
+		m_currentFrame = 0;
+		m_endAnim = false;
+
+		// 7. Настраиваем спрайт: текстура + первый кадр
+		m_sprite.setTexture(textureRef);
+		m_sprite.setTextureRect(anim.m_frames[0]);
+
+		switchAnimation(name);
+
+		std::cout << "[Animator] Loaded item animation: " << name
+			<< " (frames: " << framesCount
+			<< ", fps: " << fps << ")\n";
+	}
+	catch (const std::exception& e) {
+		std::cerr << "[ERROR] Failed to load item animation '" << name << "': " << e.what() << "\n";
+	}
 }
 
 Animator::Animation& Animator::createAnimation(std::string const& name,
@@ -94,6 +163,7 @@ void Animator::loadDirectionalAnimation(const std::string& name)
 
 	switchAnimation(&anim);
 }
+
 
 
 

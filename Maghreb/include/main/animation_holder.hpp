@@ -13,7 +13,9 @@ class AnimationHolder
 public:
 	AnimationHolder();
 	~AnimationHolder();
-
+	
+	// Загрузка всех анимаций выпадающих предметов
+	void loadItemAnimations();
 	// Переключить на нужную анимацию по ключу (sap, att, stand и т.д.)
 	void setActiveAnimation(const std::string& type);
 
@@ -25,22 +27,13 @@ public:
 	// В будущем сюда добавишь логику выбора в зависимости от экипировки.
 	void changeAnimationPackage();
 
+	void playAnimation(const std::string& type);
+
 	// Вернуть ссылку на спрайт, которым управляет этот держатель
 	sf::Sprite& getSprite();
 
 	// Вернуть ссылку на Animator, чтобы обновлять кадры
 	Animator& getAnimator();
-
-private:
-	sf::Sprite m_sprite;
-	Animator m_animator;
-
-	// Мапы для хранения данных по каждой анимации
-	std::unordered_map<std::string, sf::Texture*> m_textures;
-	std::unordered_map<std::string, std::vector<sf::IntRect>> m_framesMap;
-
-	// Текущий активный тип
-	std::string m_currentType;
 
 	// Загрузка одной анимации
 	void loadSingleAnimation(
@@ -59,4 +52,16 @@ private:
 		int framesCount,                // 14
 		float fps,                      // 12.0
 		bool loop);
+
+private:
+	sf::Sprite m_sprite;
+	Animator m_animator;
+
+	// Мапы для хранения данных по каждой анимации
+	std::unordered_map<std::string, sf::Texture*> m_textures;
+	std::unordered_map<std::string, std::vector<sf::IntRect>> m_framesMap;
+
+	// Текущий активный тип
+	std::string m_currentType;
+
 };

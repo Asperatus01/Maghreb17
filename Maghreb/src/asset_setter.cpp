@@ -2,11 +2,13 @@
 #include "entities/entity.hpp"
 #include <iostream>
 #include <algorithm>
-#include <objects/landscape.hpp>
-#include <objects/column.hpp>
-#include <objects/broken_column.hpp>
-#include <objects/chest_left.hpp>
-#include <objects/chest_right.hpp>
+#include <random>
+#include "objects/landscape.hpp"
+#include "objects/column.hpp"
+#include "objects/broken_column.hpp"
+#include "objects/chest_left.hpp"
+#include "objects/chest_right.hpp"
+#include "objects/hunter_bow.hpp"
 
 static constexpr float kTileSize = 32.f;
 
@@ -100,9 +102,28 @@ void AssetSetter::setLandscape() {
 
 
 void AssetSetter::setObject() {
+	// Эти две строки выполняются ТОЛЬКО при первом вызове функции.
+	// Дальше они просто используют уже готовый генератор.
+	static std::mt19937 rng(std::random_device{}());
+	static std::uniform_real_distribution<float> distX(-50.f, -20.f); // всегда влево
 	if (m_context.m_currentMap == 0) {
-		m_obj.push_back(std::make_unique<ChestLeft>(m_context, L"Ларец_левый"));
-		setEntity(m_obj.back(), 35, 37);
+		/*m_obj.push_back(std::make_unique<ChestLeft>(m_context, L"Ларец_левый"));
+		setEntity(m_obj.back(), 35, 37);*/
+
+		/*auto chest = std::make_unique<ChestLeft>(m_context, L"Ларец_левый");
+		chest->setLoot(std::make_unique<HunterBow>(m_context));
+		m_obj.push_back(std::move(chest));
+		setEntity(m_obj.back(), 35, 37); */
+		////////////////////////////////
+		auto chest = std::make_unique<ChestLeft>(m_context, L"Ларец_левый");
+		sf::Vector2i spawnPos(35, 37);
+		auto loot = std::make_unique<HunterBow>(m_context);
+		loot->setPositionTile(spawnPos); // <-- ставим позицию вручную
+		loot->setVelocity({ distX(rng), 0.f }); // вылет со смещение случайно влево
+		chest->setLoot(std::move(loot));
+		m_obj.push_back(std::move(chest));
+		setEntity(m_obj.back(), spawnPos.x, spawnPos.y);
+		////////////////////////////////////////////
 
 		m_obj.push_back(std::make_unique<ChestRight>(m_context, L"Ларец_правый"));
 		setEntity(m_obj.back(), 45, 42);

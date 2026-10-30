@@ -3,72 +3,81 @@
 #include <algorithm>
 #include <iostream>
 
-static const sf::SoundBuffer* getSoundBufferStub(const std::string&) {
-	static sf::SoundBuffer dummy;
-	return &dummy;
+SoundPlayer::SoundPlayer(size_t poolSize) {
+	m_pool.reserve(poolSize);
+	for (size_t i = 0; i < poolSize; ++i) {
+		m_pool.emplace_back();
+	}
+
+	// Инициализация мапы буферов (лениво: при первом play)
+	// Можно вообще не заполнять здесь, а делать это в getBufferFor
 }
 
-const sf::SoundBuffer* getAssetBuffer(const std::string& path) {
-	static const sf::SoundBuffer& buffer = AssetManager::getSoundBuffer(path);
-	return &buffer;
-}
+const sf::SoundBuffer* SoundPlayer::getBufferFor(SoundEffect effect){
+	auto it = m_soundBuffers.find(effect);
+	if (it != m_soundBuffers.end() && it->second) {
+		return it->second;
+	}
 
+	const char* path = nullptr;
+	switch (effect) {
+	case SoundEffect::walk1:       path = "res/sound/player/walk1.wav"; break;
+	case SoundEffect::bfire:        path = "res/sound/player/bfire.wav"; break;
+	case SoundEffect::damage_player: path = "res/sound/player/damage_player.wav"; break;
+	case SoundEffect::bhit1:        path = "res/sound/player/bhit1.wav"; break;
+	case SoundEffect::flipbow:      path = "res/sound/items/flipbow.wav"; break;
+	default: return nullptr;
+	}
 
-SoundPlayer::SoundPlayer() {
-	m_soundBuffers[SoundEffect::walk1] = getAssetBuffer("res/sound/player/walk1.wav");
-	m_soundBuffers[SoundEffect::bfire] = getAssetBuffer("res/sound/player/bfire.wav");
-	m_soundBuffers[SoundEffect::damage_player] = getAssetBuffer("res/sound/player/damage_player.wav");
-	m_soundBuffers[SoundEffect::bhit1] = getAssetBuffer("res/sound/player/bhit1.wav");
+	try {
+		const sf::SoundBuffer& bufferRef = AssetManager::getSoundBuffer(path);
+		// Вставляем через insert/emplace, без operator[]
+		m_soundBuffers.emplace(effect, &bufferRef);
+		return &bufferRef;
+	}
+	catch (const std::exception& e) {
+		std::cerr << "[Sound] Failed to load effect " << static_cast<int>(effect) << ": " << e.what() << "\n";
+		return nullptr;
+	}
 }
 
 void SoundPlayer::play(SoundEffect effect) {
-	auto it = m_soundBuffers.find(effect);
-	if (it == m_soundBuffers.end() || !it->second) {
-		return; // или лог ошибки
-	}
+	const sf::SoundBuffer* buffer = getBufferFor(effect);
+	if (!buffer) return;
 
-	const sf::SoundBuffer* buffer = it->second;
+	sf::Sound& sound = m_pool[m_nextIndex];
+	sound.setBuffer(*buffer);
+	sound.play();
 
-	// Ищем свободный Sound (не в состоянии Playing)
-	auto freeIt = std::find_if(m_playingSounds.begin(), m_playingSounds.end(),
-		[](const sf::Sound& s) { return s.getStatus() != sf::Sound::Playing; });
-
-	if (freeIt != m_playingSounds.end()) {
-		freeIt->setBuffer(*buffer);
-		freeIt->play();
-	}
-	else {
-		// Пул закончился — добавляем новый
-		m_playingSounds.emplace_back();
-		m_playingSounds.back().setBuffer(*buffer);
-		m_playingSounds.back().play();
+	m_nextIndex++;
+	if (m_nextIndex >= m_pool.size()) {
+		m_nextIndex = 0; // зацикливаем: перезаписываем старые звуки
 	}
 }
 
-void SoundPlayer::play(const std::string& filename) {
-	const sf::SoundBuffer* buffer = getAssetBuffer(filename);
-	if (!buffer) {
-		return;
-	}
+void SoundPlayer::play(const std::string& path) {
+	try {
+		const sf::SoundBuffer& bufferRef = AssetManager::getSoundBuffer(path);
+		const sf::SoundBuffer* buffer = &bufferRef;
 
-	auto freeIt = std::find_if(m_playingSounds.begin(), m_playingSounds.end(),
-		[](const sf::Sound& s) { return s.getStatus() != sf::Sound::Playing; });
+		sf::Sound& sound = m_pool[m_nextIndex];
+		sound.setBuffer(*buffer);
+		sound.play();
 
-	if (freeIt != m_playingSounds.end()) {
-		freeIt->setBuffer(*buffer);
-		freeIt->play();
+		m_nextIndex++;
+		if (m_nextIndex >= m_pool.size()) {
+			m_nextIndex = 0;
+		}
 	}
-	else {
-		m_playingSounds.emplace_back();
-		m_playingSounds.back().setBuffer(*buffer);
-		m_playingSounds.back().play();
+	catch (const std::exception& e) {
+		std::cerr << "[Sound] Failed to play from path: " << path << " - " << e.what() << "\n";
 	}
 }
 
 void SoundPlayer::removeStoppedSounds() {
-	auto newEnd = std::remove_if(m_playingSounds.begin(), m_playingSounds.end(),
-		[](const sf::Sound& s) {
-		return s.getStatus() == sf::Sound::Stopped;
-	});
-	m_playingSounds.erase(newEnd, m_playingSounds.end());
+	// Оставляем только если реально нужно (например, для длинных звуков)
+	auto newEnd = std::remove_if(m_pool.begin(), m_pool.end(),
+		[](const sf::Sound& s) { return s.getStatus() == sf::Sound::Stopped; });
+	m_pool.erase(newEnd, m_pool.end());
+	m_nextIndex = 0;
 }

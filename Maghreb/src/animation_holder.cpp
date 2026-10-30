@@ -8,7 +8,7 @@ AnimationHolder::AnimationHolder()
 	, m_animator(m_sprite)
 {
 	// Конструктор только инициализирует и делегирует загрузку
-	//changeAnimationPackage();
+	changeAnimationPackage();
 }
 
 AnimationHolder::~AnimationHolder()
@@ -66,7 +66,7 @@ void AnimationHolder::loadSingleAnimation(
 		anim.m_cols = static_cast<unsigned int>(cols);
 		anim.m_rows = static_cast<unsigned int>(rows);
 
-		// 4. Готовим полный список кадров (атлас) и сохраняем его
+		// 4. Готовим полный список координат кадров (атлас) на текстуре и сохраняем его
 		const std::vector<sf::IntRect>& fullFrames = AssetManager::prepareAtlasFrames(
 			path,
 			sf::Vector2i(frameWidth, frameHeight),
@@ -99,6 +99,92 @@ void AnimationHolder::loadSimpleAnimation(
 	loadSingleAnimation(name, path, framesCount, 1, fps, loop);
 }
 
+void AnimationHolder::loadItemAnimations()
+{
+	std::cout << "[AnimationHolder] Loading ITEM animations...\n";
+
+	// 1. Анимация вылета/падения топора
+	loadSimpleAnimation("axe", "res/items/axe.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("axe");
+	loadSimpleAnimation("bottle_red", "res/items/bottle_red.png", 15, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("bottle_red");
+	loadSimpleAnimation("bow", "res/items/bow.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("bow");
+	// Анимация короны
+	loadSimpleAnimation("crownf", "res/items/crownf.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("crownf");
+	loadSimpleAnimation("fbook", "res/items/fbook.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("fbook");
+	loadSimpleAnimation("fbow", "res/items/fbow.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("fbow");
+	// Анимация пузырька жизни
+	loadSimpleAnimation("fbttle", "res/items/fbttle.png", 16, 14.0f, false);
+	//m_animator.loadDirectionalAnimation("fbttle");
+	// Анимация пузырька манны
+	loadSimpleAnimation("fbttlebb", "res/items/fbttlebb.png", 16, 14.0f, false);
+	//m_animator.loadDirectionalAnimation("fbttlebb");
+	// Анимация пузырька выносливости
+	loadSimpleAnimation("fbttlebl", "res/items/fbttlebl.png", 16, 14.0f, false);
+	//m_animator.loadDirectionalAnimation("fbttlebl");
+	// Анимация пузырька жизни
+	loadSimpleAnimation("fbttlebr", "res/items/fbttlebr.png", 16, 14.0f, false);
+	//m_animator.loadDirectionalAnimation("fbttlebr");
+	// Восстановление жизни и маны
+	loadSimpleAnimation("fbttleby", "res/items/fbttleby.png", 16, 14.0f, false);
+	//m_animator.loadDirectionalAnimation("fbttleby");
+	loadSimpleAnimation("fbttledb", "res/items/fbttledb.png", 16, 14.0f, false);
+	//m_animator.loadDirectionalAnimation("fbttlebd");
+	loadSimpleAnimation("fbttledy", "res/items/fbttledy.png", 16, 14.0f, false);
+	//m_animator.loadDirectionalAnimation("fbttledy");
+	// Пустой пузырёк
+	loadSimpleAnimation("fbttlewh", "res/items/fbttlewh.png", 16, 14.0f, false);
+	//m_animator.loadDirectionalAnimation("fbttlewh");
+	// Анимация продвинутого жезла
+	loadSimpleAnimation("flazstaf", "res/items/flazstaf.png", 8, 8.0f, false);
+	//m_animator.loadDirectionalAnimation("flazstaf");
+	// Тяжёлая броня
+	loadSimpleAnimation("FPlateAr", "res/items/FPlateAr.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("FPlateAr");
+	// Анимация денег
+	loadSimpleAnimation("goldflip", "res/items/goldflip.png", 10, 10.0f, false);
+	//m_animator.loadDirectionalAnimation("goldflip");
+	// Металлический шлем
+	loadSimpleAnimation("helmet", "res/items/helmet.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("helmet");
+	// Лёгкая броня
+	loadSimpleAnimation("larmor", "res/items/larmor.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("larmor");
+	// Анимация булавы
+	loadSimpleAnimation("mace", "res/items/mace.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("mace");
+	// Несколько пузырьков маны
+	loadSimpleAnimation("manaflip", "res/items/manaflip.png", 15, 15.0f, false);
+	//m_animator.loadDirectionalAnimation("manaflip");
+	// Анимация кольца
+	loadSimpleAnimation("ring", "res/items/ring.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("ring");
+	// Анимация свитка
+	loadSimpleAnimation("scroll", "res/items/scroll.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("scroll");
+	// Анимация треугольного щита
+	loadSimpleAnimation("shield", "res/items/shield.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("shield");
+	// Простой жезл
+	loadSimpleAnimation("staff", "res/items/staff.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("staff");
+	// Анимация меча
+	loadSimpleAnimation("swrdflip", "res/items/swrdflip.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("swrdflip");
+	// Анимация круглого щита
+	loadSimpleAnimation("wshield", "res/items/wshield.png", 13, 12.0f, false);
+	//m_animator.loadDirectionalAnimation("wshield");
+
+	// По умолчанию ставим "idle", чтобы при создании объекта не было пустого спрайта
+	setActiveAnimation("bow");
+
+	std::cout << "[AnimationHolder] ITEM animations loaded.\n";
+}
+
 void AnimationHolder::setActiveAnimation(const std::string& type)
 {
 	auto it = m_textures.find(type);
@@ -114,6 +200,25 @@ void AnimationHolder::setActiveAnimation(const std::string& type)
 	m_sprite.setTexture(*it->second, true);
 
 }
+
+void AnimationHolder::playAnimation(const std::string& type)
+{
+	// 1. Сначала переключаем состояние внутри Animator (СБРОС КАДРА!)
+	if (!m_animator.switchAnimation(type)) {
+		std::cerr << "[ERROR] Animation '" << type << "' not found in Animator!\n";
+		return;
+	}
+
+	// 2. Теперь ставим правильную текстуру (на случай, если она другая)
+	auto it = m_textures.find(type);
+	if (it != m_textures.end()) {
+		m_sprite.setTexture(*it->second, true);
+	}
+	else {
+		std::cerr << "[WARNING] Texture for '" << type << "' not found, but animation switched.\n";
+	}
+}
+
 
 std::string AnimationHolder::getCurrentType() const
 {

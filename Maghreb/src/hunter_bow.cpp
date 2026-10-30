@@ -1,7 +1,8 @@
-#include <objects/hunter_bow.hpp>
-#include <objects/sprite_effect.hpp>
+#include "objects/hunter_bow.hpp"
+#include "objects/sprite_effect.hpp"
+#include "main/shared_context.hpp"
 
-HunterBow::HunterBow(SharedContext& context) : Bow(context)
+HunterBow::HunterBow(SharedContext& context) : Bow(context), m_context(context), m_animator(m_sprite)
 {
 	auto stats = getItemStats();
 	m_name = L"Hunter bow";
@@ -44,8 +45,52 @@ HunterBow::HunterBow(SharedContext& context) : Bow(context)
 		&m_redSprite,
 		&m_primarySprite
 	);
-	
+
+	m_animator.loadItemAnimation("bow", "res/items/bow.png", 13, 12.0f, false);
 }
+
+void HunterBow::update(sf::Time const dt) {
+	// Сначала обновляем анимацию — чтобы getCurrentFrame() был актуальным
+	m_animator.update(dt);
+
+	// Логика звука: играем ровно на 2-м кадре, только один раз за цикл анимации
+	if (m_animator.getCurrentFrame() == 2 && !m_hasPlayedSound) {
+		if (m_context.m_soundPlayerPtr) {
+			// Вариант А: если у тебя уже есть enum для этого звука
+			// m_context.m_soundPlayerPtr->play(SoundEffect::flipbow); 
+
+			// Вариант Б: играем по пути (самый простой, пока нет enum)
+			m_context.m_soundPlayerPtr->play("res/sound/items/flipbow.wav");
+		}
+		// Помечаем, что звук уже сработал в этой анимации
+		m_hasPlayedSound = true;
+	}
+	// КРИТИЧЕСКИ ВАЖНО: сброс флага, когда анимация доходит до конца.
+	// Иначе при следующем броске звук не проиграется.
+	if (m_animator.getEndAnim()) {
+		m_hasPlayedSound = false;
+		// --- СТОП ПО ОКОНЧАНИЮ АНИМАЦИИ ---
+		m_velocity = { 0.f, 0.f }; // гасим движение
+
+		// Тут можно дополнительно сбросить аниматор в начало, если нужно:
+		// m_animator.reset(); 
+	}
+}
+
+
+void HunterBow::draw(sf::RenderTarget& target) const {
+	sf::Sprite drawSprite = m_sprite;          // копия, чтобы не ломать оригинал
+	drawSprite.setPosition(m_position);        // позиция из Entity
+	target.draw(drawSprite);
+
+	// --- ОТРИСОВКА ОБВОДКИ (outline) ---
+	if (m_outline && m_strokeSpritePtr) {
+		sf::Sprite outlineSprite = *m_strokeSpritePtr;
+		outlineSprite.setPosition(m_position);
+		target.draw(outlineSprite);
+	}
+}
+
 
 HunterBow::~HunterBow() {}
 

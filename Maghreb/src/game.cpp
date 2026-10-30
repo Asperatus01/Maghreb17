@@ -79,6 +79,9 @@ Game::Game(SharedContext& context)
 
 	// 6. Запоминаем невладеющие указатели для быстрого доступа внутри Game
 	m_tileManager = m_context.m_tileManagerPtr;
+
+	// Загружаем все анимации предметов
+	//m_context.m_itemAnimHolderPtr->loadItemAnimations();
 	
 
 	// Загрузка шрифта
@@ -320,13 +323,34 @@ void Game::update(sf::Time const& deltaTime) {
 
 	m_view.setCenter(centerX, centerY);
 
-	for (auto& obj : m_context.m_assetSetterPtr->m_obj) {
-		if (obj) {
-			obj->update(deltaTime); // Сюда приходит sf::Time, и у ChestLeft вызывается правильный override
+	auto& objects = m_context.m_assetSetterPtr->m_obj;
+
+	// --- ПРОХОД 1: ОБНОВЛЕНИЕ ВСЕХ ОБЪЕКТОВ ---
+	for (auto& ptr : objects) {
+		if (ptr) {
+			ptr->update(deltaTime);  // <--- ВОТ ЗДЕСЬ обновляется и лут тоже!
 		}
 	}
 
+	// --- ПРОХОД 2: СПАВН ЛУТА ---
+	for (size_t i = 0; i < objects.size(); ++i) {
+		auto& ptr = objects[i];
+
+		if (!ptr || !ptr->m_needsLootSpawn) {
+			continue;
+		}
+
+		auto loot = ptr->releaseLoot();
+		ptr->m_needsLootSpawn = false;
+
+		if (loot) {
+			objects.push_back(std::move(loot));  // <-- тут лут добавляется в вектор objects
+			Entity* droppedItem = objects.back().get();
+			droppedItem->setAnimated(true);
+		}
+	}
 }
+
 
 
 void Game::draw() {

@@ -83,7 +83,7 @@ void Entity::getSprite(
 	}
 }
 
-void Entity::getAnimation(
+void Entity::getAnimationData(
 	const std::string& texturePath,
 	unsigned int frameCol,
 	unsigned int frameRow,
@@ -161,35 +161,22 @@ void Entity::use() {
 
 
 void Entity::draw(sf::RenderTarget& target) const {
-	// 1. Рисуем сам спрайт
-	if (m_outputSpritePtr) {
-		target.draw(*m_outputSpritePtr);
-	}
-
-	// 2. Отладочная отрисовка хитбокса
-	// Используем макрос. В Debug-сборке он определен, в Release - нет.
+	// --- ОТЛАДКА: ХИТБОКС ---
 #ifdef DEBUG_DRAW_HITBOX
-	// Проверяем, включен ли режим отладки в контексте (дублируем логику на всякий случай)
 	if (m_context.m_debugMode) {
+		const sf::Vector2f pos = m_position;
 
-		// Получаем позицию спрайта. 
-		// ВАЖНО: Если ты меняешь позицию через m_position, а спрайт обновляешь отдельно,
-		// бери позицию из спрайта, чтобы не рассинхронизировать.
-		const sf::Vector2f pos = m_outputSpritePtr ? m_outputSpritePtr->getPosition() : sf::Vector2f(0, 0);
-
-		// Создаем прямоугольник хитбокса
 		sf::RectangleShape rect(sf::Vector2f(
 			static_cast<float>(m_solidArea.width),
 			static_cast<float>(m_solidArea.height)
 		));
 
-		// Сдвигаем его на позицию сущности + смещение внутри спрайта (m_solidArea.left/top)
 		rect.setPosition(pos.x + static_cast<float>(m_solidArea.left),
 			pos.y + static_cast<float>(m_solidArea.top));
 
 		rect.setFillColor(sf::Color::Transparent);
-		rect.setOutlineThickness(2.f);      // Чуть толще, чтобы было видно
-		rect.setOutlineColor(sf::Color::Yellow); // Яркий цвет для отладки
+		rect.setOutlineThickness(2.f);
+		rect.setOutlineColor(sf::Color::Yellow);
 
 		target.draw(rect);
 	}

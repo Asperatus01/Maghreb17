@@ -32,10 +32,10 @@ public:
 
 	// ƒл€ Projectile тоже лучше сделать unique_ptr, если они тоже создаютс€ через new
 	//std::vector<std::unique_ptr<Projectile>> m_projectiles;
-
-private:
-	// ¬озвращаем сырой указатель только дл€ логики позиционировани€, 
+    // ¬озвращаем сырой указатель только дл€ логики позиционировани€, 
 	// но храним внутри unique_ptr.
 	Entity* setEntity(std::unique_ptr<Entity>& entity, int tileX, int tileY);
+
+private:
 	SharedContext& m_context;
 };

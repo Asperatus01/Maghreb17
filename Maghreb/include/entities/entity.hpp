@@ -44,6 +44,16 @@ enum class EntityType {
 	type_interactive
 };
 
+enum class PotionEffect {
+	Health,
+	Mana,
+	Rebirth,
+	FullHealth,
+	FullMana,
+	FullRebirth
+};
+
+
 class Entity {
 public:
 	explicit Entity(SharedContext& context);
@@ -65,6 +75,17 @@ public:
 
 	// Если у тебя есть перегрузка с float x, y — тоже сделай её virtual
 	virtual void setPosition(float x, float y) { m_position = { x, y }; };
+
+	// Начальная установка позиции в тайлах
+	virtual void setPositionTile(const sf::Vector2i& pos) {
+		sf::Vector2f output{ pos.x * 32.0f, pos.y * 32.0f };
+		m_position = output;
+	};
+
+	// Начальная установка позиции в тайлах
+	virtual void setPositionTile(int x, int y) { m_position = { x * 32.0f, y * 32.0f }; };
+
+	void setVelocity(sf::Vector2f v) { m_velocity = v; }
 
 
 	sf::FloatRect getSolidArea() const { return m_solidArea;	}
@@ -107,6 +128,10 @@ public:
 
 	void setOpened(bool value) { m_opened = value; }
 	bool isOpened() const { return m_opened; }
+
+	// Проигрывание анимации из AnimationHolder
+	void setAnimated(bool animated) { m_isAnimated = animated; }
+	bool isAnimated() const { return m_isAnimated; }
 		
 	virtual void activateAnimation(const std::string& name);
 	virtual AnimationHolder* getAnimatorHolder() const;
@@ -134,7 +159,7 @@ public:
 		sf::Sprite& outLastFrame
 	);
 
-	void getAnimation(
+	void getAnimationData(
 		const std::string& texturePath,
 		unsigned int frameCol,
 		unsigned int frameRow,
@@ -151,7 +176,12 @@ public:
 
 	void setAnimationPointers(const sf::Sprite* staticSprite);
 
-	virtual void update(sf::Time dt);
+	// Блок функций для управления лутом
+	void setLoot(std::unique_ptr<Entity> loot) { m_loot = std::move(loot); }
+	std::unique_ptr<Entity> releaseLoot() {	return std::move(m_loot); }
+	bool hasLoot() const {	return m_loot != nullptr;}
+
+	virtual void update(sf::Time const dt);
 	virtual void draw(sf::RenderTarget& target) const;
 	virtual void interact();
 	virtual void use();
@@ -166,6 +196,10 @@ public:
 	const sf::Sprite* m_firstFramePtr = nullptr;
 	const sf::Sprite* m_secondFramePtr = nullptr;
 
+	bool m_needsLootSpawn = false;          // Создайте меня в мире 
+	bool m_hasPlayedSound = false;          // Уже проигрывался звук?
+	sf::Vector2f m_velocity;                // Скорость смещения при выпадении предмета
+
 protected:
 	SharedContext& m_context;      // указатель вместо ссылки
 	sf::Vector2f m_position;
@@ -176,6 +210,8 @@ protected:
     sf::FloatRect m_boundingBox; // Рамка ограничивающая спрайт
     bool m_outline = false;      // Мышь навели на предмет
 	
+	bool m_isAnimated = false;              // Флаг: используем ли мы анимацию из Holder'а?
+	
 	bool m_inInventory = false;             // Предмет находится в инвентаре
 	bool m_dressed = false;                 // Предмет экипировки надет 
 	bool m_showItem = false;                // Показываем объект, например выпрыгивание из сундука
@@ -184,20 +220,21 @@ protected:
 	bool m_collision = true;                // Произошло столкновение
 
 	// Дополнительные флаги
-	bool m_alive;             // эффект смерти монстра или целостнотности объекта
-	bool m_dying;             // процесс умирания объекта или монстра
-	bool m_canPlay;
-	bool m_destroy;           // Флаг устанавливается если игрок рубит дерево
-	bool m_destroyed;         // уничтоженный объект
-	bool m_deceased;          // умерший
-	bool m_shootArrow;
-	bool m_shootMagic;
+	bool m_alive = false;             // эффект смерти монстра или целостности объекта
+	bool m_dying = false;             // процесс умирания объекта или монстра
+	bool m_canPlay = false;
+	bool m_destroy = false;           // Флаг устанавливается если игрок рубит дерево
+	bool m_destroyed = false;         // уничтоженный объект
+	bool m_deceased = false;          // умерший
+	bool m_shootArrow = false;
+	bool m_shootMagic = false;
 	//bool m_imageItemUploaded;   // Флаг, обозначающий, что вместо указателя мыши загружено изображение предмета
-	bool m_showParticles;       // Включаем анимацию брызг крови при рубке деревьев
+	bool m_showParticles = false;       // Включаем анимацию брызг крови при рубке деревьев
 	
 
 	// Имя = уникальный идентификатор (из CSV)
 	std::wstring m_name;
 private:
+	std::unique_ptr<Entity> m_loot;
 	std::optional<ItemStats>  m_itemStats;  // Экземпляр класса данных инвентаря
 };

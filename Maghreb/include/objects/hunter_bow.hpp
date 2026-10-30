@@ -11,15 +11,17 @@ private:
 	sf::Sprite m_strokeSprite; // Подсветка предметов
 
 	std::vector<sf::Sprite> m_spriteVect;
-	
+	SharedContext& m_context;
+	// Анимация выпадения предметов
+	sf::Sprite m_sprite;
+	Animator m_animator;
 
 public:
 	HunterBow(SharedContext& context);
 	~HunterBow();
-	
-	// Update() пока не нужен, наследуем от Bow, но добавляем свою логику
-	//void update(const sf::Time dT) override;
+		
+	void update(sf::Time const dt) override;
 
-	// draw() не нужен, используем общий из Entity
+	void draw(sf::RenderTarget& target) const override;
 };
 

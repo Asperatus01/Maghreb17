@@ -7,7 +7,7 @@ private:
 	std::vector<sf::Sprite> m_spriteVect; // все 3 кадра для левого ларца
 	size_t m_currentFrameIndex = 0;       // индекс текущего кадра (0,1,2)
 	bool m_isOpened = false;             // уже открыт?
-
+	
 	 // Таймер храним внутри класса, а не static (иначе все ларцы будут анимироваться синхронно!)
 	float m_openTimer = 0.0f;
 	const float m_frameDuration = 0.15f; // 150 мс на кадр
@@ -32,7 +32,7 @@ public:
 
 		// 1. Нарезаем все 6 кадров
 		std::vector<sf::Sprite> allFrames;
-		Entity::getAnimation("res/objects/storage/chest1.png", 6, 1, allFrames);
+		Entity::getAnimationData("res/objects/storage/chest1.png", 6, 1, allFrames);
 
 		// 2. Берём только первые 3 кадра
 		if (allFrames.size() >= 3) {
@@ -63,6 +63,7 @@ public:
 	// Обновляем кадр каждый кадр (dt)
 	/// ВАЖНО: та же сигнатура, что и в Entity
 	void update(sf::Time dt) override;
+	void draw(sf::RenderTarget& target) const override;
 
 	virtual ~ChestLeft() = default;
 };

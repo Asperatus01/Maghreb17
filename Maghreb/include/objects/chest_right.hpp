@@ -35,7 +35,7 @@ public:
 
 		// 1. Нарезаем все 6 кадров
 		std::vector<sf::Sprite> allFrames;
-		Entity::getAnimation("res/objects/storage/chest1.png", 6, 1, allFrames);
+		Entity::getAnimationData("res/objects/storage/chest1.png", 6, 1, allFrames);
 
 		// 2. Берём только последние 3 кадра
 		if (allFrames.size() >= 6) {
