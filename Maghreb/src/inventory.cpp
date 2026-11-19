@@ -37,7 +37,7 @@ void Inventory::onCreate() {
 	m_screenCoord.y = kScreenHeight - 496;
 
 	// TODO: m_font = AssetManager::GetFont("Resources/Font/arial.ttf");
-	m_information.setFont(m_font);
+	m_information.setFont(*m_context.m_fontPtr);
 	m_information.setStyle(sf::Text::Italic);
 	m_information.setCharacterSize(14);
 	m_information.setFillColor(sf::Color::White);

@@ -1,236 +1,111 @@
 #include "main/animation_holder.hpp"
 #include "main/animator.hpp"
-#include "main/shared_context.hpp"
+#include <nlohmann/json.hpp>  // СМ. ВОПРОС 1 ниже
+#include <fstream>
 #include <iostream>
 
-AnimationHolder::AnimationHolder()
-	: m_sprite()
-	, m_animator(m_sprite)
-{
-	// Конструктор только инициализирует и делегирует загрузку
-	changeAnimationPackage();
-}
+/**
+* Расшифровка обобщённых названий анимаций:
+* sap - stands in an attacking pose (стоит в атакующей позе)
+* att - attack атака
+* wap - he walks in an attacking pose (идёт в атакующей позе)
+* fma - fire magic attack - атака магией огня
+* harm - получение урона
+* lma - light magic attack - атака магией света (молнии)
+* qma - атака магией холода
+* stand - просто стоит
+* walk - прогуливается
+* guard - shield protection - защита щитом
+* death - умирание
+*/
 
-AnimationHolder::~AnimationHolder()
-{
-	// Текстуры живут в AssetManager (синглтон).
-	// Мы храним только указатели, утечек нет.
-}
-
-void AnimationHolder::changeAnimationPackage()
-{
-	// --- ЗАГРУЗКА ВСЕХ АНИМАЦИЙ (ПАКЕТ) ---
-	// Теперь не нужно передавать 96, 96 — размер кадра посчитается автоматически.
-
-	loadSingleAnimation("sap", "res/player/rlb/rlbas.png", 8, 8, 12.0f, true);
-	loadSingleAnimation("att", "res/player/rlb/rlbat.png", 12, 8, 12.0f, false);
-	loadSingleAnimation("wap", "res/player/rlb/rlbaw.png", 8, 8, 12.0f, true);
-	loadSingleAnimation("harm", "res/player/rlb/rlbht.png", 7, 8, 12.0f, false);
-	loadSingleAnimation("stand", "res/player/rlb/rlbst.png", 20, 8, 12.0f, true);
-	loadSingleAnimation("walk", "res/player/rlb/rlbwl.png", 8, 8, 12.0f, true);
-	loadSingleAnimation("fma", "res/player/rlb/rlbfm.png", 16, 8, 12.0f, false);
-	loadSingleAnimation("qma", "res/player/rlb/rlbqm.png", 16, 8, 12.0f, false);
-	loadSingleAnimation("lma", "res/player/rlb/rlblm.png", 16, 8, 12.0f, false);
-	loadSingleAnimation("death", "res/player/rln/rlndt.png", 20, 8, 12.0f, false);
-
-	// По умолчанию устанавливаем анимацию "sap"
-	setActiveAnimation("sap");
-}
-
-void AnimationHolder::loadSingleAnimation(
-	const std::string& key,
-	const std::string& path,
-	int cols,
-	int rows,
-	float fps,
-	bool loop
-)
-{
-	try
-	{
-		// 1. Получаем текстуру
-		sf::Texture& textureRef = AssetManager::getTexture(path);
-		m_textures[key] = &textureRef;
-
-		// 2. Считаем размер одного кадра
-		auto texSize = textureRef.getSize();
-		int frameWidth = static_cast<int>(texSize.x) / cols;
-		int frameHeight = static_cast<int>(texSize.y) / rows;
-
-		// 3. Создаём анимацию
-		// Внимание: если createAnimation раньше принимал duration, теперь его нужно тоже переделать!
-		auto& anim = m_animator.createAnimation(key, cols, rows, fps, loop);
-
-		// Записываем размер кадра и сетку
-		anim.m_frameSize = { frameWidth, frameHeight };
-		anim.m_cols = static_cast<unsigned int>(cols);
-		anim.m_rows = static_cast<unsigned int>(rows);
-
-		// 4. Готовим полный список координат кадров (атлас) на текстуре и сохраняем его
-		const std::vector<sf::IntRect>& fullFrames = AssetManager::prepareAtlasFrames(
-			path,
-			sf::Vector2i(frameWidth, frameHeight),
-			cols,
-			rows
-		);
-
-		anim.m_framesStorage = fullFrames;
-
-		// ВАЖНО: НИЧЕГО НЕ ПИШЕМ В anim.m_frames!
-		// Он должен остаться пустым до вызова loadDirectionalAnimation.
-
-		std::cout << "[AnimationHolder] Loaded: " << key
-			<< " (frame: " << frameWidth << "x" << frameHeight
-			<< ", fps: " << fps << ")\n";
+bool AnimationHolder::load(const std::string& jsonPath) {
+	nlohmann::json root;
+	try {
+		std::ifstream file(jsonPath);
+		if (!file.is_open()) {
+			std::cerr << "[AnimationHolder] cannot open " << jsonPath << "\n";
+			return false;
+		}
+		file >> root;
 	}
-	catch (const std::exception& e)
-	{
-		std::cerr << "[ERROR] Failed to load '" << key << "': " << e.what() << "\n";
+	catch (const std::exception& e) {
+		std::cerr << "[AnimationHolder] parse error: " << e.what() << "\n";
+		return false;
 	}
-}
-// Загрузка простой однострочной анимации
-void AnimationHolder::loadSimpleAnimation(
-	const std::string& name,       // "bow_drop"
-	const std::string& path,        // "Resources/Items/bow.png"
-	int framesCount,                // 14
-	float fps,                      // 12.0
-	bool loop                       // false
-) {
-	loadSingleAnimation(name, path, framesCount, 1, fps, loop);
+
+	m_sets.clear();
+
+	for (auto& [armorKey, weapons] : root.items()) {
+		for (auto& [weaponKey, arr] : weapons.items()) {
+			std::vector<AnimDef> defs;
+			for (const auto& e : arr) {
+				AnimDef d;
+				d.key = e.value("key", "");
+				d.path = e.value("path", "");
+				d.cols = e.value("cols", 0);
+				d.rows = e.value("rows", 0);
+				d.fps = e.value("fps", 0.f);
+				d.loop = e.value("loop", true);
+				if (d.key.empty() || d.path.empty() || d.cols == 0 || d.rows == 0)
+					continue; // мусорная запись — пропускаем
+				defs.push_back(std::move(d));
+			}
+			if (!defs.empty())
+				m_sets[armorKey][weaponKey] = std::move(defs);
+		}
+	}
+	return true;
 }
 
-void AnimationHolder::loadItemAnimations()
+void AnimationHolder::applyToAnimator(Animator& animator,
+	const std::string& armorKey, const std::string& weaponKey) const
 {
-	std::cout << "[AnimationHolder] Loading ITEM animations...\n";
-
-	// 1. Анимация вылета/падения топора
-	loadSimpleAnimation("axe", "res/items/axe.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("axe");
-	loadSimpleAnimation("bottle_red", "res/items/bottle_red.png", 15, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("bottle_red");
-	loadSimpleAnimation("bow", "res/items/bow.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("bow");
-	// Анимация короны
-	loadSimpleAnimation("crownf", "res/items/crownf.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("crownf");
-	loadSimpleAnimation("fbook", "res/items/fbook.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("fbook");
-	loadSimpleAnimation("fbow", "res/items/fbow.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("fbow");
-	// Анимация пузырька жизни
-	loadSimpleAnimation("fbttle", "res/items/fbttle.png", 16, 14.0f, false);
-	//m_animator.loadDirectionalAnimation("fbttle");
-	// Анимация пузырька манны
-	loadSimpleAnimation("fbttlebb", "res/items/fbttlebb.png", 16, 14.0f, false);
-	//m_animator.loadDirectionalAnimation("fbttlebb");
-	// Анимация пузырька выносливости
-	loadSimpleAnimation("fbttlebl", "res/items/fbttlebl.png", 16, 14.0f, false);
-	//m_animator.loadDirectionalAnimation("fbttlebl");
-	// Анимация пузырька жизни
-	loadSimpleAnimation("fbttlebr", "res/items/fbttlebr.png", 16, 14.0f, false);
-	//m_animator.loadDirectionalAnimation("fbttlebr");
-	// Восстановление жизни и маны
-	loadSimpleAnimation("fbttleby", "res/items/fbttleby.png", 16, 14.0f, false);
-	//m_animator.loadDirectionalAnimation("fbttleby");
-	loadSimpleAnimation("fbttledb", "res/items/fbttledb.png", 16, 14.0f, false);
-	//m_animator.loadDirectionalAnimation("fbttlebd");
-	loadSimpleAnimation("fbttledy", "res/items/fbttledy.png", 16, 14.0f, false);
-	//m_animator.loadDirectionalAnimation("fbttledy");
-	// Пустой пузырёк
-	loadSimpleAnimation("fbttlewh", "res/items/fbttlewh.png", 16, 14.0f, false);
-	//m_animator.loadDirectionalAnimation("fbttlewh");
-	// Анимация продвинутого жезла
-	loadSimpleAnimation("flazstaf", "res/items/flazstaf.png", 8, 8.0f, false);
-	//m_animator.loadDirectionalAnimation("flazstaf");
-	// Тяжёлая броня
-	loadSimpleAnimation("FPlateAr", "res/items/FPlateAr.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("FPlateAr");
-	// Анимация денег
-	loadSimpleAnimation("goldflip", "res/items/goldflip.png", 10, 10.0f, false);
-	//m_animator.loadDirectionalAnimation("goldflip");
-	// Металлический шлем
-	loadSimpleAnimation("helmet", "res/items/helmet.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("helmet");
-	// Лёгкая броня
-	loadSimpleAnimation("larmor", "res/items/larmor.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("larmor");
-	// Анимация булавы
-	loadSimpleAnimation("mace", "res/items/mace.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("mace");
-	// Несколько пузырьков маны
-	loadSimpleAnimation("manaflip", "res/items/manaflip.png", 15, 15.0f, false);
-	//m_animator.loadDirectionalAnimation("manaflip");
-	// Анимация кольца
-	loadSimpleAnimation("ring", "res/items/ring.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("ring");
-	// Анимация свитка
-	loadSimpleAnimation("scroll", "res/items/scroll.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("scroll");
-	// Анимация треугольного щита
-	loadSimpleAnimation("shield", "res/items/shield.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("shield");
-	// Простой жезл
-	loadSimpleAnimation("staff", "res/items/staff.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("staff");
-	// Анимация меча
-	loadSimpleAnimation("swrdflip", "res/items/swrdflip.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("swrdflip");
-	// Анимация круглого щита
-	loadSimpleAnimation("wshield", "res/items/wshield.png", 13, 12.0f, false);
-	//m_animator.loadDirectionalAnimation("wshield");
-
-	// По умолчанию ставим "idle", чтобы при создании объекта не было пустого спрайта
-	setActiveAnimation("bow");
-
-	std::cout << "[AnimationHolder] ITEM animations loaded.\n";
-}
-
-void AnimationHolder::setActiveAnimation(const std::string& type)
-{
-	auto it = m_textures.find(type);
-	if (it == m_textures.end())
-	{
-		std::cerr << "[WARNING] Animation '" << type << "' not found.\n";
+	auto itArmor = m_sets.find(armorKey);
+	if (itArmor == m_sets.end()) {
+		std::cerr << "[AnimationHolder] no set for armor '" << armorKey << "'\n";
+		return;
+	}
+	auto itWeapon = itArmor->second.find(weaponKey);
+	if (itWeapon == itArmor->second.end()) {
+		std::cerr << "[AnimationHolder] no set for weapon '" << weaponKey
+			<< "' with armor '" << armorKey << "'\n";
 		return;
 	}
 
-	m_currentType = type;
-
-	// 1. Ставим текстуру (true = не копировать текстуру, просто привязать)
-	m_sprite.setTexture(*it->second, true);
-
+	for (const AnimDef& d : itWeapon->second)
+		animator.loadAnimation(d.key, d.path, d.cols, d.rows, d.fps, d.loop);
 }
 
-void AnimationHolder::playAnimation(const std::string& type)
-{
-	// 1. Сначала переключаем состояние внутри Animator (СБРОС КАДРА!)
-	if (!m_animator.switchAnimation(type)) {
-		std::cerr << "[ERROR] Animation '" << type << "' not found in Animator!\n";
-		return;
-	}
+std::string AnimationHolder::weaponKeyFor(const Equipment& eq) {
+	const bool hasShield = (eq.m_shield != nullptr);
+	// Пустое оружие считаем "руками" (см. вопрос 4)
+	const EntityType wt = eq.m_weapon ? eq.m_weapon->getType()
+		: EntityType::type_hands;
 
-	// 2. Теперь ставим правильную текстуру (на случай, если она другая)
-	auto it = m_textures.find(type);
-	if (it != m_textures.end()) {
-		m_sprite.setTexture(*it->second, true);
-	}
-	else {
-		std::cerr << "[WARNING] Texture for '" << type << "' not found, but animation switched.\n";
+	switch (wt) {
+	case EntityType::type_hands:
+		return hasShield ? "shield_only" : "hands";
+	case EntityType::type_bow:   return "bow";   // щит не важен — как в старом коде
+	case EntityType::type_axe:   return "axe";   // щит не важен
+	case EntityType::type_staff: return "staff"; // щит не важен
+	case EntityType::type_mace:  return hasShield ? "mace_shield" : "mace";
+	case EntityType::type_sword: return hasShield ? "sword_shield" : "sword";
+	default:
+		return "hands"; // неизвестное оружие — самый безобидный запасной вариант
 	}
 }
 
-
-std::string AnimationHolder::getCurrentType() const
-{
-	return m_currentType;
+std::string AnimationHolder::armorKeyFor(const Entity* armor) {
+	if (armor == nullptr)
+		return "light";
+	switch (armor->getType()) {
+		// СМ. ВОПРОС 2: точные имена enum уточни под себя
+		case EntityType::type_lightArmor:  return "light";
+		case EntityType::type_middleArmor: return "medium";
+		case EntityType::type_heavyArmor:  return "heavy";
+	default: return "light";
+	}
 }
 
-sf::Sprite& AnimationHolder::getSprite()
-{
-	return m_sprite;
-}
 
-Animator& AnimationHolder::getAnimator()
-{
-	return m_animator;
-}

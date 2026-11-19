@@ -1,8 +1,8 @@
 #include "entities/stats_component.hpp"
 #include <iostream>
 
-void StatsComponent::resetToDefaults() {
-	std::cerr << "[Stub] StatsComponent::resetToDefaults\n";
+void StatsComponent::initFromTemplate() {
+	std::cerr << "[Stub] StatsComponent::initFromTemplate()\n";
 }
 
 void StatsComponent::applyLevelUp() {

@@ -1,47 +1,100 @@
 #include "entities/character.hpp"
+#include "objects/item_registry.hpp"
+#include "objects/item_entity.hpp"
+#include "main/collision_checker.hpp"
 #include <iostream>
+#include <memory>
+
+// Карта одна на все персонажи
+const std::unordered_map<Character::AS, std::string> Character::s_stateToAnim = {
+	{ AS::AttackingPose, "sap"    },
+	{ AS::Movement,      "wap"    },
+	{ AS::PeacefulWalk,  "walk"   },
+	{ AS::Attacking,     "att"    },
+	{ AS::Healing,       "qma"   },
+	{ AS::Guarding,      "guard"  },
+	{ AS::TakeDamage,    "harm"   },
+	{ AS::Nothing,       "stand"  },
+	{ AS::Dying,         "death"  },
+	{ AS::Resurrection,  "resur"  },
+};
+
+// Единая точка выбора ключа для playState наследников:
+// имя из s_stateToAnim, атака подменяется видом атаки
+std::string Character::getAnimationKeyForState(AnimationState state) const {
+	auto it = s_stateToAnim.find(state);
+	if (it == s_stateToAnim.end()) {
+		return {}; // состояние не найдено — ничего не проигрываем
+	}
+
+	// Для атаки вместо базового ключа берём актуальный вид атаки
+	if (state == AnimationState::Attacking) {
+		return attackAnimKey();
+	}
+
+	return it->second;
+}
+
 
 Character::Character(SharedContext& context)
-	: Entity(context)
-	
+	: Entity(context), m_context(context)
 {
 	std::cerr << "[Stub] Character created\n";
-	m_type = EntityType::type_monster;
+	m_type = EntityType::type_monster; // по умолчанию монстр; Player переопределит в своём конструкторе
 }
+
+Character::~Character() = default; // вот здесь компилятор видит ItemEntity целиком
 
 StatsComponent& Character::getStats() { return m_stats; }
 Equipment& Character::getEquipment() { return m_equipment; }
-bool Character::setEquipment(Entity*& slot, Entity* newItem) {
-	if (slot == newItem) {
-		return true; // Уже экипировано
-	}
-	slot = newItem; // Меняем сам указатель в слоте
-	return true;
-}
-
 MovementController& Character::getMovement() { return m_movement; }
 
-int Character::getAttack() const { return m_stats.m_attack; }
+// Расчёт атаки с оружием (без баффов)
+int Character::getAttack() const {
+	const ItemStats* ws = m_equipment.m_weapon ? m_equipment.m_weapon->getItemStats() : nullptr;
+	if (ws && ws->m_maxDamage > 0) {
+		return ws->m_minDamage + std::rand() % (ws->m_maxDamage - ws->m_minDamage + 1);
+	}
+	return m_stats.m_attack; // «голый» монстр бьёт руками — базовой атакой
+}
 int Character::getDefense() const { return m_stats.m_defense; }
 
 void Character::takeDamage(int amount) {
 	if (m_invincible) return;
+
 	int damage = amount - m_stats.m_defense;
 	if (damage < 0) damage = 0;
+
 	m_stats.m_life -= damage;
-	m_takeDamage = true;
-	m_invincible = true;
+	m_takingDamage = true;
+	m_invincible = true; // включаем неуязвимость после удара
+
 	if (m_stats.m_life <= 0) {
 		m_stats.m_life = 0;
 		m_dying = true;
 	}
 }
 
+// Передача оружия монстру
+void Character::equipFromRegistry(const std::string& itemName) {
+	const auto* itemData = ItemRegistry::getInstance().getByName(itemName);
+	if (!itemData) {
+		std::cerr << "ERROR: Item '" << itemName << "' not found in CSV! Check spelling.\n";
+		return;
+	}
+	auto item = std::make_unique<ItemEntity>(m_context, itemData);
+	m_equipment.m_weapon = item.get();          // слот держит сырой указатель
+	m_ownedEquipment.push_back(std::move(item)); // владение у персонажа
+}
+
+
+
+// --- Флаги состояния ---
 bool Character::isAttacking() const { return m_attacking; }
 bool Character::isMoving() const { return m_movement.isMoving(); }
 bool Character::isDying() const { return m_dying; }
-bool Character::isDead() const { return m_deceased; }
-bool Character::isTakingDamage() const { return m_takeDamage; }
+bool Character::isDead() const { return m_isDead; }
+bool Character::isTakingDamage() const { return m_takingDamage; }
 bool Character::isGuarding() const { return m_guarding; }
 bool Character::isInvincible() const { return m_invincible; }
 
@@ -50,105 +103,154 @@ void Character::setDying(bool v) { m_dying = v; }
 void Character::setInvincible(bool v) { m_invincible = v; }
 void Character::setGuarding(bool v) { m_guarding = v; }
 
+// --- Движение ---
 Direction Character::getDirection() const { return m_movement.getDirection(); }
 void Character::setDirection(Direction dir) { m_movement.setDirection(dir); }
-sf::Vector2f Character::getOffset() const { return m_movement.getOffset(); }
 
-// Новый метод: инкапсулируем доступ к аниматору
-void Character::activateAnimation(const std::string& name) {
-	if (m_context.m_animHolderPtr) {
-		m_context.m_animHolderPtr->setActiveAnimation(name);
+void Character::move(const sf::Vector2f& offset) {
+	m_position += offset; // коллизии с картой добавим сюда позже
+}
+
+//Система столкновений
+bool Character::tryMove(const sf::Vector2f& delta, CollisionChecker& checker, Entity** outNpc)
+{
+	if (outNpc) *outNpc = nullptr;
+
+	const sf::FloatRect base = getWorldCoordSolid();
+	sf::Vector2f moved = getPosition();
+	const float startX = moved.x, startY = moved.y;
+
+	// То же условие блокировки, но теперь запоминает преградившую сущность
+	auto blocked = [&](const sf::Vector2f& d) -> bool
+	{
+		const sf::FloatRect probe(base.left + d.x, base.top + d.y,
+			base.width, base.height);
+		if (checker.isSolidZone(probe)) return true;   // стены карты
+		if (Entity* obstacle = checker.checkZone(probe, this))
+		{
+			if (outNpc) *outNpc = obstacle;            // вот и наш кандидат на диалог
+			return true;
+		}
+		return false;
+	};
+
+	if (delta.x != 0.f)
+		if (!blocked({ delta.x, 0.f })) moved.x += delta.x;
+
+	if (delta.y != 0.f)
+		if (!blocked({ 0.f, delta.y })) moved.y += delta.y;
+
+	setPosition(moved);
+	return moved.x != startX || moved.y != startY;
+}
+
+
+
+void Character::setCommandDirection(Direction dir) {
+	m_movement.setCommandDirection(dir);
+}
+
+// --- Обновление ---
+void Character::update(sf::Time const dt) {
+	if (!m_dying) {
+		m_movement.update(*this, dt);
+		updateInvincibilityTimer();
 	}
+
+	updateAnimation(dt); // вызывается всегда, включая смерть
 }
 
-// Новый метод: даём доступ к AnimationHolder
-// Возвращаем указатель, потому что он может быть nullptr
-AnimationHolder* Character::getAnimatorHolder() const {
-	return m_context.m_animHolderPtr;
-}
-
-void Character::update(sf::Time dt) {
-	if (m_dying) {
-		// Заглушка: обработка анимации смерти
-		return;
-	}
-	m_movement.update(*this, dt);
-	updateInvincibilityTimer();
-}
-
-//void Character::draw(sf::RenderTarget& /*target*/) {
-//	// Заглушка: отрисовка через Animator
-//}
-
+// --- Утилиты сетки ---
 int Character::getRow() const {
-	return static_cast<int>((m_position.y + m_solidArea.top) / 32);
+	// Осторожно: solid_area_world должен быть валидным (не 0x0)
+	return static_cast<int>((m_position.y + m_solidAreaWorld.top) / 32);
 }
 
 int Character::getCol() const {
-	return static_cast<int>((m_position.x + m_solidArea.left) / 32);
+	return static_cast<int>((m_position.x + m_solidAreaWorld.left) / 32);
 }
 
 void Character::updateInvincibilityTimer() {
 	if (m_invincible) {
 		m_invincibleCounter++;
-		if (m_invincibleCounter > 60) {
+		if (m_invincibleCounter > 60) { // ~1 секунда при 60 FPS
 			m_invincible = false;
 			m_invincibleCounter = 0;
 		}
 	}
+	else {
+		m_takingDamage = false; // сбрасываем флаг получения урона, когда неуязвимость кончилась
+	}
 }
 
-AnimationState Character::getAnimationRating() const {
-	if (m_dying) return AnimationState::Dying;
-	if (m_takeDamage) return AnimationState::TakeDamage;
-	if (m_guarding) return AnimationState::Guarding;
-	if (m_attacking) return AnimationState::Attacking;
-	if (m_movement.isMoving()) return AnimationState::Movement;
-	return AnimationState::AttackingPose;
+// Помощник: действие закончилось, только если его анимация действительно
+// стояла текущей и доиграла до конца
+bool Character::actionFinished(AS state) const {
+	return m_currentState == state && animationEnded();
 }
 
-// Функция нужна для смены инвентаря в Player
-Entity*& Character::getSlotForType(EntityType type) {
-	// Сначала проверяем, является ли тип оружием (чтобы не дублировать условия)
-	auto isWeapon = [](EntityType t) {
-		return t == EntityType::type_sword ||
-			t == EntityType::type_axe ||
-			t == EntityType::type_bow ||
-			t == EntityType::type_mace ||
-			t == EntityType::type_staff;
-	};
+AnimationState Character::getRating() {
+	// Смерть — необратима: любые другие флаги игнорируются
+	if (m_dying) {
+		return AnimationState::Dying;
+	}
 
-	auto isArmor = [](EntityType t) {
-		return t == EntityType::type_lightArmor ||
-			t == EntityType::type_middleArmor ||
-			t == EntityType::type_heavyArmor;
-	};
-
-	if (isWeapon(type)) {
-		return m_equipment.m_weapon;
-	}
-	if (type == EntityType::type_shield) {
-		return m_equipment.m_shield;
-	}
-	if (type == EntityType::type_helmet) {
-		return m_equipment.m_helmet;
-	}
-	if (isArmor(type)) {
-		return m_equipment.m_armor;
-	}
-	if (type == EntityType::type_amulet) {
-		return m_equipment.m_amulet;
-	}
-	if (type == EntityType::type_ring) {
-		// Для колец логика чуть сложнее: кладём в первый свободный
-		if (!m_equipment.m_leftRing) {
-			return m_equipment.m_leftRing;
+	if (m_takingDamage) {
+		m_attacking = false;
+		m_destroying = false;
+		m_healing = false;
+		m_guarding = false;
+		if (!actionFinished(AnimationState::TakeDamage)) {
+			return AnimationState::TakeDamage;
 		}
-		return m_equipment.m_rightRing;
+		m_takingDamage = false; // анимация урона доиграла — действие закончилось
+	}
+	if (m_guarding) {
+		m_attacking = false;
+		m_destroying = false;
+		m_healing = false;
+		if (!actionFinished(AnimationState::Guarding)) {
+			return AnimationState::Guarding;
+		}
+		m_guarding = false;
+	}
+	if (m_healing) {
+		m_destroying = false;
+		m_attacking = false;
+		if (!actionFinished(AnimationState::Healing)) {
+			return AnimationState::Healing;
+		}
+		m_healing = false;
+	}
+	if (m_attacking) {
+		if (!actionFinished(AnimationState::Attacking)) {
+			return AnimationState::Attacking;
+		}
+		m_attacking = false;
 	}
 
-	// Если тип не распознан — возвращаем ссылку на оружие (или можно кинуть исключение / assert)
-	// Для безопасности лучше вернуть какой-то дефолтный слот, чтобы код не падал
-	return m_equipment.m_weapon;
+	if (m_movement.isMoving()) {
+		// Враг рядом — движение в атакующей позе; мирная зона — свободная ходьба
+		return m_isEnemyNearby ? AnimationState::Movement : AnimationState::PeacefulWalk;
+	}
+
+	// Покой: рядом враг — боевая стойка, мирная зона — стоит, опустив руки
+	return m_isEnemyNearby ? AnimationState::AttackingPose : AnimationState::Nothing;
 }
+
+// Раньше была AnimationRanking
+void Character::updateAnimation(sf::Time const dt) {
+	AS state = static_cast<AS>(getRating());
+
+	// Смена состояния или направления — решение принимает база
+	if (state != m_currentState || m_prevDir != getDirection()) {
+		m_currentState = state;
+		m_prevDir = getDirection();
+		playState(state);        // а исполняет наследник
+	}
+
+	tickAnimation(dt);           // тик анимации — всегда
+}
+
+
 

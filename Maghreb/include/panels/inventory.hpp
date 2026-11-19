@@ -97,7 +97,6 @@ private:
 	sf::Vector2i m_screenCoord{ 0, 0 };
 	int m_cycleCounter = 0;
 
-	sf::Font m_font;
 	sf::Text m_information;
 };
 

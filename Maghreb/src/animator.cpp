@@ -1,5 +1,6 @@
-#include "main/animator.hpp"
+п»ї#include "main/animator.hpp"
 #include "main/animation_holder.hpp"
+#include "main/asset_manager.hpp"
 #include <cassert>
 #include <iostream>
 
@@ -8,7 +9,7 @@ Animator::Animator(sf::Sprite& sprite)
 	, m_currentAnimation(nullptr)
 	, m_stopAnimation(false)
 	, m_endAnim(false)
-	, m_currentDirection(Direction::Down)  // <-- Только тут
+	, m_currentDirection(Direction::Down)  // <-- РўРѕР»СЊРєРѕ С‚СѓС‚
 {
 }
 
@@ -21,18 +22,18 @@ void Animator::loadItemAnimation(
 )
 {
 	try {
-		// 1. Получаем текстуру
+		// 1. РџРѕР»СѓС‡Р°РµРј С‚РµРєСЃС‚СѓСЂСѓ
 		sf::Texture& textureRef = AssetManager::getTexture(path);
 
-		// 2. Считаем размер одного кадра (rows = 1 для предмета)
+		// 2. РЎС‡РёС‚Р°РµРј СЂР°Р·РјРµСЂ РѕРґРЅРѕРіРѕ РєР°РґСЂР° (rows = 1 РґР»СЏ РїСЂРµРґРјРµС‚Р°)
 		auto texSize = textureRef.getSize();
 		int frameWidth = static_cast<int>(texSize.x) / framesCount;
 		int frameHeight = static_cast<int>(texSize.y); // rows = 1
 
-		// 3. Создаём/получаем запись в мапе — как в твоём loadSingleAnimation
-		auto& anim = m_animations[name]; // это аналог createAnimation
+		// 3. РЎРѕР·РґР°С‘Рј/РїРѕР»СѓС‡Р°РµРј Р·Р°РїРёСЃСЊ РІ РјР°РїРµ вЂ” РєР°Рє РІ С‚РІРѕС‘Рј loadSingleAnimation
+		auto& anim = m_animations[name]; // СЌС‚Рѕ Р°РЅР°Р»РѕРі createAnimation
 
-		// Заполняем данные анимации
+		// Р—Р°РїРѕР»РЅСЏРµРј РґР°РЅРЅС‹Рµ Р°РЅРёРјР°С†РёРё
 		anim.m_name = name;
 		//anim.m_texturePath = path;
 		anim.m_cols = static_cast<unsigned int>(framesCount);
@@ -41,15 +42,15 @@ void Animator::loadItemAnimation(
 		anim.m_looping = loop;
 		anim.m_frameSize = { frameWidth, frameHeight };
 
-		// 4. Готовим полный список кадров (атлас)
+		// 4. Р“РѕС‚РѕРІРёРј РїРѕР»РЅС‹Р№ СЃРїРёСЃРѕРє РєР°РґСЂРѕРІ (Р°С‚Р»Р°СЃ)
 		const std::vector<sf::IntRect>& fullFrames = AssetManager::prepareAtlasFrames(
 			path,
 			sf::Vector2i(frameWidth, frameHeight),
 			framesCount,
-			1 // rows = 1 — однострочная анимация предмета
+			1 // rows = 1 вЂ” РѕРґРЅРѕСЃС‚СЂРѕС‡РЅР°СЏ Р°РЅРёРјР°С†РёСЏ РїСЂРµРґРјРµС‚Р°
 		);
 
-		// Кладём кадры в структуру анимации в мапе
+		// РљР»Р°РґС‘Рј РєР°РґСЂС‹ РІ СЃС‚СЂСѓРєС‚СѓСЂСѓ Р°РЅРёРјР°С†РёРё РІ РјР°РїРµ
 		anim.m_frames = fullFrames;
 
 		if (anim.m_frames.empty()) {
@@ -57,15 +58,15 @@ void Animator::loadItemAnimation(
 			return;
 		}
 
-		// 5. Сразу копируем кадры в локальный m_frames для проигрывания
+		// 5. РЎСЂР°Р·Сѓ РєРѕРїРёСЂСѓРµРј РєР°РґСЂС‹ РІ Р»РѕРєР°Р»СЊРЅС‹Р№ m_frames РґР»СЏ РїСЂРѕРёРіСЂС‹РІР°РЅРёСЏ
 		//m_frames = anim.m_framesStorage;
 
-		// 6. Инициализируем состояние проигрывания
+		// 6. РРЅРёС†РёР°Р»РёР·РёСЂСѓРµРј СЃРѕСЃС‚РѕСЏРЅРёРµ РїСЂРѕРёРіСЂС‹РІР°РЅРёСЏ
 		m_elapsedTime = 0.0f;
 		m_currentFrame = 0;
 		m_endAnim = false;
 
-		// 7. Настраиваем спрайт: текстура + первый кадр
+		// 7. РќР°СЃС‚СЂР°РёРІР°РµРј СЃРїСЂР°Р№С‚: С‚РµРєСЃС‚СѓСЂР° + РїРµСЂРІС‹Р№ РєР°РґСЂ
 		m_sprite.setTexture(textureRef);
 		m_sprite.setTextureRect(anim.m_frames[0]);
 
@@ -80,22 +81,78 @@ void Animator::loadItemAnimation(
 	}
 }
 
+void Animator::loadAnimation(
+	const std::string& key,
+	const std::string& path,
+	int cols,
+	int rows,
+	float fps,
+	bool loop
+)
+{
+	try
+	{
+		// 1. РџРѕР»СѓС‡Р°РµРј С‚РµРєСЃС‚СѓСЂСѓ
+		sf::Texture& textureRef = AssetManager::getTexture(path);
+		// РџРµСЂРµРґР°С‘Рј СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С‚РµРєСЃС‚СѓСЂСѓ, РєРѕС‚РѕСЂР°СЏ С…СЂР°РЅРёС‚СЃСЏ РІ AssetManager
+		m_texturesRefs[key] = &textureRef;
+
+		// 2. РЎС‡РёС‚Р°РµРј СЂР°Р·РјРµСЂ РѕРґРЅРѕРіРѕ РєР°РґСЂР°
+		auto texSize = textureRef.getSize();
+		int frameWidth = static_cast<int>(texSize.x) / cols;
+		int frameHeight = static_cast<int>(texSize.y) / rows;
+
+		// 3. РЎРѕР·РґР°С‘Рј Р°РЅРёРјР°С†РёСЋ
+		// Р’РЅРёРјР°РЅРёРµ: РµСЃР»Рё createAnimation СЂР°РЅСЊС€Рµ РїСЂРёРЅРёРјР°Р» duration, С‚РµРїРµСЂСЊ РµРіРѕ РЅСѓР¶РЅРѕ С‚РѕР¶Рµ РїРµСЂРµРґРµР»Р°С‚СЊ!
+		auto& anim = createAnimation(key, cols, rows, fps, loop);
+		// РЎРѕС…СЂР°РЅСЏРµРј СѓРєР°Р·Р°С‚РµР»СЊ РЅР° С‚РµРєСЃС‚СѓСЂСѓ Р°РЅРёРјР°С†РёРё
+		anim.m_texture = &textureRef;      // в†ђ РІРѕС‚ РіР»Р°РІРЅРѕРµ
+
+		// Р—Р°РїРёСЃС‹РІР°РµРј СЂР°Р·РјРµСЂ РєР°РґСЂР° Рё СЃРµС‚РєСѓ
+		anim.m_frameSize = { frameWidth, frameHeight };
+		anim.m_cols = static_cast<unsigned int>(cols);
+		anim.m_rows = static_cast<unsigned int>(rows);
+
+		// 4. Р“РѕС‚РѕРІРёРј РїРѕР»РЅС‹Р№ СЃРїРёСЃРѕРє РєРѕРѕСЂРґРёРЅР°С‚ РєР°РґСЂРѕРІ (Р°С‚Р»Р°СЃ) РЅР° С‚РµРєСЃС‚СѓСЂРµ Рё СЃРѕС…СЂР°РЅСЏРµРј РµРіРѕ
+		const std::vector<sf::IntRect>& fullFrames = AssetManager::prepareAtlasFrames(
+			path,
+			sf::Vector2i(frameWidth, frameHeight),
+			cols,
+			rows
+		);
+
+		anim.m_framesStorage = fullFrames;
+
+		// Р’РђР–РќРћ: РќРР§Р•Р“Рћ РќР• РџРРЁР•Рњ Р’ anim.m_frames!
+		// РћРЅ РґРѕР»Р¶РµРЅ РѕСЃС‚Р°С‚СЊСЃСЏ РїСѓСЃС‚С‹Рј РґРѕ РІС‹Р·РѕРІР° loadDirectionalAnimation.
+
+		std::cout << "[AnimationHolder] Loaded: " << key
+			<< " (frame: " << frameWidth << "x" << frameHeight
+			<< ", fps: " << fps << ")\n";
+	}
+	catch (const std::exception& e)
+	{
+		std::cerr << "[ERROR] Failed to load '" << key << "': " << e.what() << "\n";
+	}
+}
+
+
 Animator::Animation& Animator::createAnimation(std::string const& name,
 	unsigned int cols,
 	unsigned int rows,
 	float fps,
 	bool looping)
 {
-	// ЭТА СТРОКА создаёт новый объект в map, если его ещё нет,
-	// или возвращает ссылку на существующий, если ключ уже есть.
+	// Р­РўРђ РЎРўР РћРљРђ СЃРѕР·РґР°С‘С‚ РЅРѕРІС‹Р№ РѕР±СЉРµРєС‚ РІ map, РµСЃР»Рё РµРіРѕ РµС‰С‘ РЅРµС‚,
+	// РёР»Рё РІРѕР·РІСЂР°С‰Р°РµС‚ СЃСЃС‹Р»РєСѓ РЅР° СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№, РµСЃР»Рё РєР»СЋС‡ СѓР¶Рµ РµСЃС‚СЊ.
 	auto& anim = m_animations[name];
 
-	// Явно перезаписываем поля. Это гарантирует, что у каждой анимации
-	// будут свои значения, даже если объект уже существовал.
+	// РЇРІРЅРѕ РїРµСЂРµР·Р°РїРёСЃС‹РІР°РµРј РїРѕР»СЏ. Р­С‚Рѕ РіР°СЂР°РЅС‚РёСЂСѓРµС‚, С‡С‚Рѕ Сѓ РєР°Р¶РґРѕР№ Р°РЅРёРјР°С†РёРё
+	// Р±СѓРґСѓС‚ СЃРІРѕРё Р·РЅР°С‡РµРЅРёСЏ, РґР°Р¶Рµ РµСЃР»Рё РѕР±СЉРµРєС‚ СѓР¶Рµ СЃСѓС‰РµСЃС‚РІРѕРІР°Р».
 	anim.m_name = name;
 	anim.m_cols = cols;
 	anim.m_rows = rows;
-	anim.m_fps = fps;          // <-- вот тут сохраняется fps для ЭТОЙ анимации
+	anim.m_fps = fps;          // <-- РІРѕС‚ С‚СѓС‚ СЃРѕС…СЂР°РЅСЏРµС‚СЃСЏ fps РґР»СЏ Р­РўРћР™ Р°РЅРёРјР°С†РёРё
 	anim.m_looping = looping;
 
 	return anim;
@@ -117,7 +174,7 @@ void Animator::loadDirectionalAnimation(const std::string& name)
 		return;
 	}
 
-	// ЛОГИКА «ПЕРЕЗАГРУЗКИ»: чистим только направления для ЭТОЙ анимации
+	// Р›РћР“РРљРђ В«РџР•Р Р•Р—РђР“Р РЈР—РљРВ»: С‡РёСЃС‚РёРј С‚РѕР»СЊРєРѕ РЅР°РїСЂР°РІР»РµРЅРёСЏ РґР»СЏ Р­РўРћР™ Р°РЅРёРјР°С†РёРё
 	anim.m_directionalFrames.clear();
 
 	const unsigned int cols = anim.m_cols;
@@ -139,9 +196,9 @@ void Animator::loadDirectionalAnimation(const std::string& name)
 		anim.m_directionalFrames[dir] = std::move(frames);
 	}
 
-	// !!! УБРАНО: Принудительная установка Down.
-	// Мы просто берём текущее направление игрока (m_currentDirection)
-	// и ставим ему соответствующий вектор кадров.
+	// !!! РЈР‘Р РђРќРћ: РџСЂРёРЅСѓРґРёС‚РµР»СЊРЅР°СЏ СѓСЃС‚Р°РЅРѕРІРєР° Down.
+	// РњС‹ РїСЂРѕСЃС‚Рѕ Р±РµСЂС‘Рј С‚РµРєСѓС‰РµРµ РЅР°РїСЂР°РІР»РµРЅРёРµ РёРіСЂРѕРєР° (m_currentDirection)
+	// Рё СЃС‚Р°РІРёРј РµРјСѓ СЃРѕРѕС‚РІРµС‚СЃС‚РІСѓСЋС‰РёР№ РІРµРєС‚РѕСЂ РєР°РґСЂРѕРІ.
 
 	auto dirIt = anim.m_directionalFrames.find(m_currentDirection);
 	if (dirIt != anim.m_directionalFrames.end())
@@ -150,13 +207,13 @@ void Animator::loadDirectionalAnimation(const std::string& name)
 	}
 	else
 	{
-		// Фоллбэк: если вдруг такого направления нет (редкий кейс), ставим Down
+		// Р¤РѕР»Р»Р±СЌРє: РµСЃР»Рё РІРґСЂСѓРі С‚Р°РєРѕРіРѕ РЅР°РїСЂР°РІР»РµРЅРёСЏ РЅРµС‚ (СЂРµРґРєРёР№ РєРµР№СЃ), СЃС‚Р°РІРёРј Down
 		auto downIt = anim.m_directionalFrames.find(Direction::Down);
 		if (downIt != anim.m_directionalFrames.end())
 			anim.m_frames = downIt->second;
 	}
 
-	// Сброс таймера и кадра при смене анимации
+	// РЎР±СЂРѕСЃ С‚Р°Р№РјРµСЂР° Рё РєР°РґСЂР° РїСЂРё СЃРјРµРЅРµ Р°РЅРёРјР°С†РёРё
 	m_elapsedTime = 0.0f;
 	m_currentFrame = 0;
 	m_endAnim = false;
@@ -164,13 +221,10 @@ void Animator::loadDirectionalAnimation(const std::string& name)
 	switchAnimation(&anim);
 }
 
-
-
-
-// Метод установки направления : теперь это просто переключение указателя / вектора
+// РњРµС‚РѕРґ СѓСЃС‚Р°РЅРѕРІРєРё РЅР°РїСЂР°РІР»РµРЅРёСЏ : С‚РµРїРµСЂСЊ СЌС‚Рѕ РїСЂРѕСЃС‚Рѕ РїРµСЂРµРєР»СЋС‡РµРЅРёРµ СѓРєР°Р·Р°С‚РµР»СЏ / РІРµРєС‚РѕСЂР°
 void Animator::setDirection(Direction dir)
 {
-	if (!m_currentAnimation) return;
+	if (!m_currentAnimation || m_currentDirection == dir) return;
 
 	m_currentDirection = dir;
 
@@ -178,12 +232,6 @@ void Animator::setDirection(Direction dir)
 	if (it != m_currentAnimation->m_directionalFrames.end())
 	{
 		m_currentAnimation->m_frames = it->second;
-
-		// --- СБРОС ПРИ СМЕНЕ НАПРАВЛЕНИЯ ---
-		m_elapsedTime = 0.0f;      // сбрасываем таймер, чтобы не прыгнуть вперёд
-		m_currentFrame = 0;        // начинаем с первого кадра направления
-		m_endAnim = false;        // говорим, что анимация ещё не закончилась
-		// ----------------------------------
 	}
 }
 
@@ -196,10 +244,13 @@ void Animator::switchAnimation(Animation* animation) {
 	}
 
 	m_currentAnimation = animation;
-	// Сбрасываем кадр при переключении анимации — чтобы анимация начиналась заново
+	// РЎР±СЂР°СЃС‹РІР°РµРј РєР°РґСЂ РїСЂРё РїРµСЂРµРєР»СЋС‡РµРЅРёРё Р°РЅРёРјР°С†РёРё вЂ” С‡С‚РѕР±С‹ Р°РЅРёРјР°С†РёСЏ РЅР°С‡РёРЅР°Р»Р°СЃСЊ Р·Р°РЅРѕРІРѕ
 	m_elapsedTime = 0.0f;
 	m_currentFrame = 0;
 	m_endAnim = false;
+
+	if (animation->m_texture)
+		m_sprite.setTexture(*animation->m_texture, false); // false вЂ” РЅРµ С‚СЂРѕРіР°С‚СЊ rect
 }
 
 bool Animator::switchAnimation(std::string const& name) {
@@ -211,7 +262,7 @@ bool Animator::switchAnimation(std::string const& name) {
 	return true;
 }
 
-void Animator::update(sf::Time const& dT) {
+void Animator::update(sf::Time const& dt) {
 	if (!m_currentAnimation || m_stopAnimation) {
 		m_endAnim = true;
 		return;
@@ -223,39 +274,39 @@ void Animator::update(sf::Time const& dT) {
 		return;
 	}
 
-	m_elapsedTime += dT.asSeconds();
+	m_elapsedTime += dt.asSeconds();
 
 	float framesPerSecond = m_currentAnimation->m_fps;
 	if (framesPerSecond <= 0.0f) framesPerSecond = 12.0f;
 
 	const float timePerFrame = 1.0f / framesPerSecond;
 
-	// ВАЖНО: меняем только ОДИН кадр за один тик, даже если времени прошло много.
-	// Это убирает «пропуск» кадров и мгновенный прыжок к концу.
+	// Р’РђР–РќРћ: РјРµРЅСЏРµРј С‚РѕР»СЊРєРѕ РћР”РРќ РєР°РґСЂ Р·Р° РѕРґРёРЅ С‚РёРє, РґР°Р¶Рµ РµСЃР»Рё РІСЂРµРјРµРЅРё РїСЂРѕС€Р»Рѕ РјРЅРѕРіРѕ.
+	// Р­С‚Рѕ СѓР±РёСЂР°РµС‚ В«РїСЂРѕРїСѓСЃРєВ» РєР°РґСЂРѕРІ Рё РјРіРЅРѕРІРµРЅРЅС‹Р№ РїСЂС‹Р¶РѕРє Рє РєРѕРЅС†Сѓ.
 	if (m_elapsedTime >= timePerFrame) {
 		m_elapsedTime -= timePerFrame;
 		++m_currentFrame;
 
-		// Если анимация зациклена — просто делаем кольцо
+		// Р•СЃР»Рё Р°РЅРёРјР°С†РёСЏ Р·Р°С†РёРєР»РµРЅР° вЂ” РїСЂРѕСЃС‚Рѕ РґРµР»Р°РµРј РєРѕР»СЊС†Рѕ
 		if (m_currentAnimation->m_looping) {
 			if (m_currentFrame >= num_frames) {
 				m_currentFrame = 0;
 			}
 		}
 		else {
-			// Для НЕ зацикленной анимации: как только мы вышли за пределы кадров —
-			// останавливаемся на последнем и ставим флаг конца.
+			// Р”Р»СЏ РќР• Р·Р°С†РёРєР»РµРЅРЅРѕР№ Р°РЅРёРјР°С†РёРё: РєР°Рє С‚РѕР»СЊРєРѕ РјС‹ РІС‹С€Р»Рё Р·Р° РїСЂРµРґРµР»С‹ РєР°РґСЂРѕРІ вЂ”
+			// РѕСЃС‚Р°РЅР°РІР»РёРІР°РµРјСЃСЏ РЅР° РїРѕСЃР»РµРґРЅРµРј Рё СЃС‚Р°РІРёРј С„Р»Р°Рі РєРѕРЅС†Р°.
 			if (m_currentFrame >= num_frames) {
 				m_currentFrame = num_frames - 1;
 				m_endAnim = true;
 			}
 			else {
-				m_endAnim = false; // Анимация ещё идёт
+				m_endAnim = false; // РђРЅРёРјР°С†РёСЏ РµС‰С‘ РёРґС‘С‚
 			}
 		}
 	}
 
-	// Отладочный вывод (оставляем как договаривались)
+	 //РћС‚Р»Р°РґРѕС‡РЅС‹Р№ РІС‹РІРѕРґ (РѕСЃС‚Р°РІР»СЏРµРј РєР°Рє РґРѕРіРѕРІР°СЂРёРІР°Р»РёСЃСЊ)
 	std::cout << "Anim: " << m_currentAnimation->m_name
 		<< " | Frame: " << m_currentFrame
 		<< (m_endAnim && !m_currentAnimation->m_looping ? "\n" : "\r");

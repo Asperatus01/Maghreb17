@@ -13,23 +13,18 @@ public:
 		
 		m_name = name;
 			
-		m_solidAreaDefault = defaultArea;
-		m_solidArea = defaultArea;
+		m_solidAreaWorldDefault = defaultArea;
+		m_solidAreaWorld = defaultArea;
 		sf::Texture& tex = AssetManager::getTexture(texturePath);
 		m_staticSprite.setTexture(tex);
-
-		
-		// 3. Подключаем спрайт к общей системе отрисовки.
-		// Используем короткую перегрузку setAnimationPointers, чтобы не писать nullptr.
-		setAnimationPointers(&m_staticSprite);
 
 		m_type = EntityType::type_landscape;
 		m_collision = true;
 	}
 
-	// ТОЛЬКО ОБЪЯВЛЕНИЕ: сигнатура + override. Тела функций здесь НЕТ!
 	void setPosition(const sf::Vector2f& pos) override;
 	void setPosition(float x, float y) override;
+	void draw(sf::RenderTarget& target) const override;
 	virtual ~Tree() = default;
 
 private:

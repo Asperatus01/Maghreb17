@@ -1,12 +1,9 @@
 #include "panels/panel.hpp"
-#include <iostream>
 
-Panel::Panel(SharedContext& context)
-	: m_context(context)
+sf::Vector2f Panel::alignToBottomCenter(const sf::Vector2u& size) const
 {
-	std::cerr << "[Stub] Panel created\n";
-}
-
-bool Panel::inBounds(const sf::IntRect& rect, const sf::Vector2i& point) const {
-	return rect.contains(point);
+    const sf::Vector2u win = m_context.m_renderWindowPtr->getSize();
+    const float x = static_cast<float>(win.x) / 2.f - static_cast<float>(size.x) / 2.f;
+    const float y = static_cast<float>(win.y) - static_cast<float>(size.y);
+    return { x, y };
 }

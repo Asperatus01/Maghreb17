@@ -5,23 +5,27 @@
 
 class Panel {
 public:
-	explicit Panel(SharedContext& context);
-	virtual ~Panel() = default;
+    explicit Panel(SharedContext& context) : m_context(context) {}
+    virtual ~Panel() = default;
 
-	virtual void onCreate() {}
-	virtual void loadResources() {}
-	virtual void createPanelButton() {}
-	virtual void displayItems() {}
-	virtual void update() {}
-	virtual void draw() {}
+    // Запрет копирования: панель владеет спрайтами и контекстом по ссылке
+    Panel(const Panel&) = delete;
+    Panel& operator=(const Panel&) = delete;
+
+    // --- Жизненный цикл ---
+    virtual void onCreate() = 0;      // загрузка ресурсов, раскладка
+    virtual void onDestroy() {}       // необязательный хук
+
+    // --- Кадр ---
+    virtual void update(const sf::Vector2f& mousePos, const sf::Time dt) {}  // состояние, не рисование
+    virtual void draw(sf::RenderTarget& target) const = 0;          // только отображение
+
+    // --- Клики: true — клик поглощён, дальше в мир не идёт ---
+    virtual bool handleClick(const sf::Vector2f& mousePos) { return false; }
+
+    // --- Общий хелпер: прижать к низу окна, центрировать по X ---
+    sf::Vector2f alignToBottomCenter(const sf::Vector2u& size) const;
 
 protected:
-	SharedContext& m_context;
-	sf::Vector2i m_screenCoord{ 0, 0 };
-	sf::FloatRect m_panelRect{ 0, 0, 0, 0 };
-	sf::Vector2f m_worldCoord{ 0, 0 };
-	sf::Vector2f m_panelPosition{ 0, 0 };
-
-	bool inBounds(const sf::IntRect& rect, const sf::Vector2i& point) const;
+    SharedContext& m_context;
 };
-

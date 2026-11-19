@@ -50,7 +50,8 @@ struct StatsComponent {
 	int m_pointsToDistribute;
 	int m_damage;
 
-	void resetToDefaults();
+	// Загрузка дефолта из шаблона в начале игры (различается для вора, война или мага)
+	void initFromTemplate();
 	void applyLevelUp();
 };
 

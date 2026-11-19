@@ -12,7 +12,7 @@ struct ItemStats {
 		, m_neededCells(1)
 		, m_attackSpeed(0), m_useCost(0)
 		, m_knockBackPower(0)
-		, m_price(0), m_group(0)
+		, m_price(0), m_group(0), m_level(0)
 		, m_width(1), m_height(1)
 		, m_restoresHealth(0), m_restoresMana(0)
 		, m_recoveryTime(0)
@@ -31,7 +31,7 @@ struct ItemStats {
 	int m_maxDefense;
 	int m_defenseValue;
 	int m_attackSpeed;
-	int m_useCost;
+	int m_useCost;           // Стоимость маны чтобы выстрелить одним снарядом.
 	int m_knockBackPower;
 
 	// Требования
@@ -50,7 +50,8 @@ struct ItemStats {
 
 	// Экономика
 	int m_price;
-	int m_group;
+	int m_group;           // Номер группы к которой относится книга заклинаний
+	int m_level;
 
 	// Восстановление
 	int m_restoresHealth;
@@ -72,8 +73,6 @@ struct ItemStats {
 	int m_resistCold;
 	int m_resistLighting;
 	int m_illuminationRadius;
-
-	std::wstring m_description;
 
 	// Расчёт урона/защиты
 	int getAttackValue() const;

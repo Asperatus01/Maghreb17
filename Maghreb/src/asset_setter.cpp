@@ -1,16 +1,21 @@
 #include "main/asset_setter.hpp"
 #include "entities/entity.hpp"
+#include "entities/character.hpp"
 #include <iostream>
 #include <algorithm>
 #include <random>
+#include <chrono>
 #include "objects/landscape.hpp"
 #include "objects/column.hpp"
 #include "objects/broken_column.hpp"
 #include "objects/chest_left.hpp"
 #include "objects/chest_right.hpp"
-#include "objects/hunter_bow.hpp"
+#include "objects/item_registry.hpp" // <-- Новое, регистрация предмета
+#include "objects/item_entity.hpp"// <-- Новое, создание предмета из CSV-файла
+#include "monsters/skelbow.hpp"
+#include "entities/player.hpp"
 
-static constexpr float kTileSize = 32.f;
+
 
 AssetSetter::AssetSetter(SharedContext& context)
 	: m_context(context)
@@ -18,24 +23,9 @@ AssetSetter::AssetSetter(SharedContext& context)
 	std::cerr << "[Stub] AssetSetter created\n";
 }
 
-
-Entity* AssetSetter::setEntity(std::unique_ptr<Entity>& entity, int tileX, int tileY) {
-	if (!entity) return nullptr;
-
-	float worldX = kTileSize * tileX;
-	float worldY = kTileSize * tileY;
-
-	// Сдвиг для ландшафта
-	if (entity->getType() == EntityType::type_landscape) {
-		worldX -= 16.f;
-	}
-	entity->setPosition(sf::Vector2f(worldX, worldY));
-	return entity.get(); // Возвращаем сырой указатель для удобства, но владеем через unique_ptr
-}
-
-
 void AssetSetter::deleteEntity(Entity* entity) {
 	if (!entity) return;
+	m_context.m_playerPtr;
 
 	// TODO: реальная логика удаления с проверкой типа
 	// Сейчас просто убираем nullptr из m_monsters
@@ -103,31 +93,80 @@ void AssetSetter::setLandscape() {
 
 void AssetSetter::setObject() {
 	// Эти две строки выполняются ТОЛЬКО при первом вызове функции.
-	// Дальше они просто используют уже готовый генератор.
+	 //Дальше они просто используют уже готовый генератор.
 	static std::mt19937 rng(std::random_device{}());
 	static std::uniform_real_distribution<float> distX(-50.f, -20.f); // всегда влево
-	if (m_context.m_currentMap == 0) {
-		/*m_obj.push_back(std::make_unique<ChestLeft>(m_context, L"Ларец_левый"));
-		setEntity(m_obj.back(), 35, 37);*/
 
-		/*auto chest = std::make_unique<ChestLeft>(m_context, L"Ларец_левый");
-		chest->setLoot(std::make_unique<HunterBow>(m_context));
-		m_obj.push_back(std::move(chest));
-		setEntity(m_obj.back(), 35, 37); */
-		////////////////////////////////
+	if (m_context.m_currentMap == 0) {
+
 		auto chest = std::make_unique<ChestLeft>(m_context, L"Ларец_левый");
-		sf::Vector2i spawnPos(35, 37);
-		auto loot = std::make_unique<HunterBow>(m_context);
-		loot->setPositionTile(spawnPos); // <-- ставим позицию вручную
-		loot->setVelocity({ distX(rng), 0.f }); // вылет со смещение случайно влево
+		sf::Vector2i spawnPos(45, 42);
+		
+		const auto* itemData = ItemRegistry::getInstance().getByName("Breast Plate");
+		if (!itemData) {
+			std::cerr << "ERROR: Item not found in CSV! Check spelling.\n";
+			return; // Или кидаем исключение, или ставим дефолтный предмет
+		}
+
+		// Передаём данные в универсальный класс. 
+		// Нам даже не нужно передавать ID, ItemEntity сам знает, как работать с данными.
+		// Но нам нужно как-то передать эти данные внутрь. 
+		// Самый простой способ — добавить конструктор, принимающий const Item*.
+
+		auto loot = std::make_unique<ItemEntity>(m_context, itemData);
+
+		// --- КРИТИЧЕСКИ ВАЖНЫЙ ОТЛАДОЧНЫЙ БЛОК ---
+		if (loot) {
+			auto stats = loot->getItemStats();
+			std::cerr << "\n[DEBUG] ItemEntity created successfully!\n";
+			std::cerr << "  - Name (wstring): " << StringUtils::wstring_to_utf8(loot->getName()) << "\n";
+
+			if (stats) {
+				std::cerr << "  - MinDamage: " << stats->m_minDamage << "\n";
+				std::cerr << "  - MaxDamage: " << stats->m_maxDamage << "\n";
+				std::cerr << "  - Durability: " << stats->m_durability << "\n";
+			}
+			else {
+				std::cerr << "  - ERROR: getItemStats() returned nullptr!\n";
+			}
+
+			const sf::Texture* tex = loot->getSprite().getTexture();
+			if (tex) {
+				std::cerr << "  - Sprite has texture: " << tex->getSize().x << "x" << tex->getSize().y << "\n";
+			}
+			else {
+				std::cerr << "  - WARNING: Sprite has NO texture! (Предмет будет невидимым)\n";
+			}
+			std::cerr << "------------------------------------------\n";
+		}
+		else {
+			std::cerr << "[DEBUG] make_unique returned nullptr (this should never happen without an exception)\n";
+		}
+		// ------------------------------------------------
+
+		loot->setPositionTile(spawnPos);
+		loot->setVelocity({ distX(rng), 0.f });
+
 		chest->setLoot(std::move(loot));
 		m_obj.push_back(std::move(chest));
 		setEntity(m_obj.back(), spawnPos.x, spawnPos.y);
-		////////////////////////////////////////////
 
-		m_obj.push_back(std::make_unique<ChestRight>(m_context, L"Ларец_правый"));
-		setEntity(m_obj.back(), 45, 42);
+		// --- ПРАВЫЙ ЛАРЕЦ (без лута) ---
+		{
+			auto chestRight = std::make_unique<ChestRight>(m_context, L"Ларец_правый");
+			sf::Vector2i spawnPosRight(30, 30); // чуть правее левого
+
+			// Лут НЕ создаём и НЕ передаём
+			// chestRight->setLoot(...) — не вызываем
+
+			m_obj.push_back(std::move(chestRight));
+			setEntity(m_obj.back(), spawnPosRight.x, spawnPosRight.y);
+
+			std::cerr << "[DEBUG] Right chest created without loot.\n";
+		}
+
 	}
+
 }
 
 void AssetSetter::setLight() {
@@ -141,8 +180,10 @@ void AssetSetter::setNPC() {
 }
 
 void AssetSetter::setMonster() {
-	std::cerr << "[Stub] AssetSetter::setMonster\n";
-	// TODO: когда классы монстров (Skelbow, Falspear и т.д.) будут готовы
+	// Пока один скелет на фиксированной точке — для теста анимации
+	auto monster = std::make_unique<Skelbow>(m_context);
+	m_monsters.push_back(std::move(monster));
+	setEntity(m_monsters.back(), 26, 30);
 }
 
 void AssetSetter::setInteractiveObjects() {

@@ -21,12 +21,12 @@ bool ChestLeft::contains(const sf::Vector2f& pos) const {
 		return false;
 	}
 	std::cerr << "[HITBOX] SolidAreaDefault = {"
-		<< m_solidAreaDefault.left << ", "
-		<< m_solidAreaDefault.top << ", "
-		<< m_solidAreaDefault.width << "x"
-		<< m_solidAreaDefault.height << "}\n";
+		<< m_solidAreaWorldDefault.left << ", "
+		<< m_solidAreaWorldDefault.top << ", "
+		<< m_solidAreaWorldDefault.width << "x"
+		<< m_solidAreaWorldDefault.height << "}\n";
 
-	std::cerr << "[HITBOX] m_solidArea (actual) = {"
+	std::cerr << "[HITBOX] m_solidAreaWorld (actual) = {"
 		<< hitbox.left << ", "
 		<< hitbox.top << ", "
 		<< hitbox.width << "x"
@@ -49,10 +49,14 @@ void ChestLeft::onMouseClick(const sf::Vector2f& /*pos*/) {
 
 	m_isOpened = true;          // помечаем, что начали открывать
 	m_currentFrameIndex = 0;    // начинаем с первого кадра
-	setAnimationPointers(&m_spriteVect[m_currentFrameIndex]);; // сразу рисуем первый кадр
+	//setAnimationPointers(&m_spriteVect[m_currentFrameIndex]);; // сразу рисуем первый кадр
 
 	std::cerr << "[EVENT] ChestLeft clicked: opening started.\n";
 	// “ут можно добавить проигрывание звука (через твой SoundManager)
+	if (m_context.m_soundPlayerPtr) {
+		m_context.m_soundPlayerPtr->play("res/sound/items/chest.wav");
+		std::cerr << "[ItemEntity] Sound played: " << "res/sound/items/chest.wav" << "\n";
+	}
 }
 
 
@@ -73,7 +77,7 @@ void ChestLeft::setPosition(float x, float y) {
 	Entity::setPosition(x, y);
 }
 
-void ChestLeft::update(sf::Time dt) {
+void ChestLeft::update(sf::Time const dt) {
 	// ѕерва€ часть это открытие самого ларца
 	//  онвертируем в float (в секундах) Ч это стандарт дл€ игровой логики
 	const float frameDt = dt.asSeconds();
@@ -93,7 +97,7 @@ void ChestLeft::update(sf::Time dt) {
 		}
 
 		// ќбновл€ем указатель, который использует Entity::draw
-		setAnimationPointers(&m_spriteVect[m_currentFrameIndex]);
+		//setAnimationPointers(&m_spriteVect[m_currentFrameIndex]);
 
 		// ѕроверка конца анимации
 		if (!m_lootGiven && !m_spriteVect.empty() &&
@@ -108,6 +112,7 @@ void ChestLeft::update(sf::Time dt) {
 }
 
 void ChestLeft::draw(sf::RenderTarget& target) const {
+	Entity::draw(target);
 	sf::Sprite drawSprite = m_spriteVect[m_currentFrameIndex];
 	drawSprite.setPosition(m_position);
 	target.draw(drawSprite);

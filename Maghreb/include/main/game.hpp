@@ -5,6 +5,9 @@
 
 #include "main/shared_context.hpp"
 #include "entities/entity.hpp"
+#include "ai/dialogue_system.hpp"
+#include "ai/trade_system.hpp"
+#include "ai/dialogue_repository.hpp"
 
 enum class CursorState {
 	Hand,       // Палец (по умолчанию)
@@ -17,6 +20,8 @@ class Game : sf::NonCopyable
 public:
 	explicit Game(SharedContext& context);
 	~Game();
+
+	void updateHighlighting();
 
 	void run();
 
@@ -42,7 +47,7 @@ private:
 	SharedContext& m_context;
 	sf::RenderWindow* m_renderWindow;
 	sf::View m_view;
-	bool m_isPaused;
+	bool m_isPaused = false;
 
 	// --- Компоненты (невладеющие указатели) ---
 	class TileManager* m_tileManager = nullptr;
@@ -52,7 +57,11 @@ private:
 	int m_frameCount = 0;
 	float m_currentFps = 0.0f;
 
-	sf::Font m_font;
 	sf::Text m_fpsText;
-	bool m_isFontLoaded = false;
+	
+	// Диалоги
+	DialogueSystem m_dialogue;
+	DialogueRepository m_dialogueRepo;
+	TradeSystem m_trade;
+	bool m_prevE = false;
 };

@@ -2,6 +2,7 @@
 
 #include "entities/character.hpp"
 #include "panels/inventory_component.hpp"
+#include "main/animation_holder.hpp"
 #include <SFML/Graphics.hpp>
 #include <vector>
 
@@ -10,64 +11,82 @@ public:
 	explicit Player(SharedContext& context);
 	~Player() override = default;
 
-	// Боевая система
+	// ===== Боевая система =====
 	int getAttack() const override;
 	int getDefense() const override;
 
-	void attack();
-	void destroyObject();
-	void pickUpObject(int index);
-	void dialogNpc(int index);
+	void attack();                                    // ЗАГЛУШКА
+	void destroyObject();                             // ЗАГЛУШКА
+	void pickUpObject(int index);                     // ЗАГЛУШКА
+	void dialogNpc(int index);                        // ЗАГЛУШКА
 
-	void damagePlayer(Character* attacker);
-	void damageMonster(Character* target);
-	void damageInteractiveObject(Character* target);
+	void damagePlayer(Character* attacker);           // ЗАГЛУШКА
+	void damageMonster(Character* target);             // ЗАГЛУШКА
+	void damageInteractiveObject(Character* target);  // ЗАГЛУШКА
 
-	bool getCloseCombatWeapon() const;
-	bool findCloseCombatWeapons(EntityType type) const;
+	bool getCloseCombatWeapon() const;                // ЗАГЛУШКА
+	bool findCloseCombatWeapons(EntityType type) const; // ЗАГЛУШКА
 	int getAttackDistance() const;
 
-	// Расстояния
-	int getTileDistance(int index) const;
-	int getTileDistanceToMouse() const;
-	float getDistanceToEntity(int index) const;
-	sf::Vector2f getCenterEntity(int index) const;
+	// ===== Расстояния =====
+	int getTileDistance(int index) const;             // ЗАГЛУШКА
+	int getTileDistanceToMouse() const;               // ЗАГЛУШКА
+	float getDistanceToEntity(int index) const;       // ЗАГЛУШКА
+	sf::Vector2f getCenterEntity(int index) const;    // ЗАГЛУШКА
 
-	// Прокачка
-	void checkLevelUp();
+	// ===== Прокачка =====
+	void checkLevelUp();                              // ЗАГЛУШКА
 
-	// Сообщения
+	// ===== Сообщения =====
 	void setupMessage(sf::Font font, sf::Text::Style style,
-		unsigned int size, sf::Color color);
+		unsigned int size, sf::Color color);          // ЗАГЛУШКА
 	void addMessage(const std::wstring& text);
 	void drawMessages(sf::RenderTarget& target, const sf::FloatRect& viewSpace);
 
-	// Геттеры
+	// ===== Геттеры =====
 	sf::Sprite& getSprite();
 	InventoryComponent& getInventory();
 
-	// Жизненный цикл
+	// ===== Жизненный цикл =====
 	void update(sf::Time dt) override;
 	void draw(sf::RenderTarget& target) const override;
 
-	// Экипировка
-	void equipItem(Entity* item);
+	// ===== Экипировка =====
+	void equipItem(Entity* item);                     // ЗАГЛУШКА
+
+	// Вид атаки как производная экипировки
+	void updateAttackKind();
+	
+	// Диалог
+	bool isPlayer() const override { return true; }
 
 private:
+	// Анимация: контракт базы (как у Skelbow). Пока пусто —
+	// реализуем, когда появится пакет анимаций игрока
+	void playState(AS state) override;
+	void tickAnimation(sf::Time dt) override;
+	bool animationEnded() const override { return m_animator.getEndAnim(); }
+    
+	void changeAnimation(); // пересобрать пакет по текущей экипировке
+
+	std::string attackAnimKey() const override;
+
+
 	// Компоненты
 	InventoryComponent m_inventory;
-
-	// Спрайт и анимация
 	sf::Sprite m_sprite;
+	Animator m_animator;
+	AnimationHolder m_animHolder;
+	
 
 	// Сообщения
 	sf::Font m_font;
 	sf::Text m_message;
 	std::vector<sf::Text> m_messageVect;
 	std::vector<int> m_messageTimer;
-	void updateMessages();
+	void updateMessages();                            // ЗАГЛУШКА
 
-	// Игрок-специфичные флаги
+	// Флаги из старой схемы — оживут вместе с боёвкой
 	bool m_conventionalWeapons = true;
 	bool m_amendment = false;
 	bool m_shootArrow = false;
@@ -75,16 +94,16 @@ private:
 
 	// Управление
 	void handleInput(sf::Time dt);
-	void handleKeyboardMovement(sf::Vector2f& movement);
-	void handleGuardAndCounters();
-	void handleArrowShooting();
 
-	// Анимация
-	void animationRanking(sf::Time dt);
-	void animationControl();
+	// Заглушки старой схемы (пока не вызываются — вернём по мере надобности)
+	void handleGuardAndCounters();      // ЗАГЛУШКА
+	void handleArrowShooting();         // ЗАГЛУШКА
+	void animationRanking(sf::Time dt); // ЗАГЛУШКА старой схемы анимации
+	void animationControl();            // ЗАГЛУШКА старой схемы анимации
 
 	// Отладка
 	void drawDebug(sf::RenderTarget& target);
 	sf::RectangleShape m_rectCollision;
-};
 
+	SharedContext m_context;
+};

@@ -34,6 +34,7 @@ sf::Texture& AssetManager::getTexture(std::string const& filename)
 	// Если не найдено — создаем новую запись в мапе и загружаем
 	auto& texture = textureMap[filename];
 	if (!texture.loadFromFile(filename)) {
+		textureMap.erase(filename);
 		throw std::runtime_error("AssetManager::getTexture - Failed to load " + filename);
 	}
 	return texture;
@@ -107,6 +108,7 @@ sf::SoundBuffer& AssetManager::getSoundBuffer(std::string const& filename)
 
 	auto& buffer = sBufferMap[filename];
 	if (!buffer.loadFromFile(filename)) {
+		sBufferMap.erase(filename);
 		throw std::runtime_error("AssetManager::getSoundBuffer - Failed to load " + filename);
 	}
 	return buffer;
@@ -128,6 +130,7 @@ sf::Font& AssetManager::getFont(std::string const& filename)
 
 	auto& font = fontMap[filename];
 	if (!font.loadFromFile(filename)) {
+		fontMap.erase(filename);            // не оставлять пустой шрифт в кэше
 		throw std::runtime_error("AssetManager::getFont - Failed to load " + filename);
 	}
 	return font;

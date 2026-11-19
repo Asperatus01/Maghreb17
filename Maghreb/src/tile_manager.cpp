@@ -4,6 +4,23 @@
 #include <tmxlite/Layer.hpp> 
 #include "loader/tile_manager.hpp"
 
+namespace
+{
+	// Поиск свойства по имени: у tmx::Object только вектор свойств,
+	// готовых "getProperty" в tmxlite нет
+	bool getObjectProp(const tmx::Object& obj, const std::string& name, std::string& out)
+	{
+		for (const auto& p : obj.getProperties())
+		{
+			if (p.getName() == name)
+			{
+				out = p.getStringValue();
+				return true;
+			}
+		}
+		return false;
+	}
+}
 
 bool Level::load(const std::string& path)
 {
@@ -26,6 +43,10 @@ bool Level::load(const std::string& path)
 	const auto& tilesets = m_map.getTilesets();
 	const auto mapSize = m_map.getTileCount();
 	const auto tileSize = m_map.getTileSize();
+
+
+	const tmx::Vector2u ts = m_map.getTileSize();
+	m_tileSize = sf::Vector2u(ts.x, ts.y);
 
 	for (const auto& layerPtr : m_map.getLayers())
 	{
@@ -102,10 +123,84 @@ bool Level::load(const std::string& path)
 		}
 	}
 
+	buildCollision();
+
 	return true;
 }
 
+// Собираем все сплошные зоны из карты Tiled
+void Level::buildCollision()
+{
+	const auto mapSize = m_map.getTileCount();
+	m_solid.init(mapSize.x, mapSize.y, m_map.getTileSize().x);
 
+	for (const auto& layerPtr : m_map.getLayers())
+	{
+		if (layerPtr->getType() != tmx::Layer::Type::Object)
+			continue;
+
+		const auto& objGroup = layerPtr->getLayerAs<tmx::ObjectGroup>();
+
+		for (const auto& obj : objGroup.getObjects())
+		{
+			// "type" лежит в поле объекта (как в редакторе); fallback — свойство
+			std::string type = obj.getType();
+			std::string propValue;
+			if (type.empty() && getObjectProp(obj, "type", propValue))
+				type = propValue;
+
+			if (type == "wall")
+			{
+				switch (obj.getShape())
+				{
+				case tmx::Object::Shape::Rectangle:
+				{
+					const tmx::FloatRect bb = obj.getAABB();
+					m_solid.addRect(sf::FloatRect(bb.left, bb.top, bb.width, bb.height));
+					break;
+				}
+				case tmx::Object::Shape::Polygon:
+				case tmx::Object::Shape::Polyline:
+				{
+					const tmx::Vector2f pos = obj.getPosition();
+					std::vector<sf::Vector2f> pts;
+					pts.reserve(obj.getPoints().size());
+					for (const auto& p : obj.getPoints())
+						pts.emplace_back(pos.x + p.x, pos.y + p.y);
+
+					if (obj.getShape() == tmx::Object::Shape::Polygon)
+						m_solid.addPolygon(pts);
+					else
+						m_solid.addPolyline(pts);
+					break;
+				}
+				case tmx::Object::Shape::Ellipse:
+				{
+					const tmx::FloatRect bb = obj.getAABB();
+					m_solid.addRect(sf::FloatRect(bb.left, bb.top, bb.width, bb.height));
+					break;
+				}
+				default:
+					break; // Point/Text в стены не превращаем
+				}
+			}
+			else if (!type.empty())
+			{
+				// Прочие типы — интерактивные зоны (порталы и т.п.)
+				TriggerZone t;
+				t.type = type;
+
+				std::string value;
+				if (getObjectProp(obj, "value", value))
+					t.value = value;
+
+				const tmx::FloatRect bb = obj.getAABB();
+				t.zone = sf::FloatRect(bb.left, bb.top, bb.width, bb.height);
+				m_triggers.push_back(std::move(t));
+			}
+		}
+	}
+}
 
 void Level::draw(sf::RenderTarget& target) const
 {
@@ -116,31 +211,6 @@ void Level::draw(sf::RenderTarget& target) const
 		target.draw(layerDraw->vertices, states);
 	}
 }
-
-//void Level::draw(sf::RenderTarget& target) const
-//{
-//	for (const auto& layerDraw : m_layers)
-//	{
-//		const auto texSize = layerDraw->texture.getSize();
-//		const std::size_t count = layerDraw->vertices.getVertexCount();
-//
-//		std::cout << "[DEBUG] vertices: " << count
-//			<< ", texture: " << texSize.x << " x " << texSize.y << "\n";
-//
-//		// Первые два квада целиком: позиция + texCoords всех 4 вершин
-//		for (std::size_t v = 0; v < count && v < 8; ++v)
-//		{
-//			const auto& vert = layerDraw->vertices[v];
-//			std::cout << "  v" << v << ": pos(" << vert.position.x << ", " << vert.position.y
-//				<< ") tex(" << vert.texCoords.x << ", " << vert.texCoords.y << ")\n";
-//		}
-//
-//		sf::RenderStates states;
-//		states.texture = &layerDraw->texture;
-//		target.draw(layerDraw->vertices, states);
-//	}
-//}
-
 
 sf::Vector2u Level::getTileSize() const
 {
@@ -157,8 +227,7 @@ sf::Vector2u Level::getTileCount() const
 		static_cast<unsigned int>(tc.y));
 }
 
-
-
+///////////////////////// TileManager ////////////////////////////////////
 bool TileManager::loadLevel(std::size_t index, const std::string& path)
 {
 	if (m_levels.size() <= index)
@@ -195,6 +264,16 @@ tmx::Vector2u TileManager::getSize() const
 	return tmx::Vector2u{ 0, 0 };
 }
 
+sf::Vector2u TileManager::getTileSize() const
+{
+	if (m_active < m_levels.size() && m_levels[m_active])
+	{
+		return m_levels[m_active]->getTileSize();
+	}
+	return { 0u, 0u };
+}
+
+
 const Level& TileManager::getCurrentLevel() const
 {
 	if (m_active >= m_levels.size())
@@ -205,11 +284,27 @@ const Level& TileManager::getCurrentLevel() const
 	return *m_levels[m_active];
 }
 
+const SolidGrid& TileManager::getSolidGrid() const
+{
+	return getCurrentLevel().getSolidGrid();
+}
+const std::vector<TriggerZone>& TileManager::getTriggers() const
+{
+	return getCurrentLevel().getTriggers();
+}
 
 void TileManager::draw(sf::RenderTarget& target) const
 {
 	if (m_active < m_levels.size() && m_levels[m_active])
 	{
 		m_levels[m_active]->draw(target);
+	}
+}
+
+void TileManager::drawSolidDebug(sf::RenderTarget& target) const
+{
+	if (m_active < m_levels.size() && m_levels[m_active])
+	{
+		m_levels[m_active]->getSolidGrid().debugDraw(target);
 	}
 }

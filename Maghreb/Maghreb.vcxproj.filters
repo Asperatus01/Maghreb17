@@ -64,12 +64,6 @@
     <Filter Include="Файлы заголовков\utils">
       <UniqueIdentifier>{e0fdfb4d-06fa-4541-bd87-35f193a0b814}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Файлы заголовков\objects\bow">
-      <UniqueIdentifier>{a8f550b5-da5d-4d47-b18f-c2cf0b426b3b}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Исходные файлы\objects\bow">
-      <UniqueIdentifier>{784d3de9-3c35-4c09-8ed1-690b767047de}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Исходные файлы\objects\architecture">
       <UniqueIdentifier>{fe1dcb72-d895-4aa8-a56b-324020c687ae}</UniqueIdentifier>
     </Filter>
@@ -81,6 +75,15 @@
     </Filter>
     <Filter Include="Файлы заголовков\objects\storage">
       <UniqueIdentifier>{405b01e2-db86-4364-996f-74bbdf2eafe9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\utils">
+      <UniqueIdentifier>{ef04a70d-79cc-4d1b-90ca-8ead10054b31}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\monsters">
+      <UniqueIdentifier>{1f4dc641-edd8-4c5a-a5a0-ab052076555c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\monsters">
+      <UniqueIdentifier>{c656aeb9-1efe-4667-b737-48078dca4f83}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -216,12 +219,6 @@
     <ClCompile Include="src\asset_manager.cpp">
       <Filter>Исходные файлы\main</Filter>
     </ClCompile>
-    <ClCompile Include="src\bow.cpp">
-      <Filter>Исходные файлы\objects\bow</Filter>
-    </ClCompile>
-    <ClCompile Include="src\hunter_bow.cpp">
-      <Filter>Исходные файлы\objects\bow</Filter>
-    </ClCompile>
     <ClCompile Include="src\sprite_effect.cpp">
       <Filter>Исходные файлы\objects</Filter>
     </ClCompile>
@@ -239,6 +236,33 @@
     </ClCompile>
     <ClCompile Include="src\chest_right.cpp">
       <Filter>Исходные файлы\objects\Storage</Filter>
+    </ClCompile>
+    <ClCompile Include="src\string_utils.cpp">
+      <Filter>Исходные файлы\utils</Filter>
+    </ClCompile>
+    <ClCompile Include="src\type_converter.cpp">
+      <Filter>Исходные файлы\utils</Filter>
+    </ClCompile>
+    <ClCompile Include="src\item_registry.cpp">
+      <Filter>Исходные файлы\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\item_entity.cpp">
+      <Filter>Исходные файлы\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\skelbow.cpp">
+      <Filter>Исходные файлы\monsters</Filter>
+    </ClCompile>
+    <ClCompile Include="src\collision_grid.cpp">
+      <Filter>Исходные файлы\main</Filter>
+    </ClCompile>
+    <ClCompile Include="src\trade_system.cpp">
+      <Filter>Исходные файлы\ai</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dialogue_repository.cpp">
+      <Filter>Исходные файлы\ai</Filter>
+    </ClCompile>
+    <ClCompile Include="src\spells.cpp">
+      <Filter>Исходные файлы\panels</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -341,12 +365,6 @@
     <ClInclude Include="include\utils\utils.hpp">
       <Filter>Файлы заголовков\utils</Filter>
     </ClInclude>
-    <ClInclude Include="include\objects\bow.hpp">
-      <Filter>Файлы заголовков\objects\bow</Filter>
-    </ClInclude>
-    <ClInclude Include="include\objects\hunter_bow.hpp">
-      <Filter>Файлы заголовков\objects\bow</Filter>
-    </ClInclude>
     <ClInclude Include="include\objects\landscape.hpp">
       <Filter>Файлы заголовков\objects\architecture</Filter>
     </ClInclude>
@@ -362,13 +380,49 @@
     <ClInclude Include="include\objects\chest_right.hpp">
       <Filter>Файлы заголовков\objects\storage</Filter>
     </ClInclude>
+    <ClInclude Include="include\utils\string_utils.hpp">
+      <Filter>Файлы заголовков\utils</Filter>
+    </ClInclude>
+    <ClInclude Include="include\objects\item_entity.hpp">
+      <Filter>Файлы заголовков\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="include\utils\type_converter.hpp">
+      <Filter>Файлы заголовков\utils</Filter>
+    </ClInclude>
+    <ClInclude Include="include\objects\item_registry.hpp">
+      <Filter>Файлы заголовков\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="include\monsters\skelbow.hpp">
+      <Filter>Файлы заголовков\monsters</Filter>
+    </ClInclude>
+    <ClInclude Include="include\main\collision_grid.hpp">
+      <Filter>Файлы заголовков\main</Filter>
+    </ClInclude>
+    <ClInclude Include="include\main\collision_checker.hpp">
+      <Filter>Файлы заголовков\main</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ai\trade_system.hpp">
+      <Filter>Файлы заголовков\ai</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ai\dialogue_repository.hpp">
+      <Filter>Файлы заголовков\ai</Filter>
+    </ClInclude>
+    <ClInclude Include="include\panels\panel.hpp">
+      <Filter>Файлы заголовков\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="include\panels\spells.hpp">
+      <Filter>Файлы заголовков\panels</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="README.md" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="include\main\collision_checker.inl">
-      <Filter>Файлы заголовков\main</Filter>
+    <None Include="res\data\player_animations.json">
+      <Filter>Файлы ресурсов</Filter>
+    </None>
+    <None Include="res\data\dialogues.json">
+      <Filter>Файлы ресурсов</Filter>
     </None>
   </ItemGroup>
 </Project>

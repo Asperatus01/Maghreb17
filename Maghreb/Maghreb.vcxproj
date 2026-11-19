@@ -172,25 +172,27 @@
     <ClCompile Include="src\animator.cpp" />
     <ClCompile Include="src\asset_manager.cpp" />
     <ClCompile Include="src\asset_setter.cpp" />
-    <ClCompile Include="src\bow.cpp" />
     <ClCompile Include="src\broken_column.cpp" />
     <ClCompile Include="src\character.cpp" />
     <ClCompile Include="src\chest_left.cpp" />
     <ClCompile Include="src\chest_right.cpp" />
     <ClCompile Include="src\collision_checker.cpp" />
+    <ClCompile Include="src\collision_grid.cpp" />
     <ClCompile Include="src\column.cpp" />
     <ClCompile Include="src\combat_system.cpp" />
     <ClCompile Include="src\control_panel.cpp" />
+    <ClCompile Include="src\dialogue_repository.cpp" />
     <ClCompile Include="src\dialogue_system.cpp" />
     <ClCompile Include="src\enemy.cpp" />
     <ClCompile Include="src\entity.cpp" />
     <ClCompile Include="src\equipment.cpp" />
     <ClCompile Include="src\event_manager.cpp" />
     <ClCompile Include="src\game.cpp" />
-    <ClCompile Include="src\hunter_bow.cpp" />
     <ClCompile Include="src\inventory.cpp" />
     <ClCompile Include="src\inventory_component.cpp" />
     <ClCompile Include="src\inventory_panel.cpp" />
+    <ClCompile Include="src\item_entity.cpp" />
+    <ClCompile Include="src\item_registry.cpp" />
     <ClCompile Include="src\item_stats.cpp" />
     <ClCompile Include="src\landscape.cpp" />
     <ClCompile Include="src\loot_system.cpp" />
@@ -202,10 +204,15 @@
     <ClCompile Include="src\panel.cpp" />
     <ClCompile Include="src\path_finder.cpp" />
     <ClCompile Include="src\player.cpp" />
+    <ClCompile Include="src\skelbow.cpp" />
     <ClCompile Include="src\sound_player.cpp" />
+    <ClCompile Include="src\spells.cpp" />
     <ClCompile Include="src\stats_component.cpp" />
     <ClCompile Include="src\sprite_effect.cpp" />
+    <ClCompile Include="src\string_utils.cpp" />
     <ClCompile Include="src\tile_manager.cpp" />
+    <ClCompile Include="src\trade_system.cpp" />
+    <ClCompile Include="src\type_converter.cpp" />
     <ClCompile Include="src\window.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -213,9 +220,11 @@
     <ClInclude Include="include\ai\combat_system.hpp" />
     <ClInclude Include="include\ai\dialogue_system.hpp" />
     <ClInclude Include="include\ai\direction.hpp" />
+    <ClInclude Include="include\ai\dialogue_repository.hpp" />
     <ClInclude Include="include\ai\loot_system.hpp" />
     <ClInclude Include="include\ai\movement_controller.hpp" />
     <ClInclude Include="include\ai\path_finder.hpp" />
+    <ClInclude Include="include\ai\trade_system.hpp" />
     <ClInclude Include="include\entities\character.hpp" />
     <ClInclude Include="include\entities\enemy.hpp" />
     <ClInclude Include="include\entities\entity.hpp" />
@@ -227,18 +236,21 @@
     <ClInclude Include="include\main\animator.hpp" />
     <ClInclude Include="include\main\asset_manager.hpp" />
     <ClInclude Include="include\main\asset_setter.hpp" />
+    <ClInclude Include="include\main\collision_checker.hpp" />
+    <ClInclude Include="include\main\collision_grid.hpp" />
     <ClInclude Include="include\main\event_manager.hpp" />
     <ClInclude Include="include\main\game.hpp" />
     <ClInclude Include="include\main\mouse_handler.hpp" />
     <ClInclude Include="include\main\shared_context.hpp" />
     <ClInclude Include="include\main\window.hpp" />
-    <ClInclude Include="include\objects\bow.hpp" />
+    <ClInclude Include="include\monsters\skelbow.hpp" />
     <ClInclude Include="include\objects\broken_column.hpp" />
     <ClInclude Include="include\objects\chest_left.hpp" />
     <ClInclude Include="include\objects\chest_right.hpp" />
     <ClInclude Include="include\objects\column.hpp" />
     <ClInclude Include="include\objects\equipment.hpp" />
-    <ClInclude Include="include\objects\hunter_bow.hpp" />
+    <ClInclude Include="include\objects\item_entity.hpp" />
+    <ClInclude Include="include\objects\item_registry.hpp" />
     <ClInclude Include="include\objects\item_stats.hpp" />
     <ClInclude Include="include\objects\landscape.hpp" />
     <ClInclude Include="include\objects\sprite_effect.hpp" />
@@ -246,15 +258,20 @@
     <ClInclude Include="include\panels\inventory.hpp" />
     <ClInclude Include="include\panels\inventory_component.hpp" />
     <ClInclude Include="include\panels\inventory_panel.hpp" />
+    <ClInclude Include="include\panels\panel.hpp" />
+    <ClInclude Include="include\panels\spells.hpp" />
     <ClInclude Include="include\sound\music_player.hpp" />
     <ClInclude Include="include\sound\sound_player.hpp" />
+    <ClInclude Include="include\utils\string_utils.hpp" />
+    <ClInclude Include="include\utils\type_converter.hpp" />
     <ClInclude Include="include\utils\utils.hpp" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="README.md" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="include\main\collision_checker.inl" />
+    <None Include="res\data\dialogues.json" />
+    <None Include="res\data\player_animations.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

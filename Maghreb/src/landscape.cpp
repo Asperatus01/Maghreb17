@@ -15,3 +15,10 @@ void Tree::setPosition(float x, float y) {
 	m_staticSprite.setPosition(x, y);
 	Entity::setPosition(x, y);
 }
+
+void Tree::draw(sf::RenderTarget& target) const {
+	sf::Sprite drawSprite = m_staticSprite;  // копия, чтобы не ломать оригинал
+	drawSprite.setPosition(m_position);      // позиция из Entity
+	target.draw(drawSprite);
+    Entity::draw(target);
+}

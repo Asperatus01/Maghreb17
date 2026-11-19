@@ -20,6 +20,11 @@ sf::Vector2i MouseHandler::getPixelPos() const {
 	return sf::Mouse::getPosition(*m_context.m_renderWindowPtr);
 }
 
+sf::Vector2f MouseHandler::getMouseScreenPos() const {
+	const sf::Vector2i pixel = getPixelPos();
+	return sf::Vector2f(static_cast<float>(pixel.x), static_cast<float>(pixel.y));
+}
+
 // Переводим экранные пиксели в координаты игрового мира через камеру
 sf::Vector2f MouseHandler::pixelToWorld(const sf::Vector2i& mousePos) const {
 	if (!m_context.m_windowPtr) {

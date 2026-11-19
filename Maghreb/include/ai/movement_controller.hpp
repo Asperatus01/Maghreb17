@@ -1,41 +1,41 @@
+// ai/movement_controller.hpp
 #pragma once
-
-#include <SFML/System.hpp>
+#include <SFML/Graphics.hpp>
 #include "direction.hpp"
 
 class Character;
-class SharedContext;
+class Entity;
+class CollisionChecker;
 
 class MovementController {
 public:
-	MovementController();
+	MovementController() = default;
 
-	void update(Character& character, sf::Time dt);
+	void update(Character& character, sf::Time const dt);
 
-	void setKnockBack(bool knock, float power);
-	void setOnPath(bool onPath);
-	void setGoal(const sf::Vector2i& goal);
+	// Ручное управление (для ИИ или скриптов).
+	// Direction::Nothing — снять ручную команду.
+	void setCommandDirection(Direction dir);
 
-	Direction getDirection() const;
-	void setDirection(Direction dir);
+	Direction getDirection() const { return m_direction; }
+	void setDirection(Direction dir) { m_direction = dir; }
+	bool isMoving() const { return m_isMoving; }
 
-	sf::Vector2f getOffset() const;
-	bool isMoving() const;
+	// Вызывается один раз после загрузки уровня: контроллер запоминает,
+	// где лежит общий чекер столкновений уровня
+	void setCollisionChecker(CollisionChecker& checker);
+
+	// Последнее препятствие, в которое упёрлись при tryMove
+	Entity* getObstacle() const { return m_lastObstacle; }
 
 private:
-	Direction m_direction = Direction::Down;
-	Direction m_prevDir = Direction::Nothing;
-	sf::Vector2f m_offset;
-	sf::Vector2i m_goal;
+	static sf::Vector2f dirToVector(Direction dir);
+	void applyDirection(const sf::Vector2f& offset); // направление по преобладающей оси
 
-	bool m_knockBack = false;
-	int  m_knockBackCounter = 0;
-	bool m_onPath = false;
-	bool m_movement = false;
+	Direction m_direction = Direction::Down;  // куда смотрит персонаж — актуально всегда
+	Direction m_commandDir = Direction::Nothing; // команда ИИ/скрипта, живёт до явного снятия
+	bool      m_isMoving = false;
 
-	void handleKnockBack(Character& character, sf::Time dt, sf::Vector2f& movement);
-	void handlePathfinding(Character& character, sf::Time dt, sf::Vector2f& movement);
-	Direction searchPath(Character& character, int goalRow, int goalCol);
-	void stopMovement(Character& character);
+	CollisionChecker* m_checker = nullptr;   // не владеем — чекер один на уровень
+	Entity* m_lastObstacle = nullptr;        // не владеем — сущность живёт в AssetSetter
 };
-

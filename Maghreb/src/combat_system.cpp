@@ -25,17 +25,18 @@ bool CombatSystem::canParry(const Character& /*defender*/, const Character& /*at
 
 Direction CombatSystem::getOppositeDirection(Direction dir) {
 	switch (dir) {
-	case Direction::Down:       return Direction::Up;
-	case Direction::Downleft:   return Direction::Upright;
-	case Direction::Left:       return Direction::Right;
-	case Direction::Leftup:     return Direction::Rightdown;
-	case Direction::Up:         return Direction::Down;
-	case Direction::Upright:    return Direction::Downleft;
-	case Direction::Right:      return Direction::Left;
-	case Direction::Rightdown:  return Direction::Leftup;
-	default:                    return Direction::Down;
+	case Direction::Up:        return Direction::Down;
+	case Direction::Down:      return Direction::Up;
+	case Direction::Left:      return Direction::Right;
+	case Direction::Right:     return Direction::Left;
+	case Direction::UpLeft:    return Direction::DownRight;
+	case Direction::UpRight:   return Direction::DownLeft;
+	case Direction::DownLeft:  return Direction::UpRight;
+	case Direction::DownRight: return Direction::UpLeft;
+	default:                   return Direction::Nothing;
 	}
 }
+
 
 float CombatSystem::getAngle(float y, float x) {
 	float angle = std::atan2(y, x) * 180.0f / 3.14159265358979f;
@@ -44,13 +45,14 @@ float CombatSystem::getAngle(float y, float x) {
 }
 
 Direction CombatSystem::getDirectionByAngle(float angle) {
-	if (angle >= 0 && angle <= 22.5f)         return Direction::Right;
-	else if (angle <= 67.5f)                 return Direction::Rightdown;
-	else if (angle <= 112.5f)                return Direction::Down;
-	else if (angle <= 157.5f)                return Direction::Downleft;
-	else if (angle <= 202.5f)                return Direction::Left;
-	else if (angle <= 247.5f)                return Direction::Leftup;
-	else if (angle <= 292.5f)                return Direction::Up;
-	else if (angle <= 337.5f)                return Direction::Upright;
-	else                                      return Direction::Right;
+	if (angle >= 0.f && angle < 22.5f)  return Direction::Right;
+	else if (angle < 67.5f)               return Direction::DownRight;
+	else if (angle < 112.5f)              return Direction::Down;
+	else if (angle < 157.5f)              return Direction::DownLeft;
+	else if (angle < 202.5f)              return Direction::Left;
+	else if (angle < 247.5f)              return Direction::UpLeft;
+	else if (angle < 292.5f)              return Direction::Up;
+	else if (angle < 337.5f)              return Direction::UpRight;
+	else                                  return Direction::Right;
 }
+

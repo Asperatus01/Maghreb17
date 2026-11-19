@@ -3,6 +3,8 @@
 #include "panels/panel.hpp"
 #include <SFML/Graphics.hpp>
 #include <string>
+#include <vector>
+#include "panels/spells.hpp"
 
 class Entity;
 
@@ -11,21 +13,32 @@ public:
 	explicit ControlPanel(SharedContext& context);
 	~ControlPanel() override;
 
-	void onCreate() override;
-	void loadResources() override;
-	void createPanelButton() override;
-	void displayItems() override;
-	void drawPanels();
 
-	void drawLifeMana();
-	void drawLife();
-	void drawMana();
-	void drawPressedButton();
+	void onCreate() override; //РЕАЛИЗОВАНА
+	bool handleClick(const sf::Vector2f& mousePos); // ЗАГЛУШКА
+	void update(const sf::Vector2f& mousePos, const sf::Time dt) override; // РЕАЛИЗОВАНА
+	void draw(sf::RenderTarget& target) const override; // РЕАЛИЗОВАНА
 
-	void update() override;
-	void draw() override;
-
-	void getInfo(std::vector<Entity*> entityVec);
+private:
+	enum class Action : int { None, Char, Quests, Map, Menu, Inv, Spells };
+	
+	struct PanelButton {
+		sf::Sprite* sprite = nullptr;  // оверлей нажатого состояния (фон панели уже содержит "поднятые")
+		Action       action = Action::None;
+		bool         hovered = false;  // курсор над кнопкой
+		bool         pressed = false;  // зажата ЛКМ над кнопкой сейчас
+	};
+	
+	
+	void loadResources(); //РЕАЛИЗОВАНА
+	void createPanelButton(); // РЕАЛИЗОВАНА
+	void performAction(Action action); // РЕАЛИЗОВАНА
+	void onSpellChosen(SpellId id); // РЕАЛИЗОВАНА заглушка
+	void drawDrainedBulb(sf::RenderTarget& target, const sf::Sprite& bulbProto,
+		float offsetX, int value, int maxValue) const; // РЕАЛИЗОВАНА
+	
+	void displayItems();
+	void getInfo(std::vector<Entity*>& entityVec);
 	void getInfoCP();
 	void useItemsCP();
 	void setupInventoryCP();
@@ -36,37 +49,39 @@ public:
 
 	Entity* getGlobalEntity() const;
 	void setGlobalEntity(Entity* globalEntity);
+	
+	bool m_displayInventory = false;
 
-	void singlePlayback(const std::string& filename);
+	// Варианты фона: полный, неполные HP и MP, только HP, только MP.
+	// Текстуры живут в кэше AssetManager — спрайты лишь ссылаются на них.
+	sf::Sprite m_panel;
+	sf::Sprite m_panelBoth;
+	sf::Sprite m_panelLeft;
+	sf::Sprite m_panelRight;
+	sf::Sprite m_bulbLeft;    // оверлей пустой части колбы жизни
+	sf::Sprite m_bulbRight;   // оверлей пустой части колбы маны
 
-	bool m_displayInventary = false;
+	// Оверлеи нажатых состояний кнопок
+	sf::Sprite m_char;
+	sf::Sprite m_quests;
+	sf::Sprite m_map;
+	sf::Sprite m_menu;
+	sf::Sprite m_inv;
+	sf::Sprite m_spells;
 
-private:
-	// Текстуры панели
-	sf::Texture m_textPanel, m_textPanelLeft, m_textPanelRight, m_textPanelBoth;
-	sf::Texture m_textBulbLeft, m_textBulbRight, m_textSegment;
-	sf::Texture m_textChar, m_textQuests, m_textMap, m_textMenu, m_textInv, m_textSpells;
+	// Зона заклинаний: отображает иконку выбранного заклинания.
+	// Пока не выбрано — рисуется пустая иконка/заглушка.
+	sf::Sprite m_spellIcon;
+	sf::FloatRect m_spellIconZone;                // Зона для заклинаний
+	SpellId    m_selectedSpell = SpellId::None;   // временно здесь; позже переедет в Player
+	bool       m_spellMenuOpen = false;           // заглушка состояния панели выбора
 
-	// Спрайты панели
-	sf::Sprite m_panel, m_panelLeft, m_panelRight, m_panelBoth;
-	sf::Sprite m_bulbLeft, m_bulbRight, m_segment;
-	sf::Sprite m_char, m_quests, m_map, m_menu, m_inv, m_spells;
+	std::vector<PanelButton> m_buttons;
 
-	// Прямоугольники кнопок
-	sf::IntRect m_charRect, m_questsRect, m_mapRect, m_menuRect;
-	sf::IntRect m_invRect, m_spellsRect, m_spellIconRect;
-	sf::IntRect m_bulbRect;
-
-	// Текст
-	sf::Font m_font;
+	// Информационный текст панели
 	sf::Text m_information;
-
+    
 	// Глобальная сущность (предмет на курсоре)
 	Entity* m_globalEntity = nullptr;
 
-	// Счётчики
-	int m_cycleCounter = 0;
-	int m_soundPlayerCounter = 0;
-	bool m_hasBeenPlayed = false;
 };
-

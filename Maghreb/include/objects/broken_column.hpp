@@ -14,13 +14,11 @@ public:
 	{
 		m_name = name;
 
-		m_solidAreaDefault = defaultArea;
-		m_solidArea = defaultArea;
+		m_solidAreaWorldDefault = defaultArea;
+		m_solidAreaWorld = defaultArea;
 
 		sf::Texture& tex = AssetManager::getTexture(texturePath);
 		m_staticSprite.setTexture(tex);
-
-		setAnimationPointers(&m_staticSprite);
 
 		m_type = EntityType::type_architecture;
 		m_collision = true;
@@ -28,6 +26,7 @@ public:
 
 	void setPosition(const sf::Vector2f& pos) override;
 	void setPosition(float x, float y) override;
+	void draw(sf::RenderTarget& target) const override;
 
 	virtual ~BrokenColumn() = default;
 

@@ -8,12 +8,12 @@ bool ChestRight::contains(const sf::Vector2f& pos) const {
 		return false;
 	}
 	std::cerr << "[HITBOX] SolidAreaDefault = {"
-		<< m_solidAreaDefault.left << ", "
-		<< m_solidAreaDefault.top << ", "
-		<< m_solidAreaDefault.width << "x"
-		<< m_solidAreaDefault.height << "}\n";
+		<< m_solidAreaWorldDefault.left << ", "
+		<< m_solidAreaWorldDefault.top << ", "
+		<< m_solidAreaWorldDefault.width << "x"
+		<< m_solidAreaWorldDefault.height << "}\n";
 
-	std::cerr << "[HITBOX] m_solidArea (actual) = {"
+	std::cerr << "[HITBOX] m_solidAreaWorld (actual) = {"
 		<< hitbox.left << ", "
 		<< hitbox.top << ", "
 		<< hitbox.width << "x"
@@ -34,12 +34,14 @@ void ChestRight::onMouseClick(const sf::Vector2f& /*pos*/) {
 
 	m_isOpened = true;          // помечаем, что начали открывать
 	m_currentFrameIndex = 0;    // начинаем с нулевого кадра
-	setAnimationPointers(&m_spriteVect[m_currentFrameIndex]);; // сразу рисуем нулевой кадр, m_spriteVect состоит из 3 кадров
 
 	std::cerr << "[EVENT] ChestRight clicked: opening started.\n";
 	// Тут можно добавить проигрывание звука (через твой SoundManager)
+	if (m_context.m_soundPlayerPtr) {
+		m_context.m_soundPlayerPtr->play("res/sound/items/chest.wav");
+		std::cerr << "[ItemEntity] Sound played: " << "res/sound/items/chest.wav" << "\n";
+	}
 }
-
 
 void ChestRight::setPosition(const sf::Vector2f& pos) {
 	for (auto& sprite : m_spriteVect) {
@@ -56,7 +58,7 @@ void ChestRight::setPosition(float x, float y) {
 	Entity::setPosition(x, y);
 }
 
-void ChestRight::update(sf::Time dt) {
+void ChestRight::update(sf::Time const dt) {
 	// Конвертируем в float (в секундах) — это стандарт для игровой логики
 	const float frameDt = dt.asSeconds();
 
@@ -74,9 +76,6 @@ void ChestRight::update(sf::Time dt) {
 			m_currentFrameIndex = m_spriteVect.size() - 1;
 		}
 
-		// Обновляем указатель, который использует Entity::draw
-		setAnimationPointers(&m_spriteVect[m_currentFrameIndex]);
-
 		// Если дошли до последнего кадра — ларец открыт
 		if (m_currentFrameIndex == m_spriteVect.size() - 1) {
 			// Флаг уже стоит true, но можно добавить выдачу лута ровно один раз
@@ -88,3 +87,11 @@ void ChestRight::update(sf::Time dt) {
 		}
 	}
 }
+
+void ChestRight::draw(sf::RenderTarget& target) const {
+	Entity::draw(target);
+	sf::Sprite drawSprite = m_spriteVect[m_currentFrameIndex];
+	drawSprite.setPosition(m_position);
+	target.draw(drawSprite);
+}
+

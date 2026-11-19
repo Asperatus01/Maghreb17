@@ -4,6 +4,9 @@
 
 class SpriteEffect {
 public:
+	// Получение последнего кадра анимации
+	static sf::Sprite makeLastFrameSprite(const std::string& path, int cols);
+	
 	// Обводка спрайта цветным контуром
 	static void createStrokedSprite(sf::Sprite& outSprite,
 		sf::Texture& outTexture,

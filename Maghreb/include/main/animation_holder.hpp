@@ -1,67 +1,41 @@
 #pragma once
 
 #include <string>
-#include <unordered_map>
-#include "animator.hpp"
-#include "asset_manager.hpp"
+#include <vector>
+#include <map>
 
-// Forward declaration, чтобы не тянуть лишние заголовки сюда
-class sf::Sprite;
+#include "entities/entity.hpp"        // EntityType
+#include "objects/equipment.hpp"     // Equipment
 
-class AnimationHolder
-{
+class Animator;
+
+// Одна запись анимации: ключ, путь, сетка кадров, скорость, зацикленность
+struct AnimDef {
+	std::string key;
+	std::string path;
+	int  cols = 0;
+	int  rows = 0;
+	float fps = 0.f;
+	bool loop = true;
+};
+
+class AnimationHolder {
 public:
-	AnimationHolder();
-	~AnimationHolder();
-	
-	// Загрузка всех анимаций выпадающих предметов
-	void loadItemAnimations();
-	// Переключить на нужную анимацию по ключу (sap, att, stand и т.д.)
-	void setActiveAnimation(const std::string& type);
+	// Читает JSON и строит карты: броня -> вооружение -> список анимаций
+	bool load(const std::string& jsonPath);
 
-	// Получить текущий активный тип (для отладки или логики)
-	std::string getCurrentType() const;
+	// Загружает выбранный пакет целиком в аниматор
+	void applyToAnimator(Animator& animator,
+		const std::string& armorKey,
+		const std::string& weaponKey) const;
 
-	// Основной метод для загрузки/переключения пакета анимаций.
-	// Сейчас он загружает все анимации проекта и устанавливает начальную ("sap").
-	// В будущем сюда добавишь логику выбора в зависимости от экипировки.
-	void changeAnimationPackage();
+	// Ключ пакета по экипировке — замена старому if-else каскаду
+	static std::string weaponKeyFor(const Equipment& eq);
 
-	void playAnimation(const std::string& type);
-
-	// Вернуть ссылку на спрайт, которым управляет этот держатель
-	sf::Sprite& getSprite();
-
-	// Вернуть ссылку на Animator, чтобы обновлять кадры
-	Animator& getAnimator();
-
-	// Загрузка одной анимации
-	void loadSingleAnimation(
-		const std::string& key,
-		const std::string& path,
-		int cols,
-		int rows,
-		float fps,
-		bool loop
-	);
-
-	// Загрузка простой (однострочной) анимации
-	void loadSimpleAnimation(
-		const std::string& name,        // "bow_drop"
-		const std::string& path,        // "Resources/Items/bow.png"
-		int framesCount,                // 14
-		float fps,                      // 12.0
-		bool loop);
+	// Ключ брони: nullptr или лёгкая -> "light"; точные имена enum уточняются
+	static std::string armorKeyFor(const Entity* armor);
 
 private:
-	sf::Sprite m_sprite;
-	Animator m_animator;
-
-	// Мапы для хранения данных по каждой анимации
-	std::unordered_map<std::string, sf::Texture*> m_textures;
-	std::unordered_map<std::string, std::vector<sf::IntRect>> m_framesMap;
-
-	// Текущий активный тип
-	std::string m_currentType;
-
+	// armorKey -> weaponKey -> defs
+	std::map<std::string, std::map<std::string, std::vector<AnimDef>>> m_sets;
 };

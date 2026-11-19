@@ -1,5 +1,31 @@
 #include "objects/sprite_effect.hpp"
+#include "main/asset_manager.hpp"
 #include <iostream>
+
+sf::Sprite SpriteEffect::makeLastFrameSprite(const std::string& path, int cols) {
+	sf::Sprite result;
+
+	// Честная текстура из менеджера
+	sf::Texture& texture = AssetManager::getTexture(path);
+
+	const sf::Vector2u texSize = texture.getSize();
+	if (texSize.x == 0 || texSize.y == 0 || cols <= 0) {
+		return result; // пустой спрайт
+	}
+
+	int frameWidth = static_cast<int>(texSize.x / cols);
+	int frameHeight = static_cast<int>(texSize.y); // один ряд
+
+	int lastCol = cols - 1;
+	sf::IntRect rect(lastCol * frameWidth, 0, frameWidth, frameHeight);
+
+	result.setTexture(texture, true);      // true = текстура живёт в менеджере
+	result.setTextureRect(rect);
+
+	return result;
+}
+
+
 
 void SpriteEffect::createStrokedSprite(
 	sf::Sprite& m_strokeSprite,

@@ -10,9 +10,11 @@ public:
 
 	// Главная функция: обрабатывает клик и возвращает true, если клик был по чему-то игровому
 	bool handleLeftClick();
-
-	// Вспомогательная: просто получить мировые координаты (если понадобится в Game)
+	// Получить экранные координаты
+	sf::Vector2f getMouseScreenPos() const;
+	// Получить мировые координаты
 	sf::Vector2f getMouseWorldPos() const;
+	
 
 private:
 	sf::Vector2i getPixelPos() const;

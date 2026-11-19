@@ -12,12 +12,11 @@ public:
 	AiController& getAi();
 	LootSystem& getLoot();
 
-	void update(sf::Time dt) override;
-	void draw(sf::RenderTarget& target) const override;
+	bool isEnemy() const override { return true; }
 
-	// Поведение
-	void setAction();
-
+	void update(sf::Time const dt) override;
+protected:
+	std::string attackAnimKey() const override;
 private:
 	AiController m_ai;
 	LootSystem m_loot;

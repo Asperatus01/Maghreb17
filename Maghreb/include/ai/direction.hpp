@@ -1,7 +1,13 @@
 #pragma once
 
 enum class Direction {
-	Down, Downleft, Left, Leftup,
-	Up, Upright, Right, Rightdown,
-	Nothing
+	Down,
+	DownLeft,
+	Left,
+	UpLeft,
+	Up,
+	UpRight,
+	Right, 
+	DownRight,
+	Nothing	
 };

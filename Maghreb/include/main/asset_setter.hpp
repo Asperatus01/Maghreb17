@@ -1,11 +1,15 @@
 #pragma once
 
 #include "shared_context.hpp"
+#include "utils/type_converter.hpp"
 #include <vector>
 #include <memory> // <-- Обязательно для unique_ptr
 
 class Entity;
+class Character;
 class Projectile;
+
+static constexpr float kTileSize = 32.f;
 
 class AssetSetter {
 public:
@@ -24,17 +28,35 @@ public:
 	
 	std::vector<std::unique_ptr<Entity>>     m_landscape;
     std::vector<std::unique_ptr<Entity>>     m_obj;
-	//std::vector<std::unique_ptr<Entity>>     m_monsters;
-	//std::vector<std::unique_ptr<Entity>>     m_deadMonsters;
-	//std::vector<std::unique_ptr<Entity>>     m_npc;
-	//std::vector<std::unique_ptr<Entity>>     m_lightings;
-	//std::vector<std::unique_ptr<Entity>>     m_iObjects;*/
+	std::vector<std::unique_ptr<Character>>  m_monsters;
+	std::vector<std::unique_ptr<Character>>  m_deadMonsters;
+	std::vector<std::unique_ptr<Character>>  m_npc;
+	std::vector<std::unique_ptr<Entity>>     m_lightings;
+	std::vector<std::unique_ptr<Entity>>     m_iObjects;
 
 	// Для Projectile тоже лучше сделать unique_ptr, если они тоже создаются через new
 	//std::vector<std::unique_ptr<Projectile>> m_projectiles;
     // Возвращаем сырой указатель только для логики позиционирования, 
 	// но храним внутри unique_ptr.
-	Entity* setEntity(std::unique_ptr<Entity>& entity, int tileX, int tileY);
+	
+	//Entity* setEntity(std::unique_ptr<Entity>& entity, int tileX, int tileY);
+	template <class T>
+	Entity* setEntity(std::unique_ptr<T>& entity, int tileX, int tileY)
+	{
+		if (!entity) return nullptr;
+
+		float worldX = kTileSize * tileX;
+		float worldY = kTileSize * tileY;
+
+		// Сдвиг для ландшафта
+		if (entity->getType() == EntityType::type_landscape) {
+			worldX -= 16.f;
+		}
+
+		entity->setPosition(sf::Vector2f(worldX, worldY));
+
+		return entity.get(); // сырой указатель наружу, владение не трогаем
+	}
 
 private:
 	SharedContext& m_context;

@@ -20,6 +20,12 @@ class SoundPlayer;
 class AnimationHolder;
 class Inventory;
 class InventoryPanel;
+// ƒиалог
+class DialogueSystem; // forward
+class DialogueRepository;
+class TradeSystem;    // forward
+
+
 
 class SharedContext {
 public:
@@ -39,12 +45,11 @@ public:
 		, m_mouseHandlerPtr(nullptr)
 		, m_musicPlayerPtr(nullptr)
 		, m_soundPlayerPtr(nullptr)
-		, m_animHolderPtr(nullptr)
-		, m_itemAnimHolderPtr(nullptr)
 		, m_renderWindowPtr(nullptr)
 		, m_debugMode(false)
 		, m_currentMap(0)
-		, m_maxMap(10) {}
+		, m_maxMap(10)
+	    , m_fontPtr(nullptr) {}
 
 	// Ќ≈владеющие указатели (сырые): SharedContext не владеет объектами,
 	// он только хранит ссылки на них. ”далением занимаетс€ Game.
@@ -64,16 +69,22 @@ public:
 	MouseHandler*            m_mouseHandlerPtr;
 	MusicPlayer*             m_musicPlayerPtr;
 	SoundPlayer*             m_soundPlayerPtr;
-	AnimationHolder*         m_animHolderPtr;
-	AnimationHolder*         m_itemAnimHolderPtr; // отдельный экземпл€р дл€ предметов
-
+	sf::Font*                m_fontPtr;
 
 	void toggleDebugMode() {
 		m_debugMode = !m_debugMode;
+	}
+
+	sf::Vector2u windowSize() const
+	{
+		return m_renderWindowPtr ? m_renderWindowPtr->getSize()
+			: sf::Vector2u(800, 600); // на случай вызова до создани€ окна
 	}
 
 	// ѕубличные флаги и счЄтчики (дл€ удобства доступа без геттеров в прототипе)
 	mutable bool m_debugMode;
 	int  m_currentMap;
 	int  m_maxMap;
+	bool m_inDialogue = false; // игрок заморожен, пока открыт диалог или торговл€
+	DialogueRepository* m_dialogueRepoPtr = nullptr;
 };

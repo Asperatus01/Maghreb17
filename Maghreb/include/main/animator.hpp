@@ -6,7 +6,7 @@
 #include <unordered_map>
 #include "ai/direction.hpp"
 
-class AnimationHolder;
+//class AnimationHolder;
 
 class Animator {
 public:
@@ -19,6 +19,7 @@ public:
 		std::vector<sf::IntRect> m_framesStorage; // полный атлас всех кадров
 		float m_fps = 12.0f;                      // кадров в секунду
 		bool m_looping = true;                    // флаг зацикливания
+		sf::Texture* m_texture = nullptr;         // Текстура анимации
 
 		// Направления хранятся ВНУТРИ анимации: ключ — направление, значение — вектор кадров
 		std::unordered_map<Direction, std::vector<sf::IntRect>> m_directionalFrames;
@@ -50,6 +51,16 @@ public:
 		float fps,
 		bool looping);
 
+	// Загружает анимацию персонажа (монстра или игрока)
+	void loadAnimation(
+		const std::string& key,
+		const std::string& path,
+		int cols,
+		int rows,
+		float fps,
+		bool loop
+	);
+
 
 	// Метод загрузки, который сразу нарезает все направления
 	void loadDirectionalAnimation(const std::string& name);
@@ -72,7 +83,7 @@ public:
 	}
 
 
-	void update(sf::Time const& deltaTime);
+	void update(sf::Time const& dt);
 	bool switchAnimation(std::string const& name);
 	std::string getCurrentAnimationName() const;
 	void restart();
@@ -84,6 +95,8 @@ public:
 	Animation* getCurrentAnimation();
 	int getCurrentFrame() const;
 
+	const sf::Sprite& getSprite() const { return m_sprite; } // его внутренний спрайт
+
 private:
 	sf::Sprite& m_sprite;
 	//sf::Time m_currentTime;  можно оставить, если он нужен отдельно, но не используй его для расчёта кадра
@@ -93,6 +106,8 @@ private:
 
 	// Карта с анимациями "обобщённое имя" : "структура Animation"
 	std::unordered_map<std::string, Animation> m_animations;
+	// Карта для получения доступа к текстурам
+	std::unordered_map<std::string, sf::Texture*> m_texturesRefs;
 
 	Direction m_currentDirection;
 

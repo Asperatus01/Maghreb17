@@ -11,19 +11,14 @@ Enemy::Enemy(SharedContext& context)
 AiController& Enemy::getAi() { return m_ai; }
 LootSystem& Enemy::getLoot() { return m_loot; }
 
-void Enemy::update(sf::Time dt) {
-	if (m_dying) {
-		// Заглушка: обработка смерти и возможного возрождения
-		return;
-	}
+std::string Enemy::attackAnimKey() const {
+	// Р”Р°Р»СЊРЅРёР№ Рё Р±Р»РёР¶РЅРёР№ Р±РѕР№ вЂ” СЂР°Р·РЅС‹Рµ Р°РЅРёРјР°С†РёРё, СЂРµР№С‚РёРЅРі РѕРґРёРЅ
+	return m_attackKind == AttackKind::Ranged
+		? "STUB" // Р—РђР“Р›РЈРЁРљРђ вЂ” Р·Р°РјРµРЅРёС‚СЊ СЂРµР°Р»СЊРЅС‹Рј РєР»СЋС‡РѕРј
+		: "att";
+}
+
+void Enemy::update(sf::Time const dt) {
 	m_ai.update(*this, dt);
 	Character::update(dt);
-}
-
-void Enemy::draw(sf::RenderTarget& target) const{
-	Character::draw(target);
-}
-
-void Enemy::setAction() {
-	// Заглушка: делегируется в AiController при реализации
 }

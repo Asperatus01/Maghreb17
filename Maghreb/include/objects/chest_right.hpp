@@ -25,13 +25,11 @@ public:
 		auto stats = getItemStats();
 		m_name = name;
 		m_type = EntityType::type_obstacle;
-		if (stats != nullptr) {
-			//stats->m_description = L"Ларец (правый)"; 
-		}
+		m_description = L"Ларец (правый)";
 		m_collision = true;
 
-		m_solidAreaDefault = defaultArea;
-		m_solidArea = defaultArea;
+		m_solidAreaWorldDefault = defaultArea;
+		m_solidAreaWorld = defaultArea;
 
 		// 1. Нарезаем все 6 кадров
 		std::vector<sf::Sprite> allFrames;
@@ -41,15 +39,6 @@ public:
 		if (allFrames.size() >= 6) {
 			m_spriteVect.assign(allFrames.begin() + 3, allFrames.end()); // кадры 3,4,5
 		}
-		// Стань так:
-		if (!m_spriteVect.empty()) {
-			// Мы НЕ создаем копию. Мы просто запоминаем индекс.
-			// Но так как Entity::draw ждет указатель на sf::Sprite, нам нужно хитрость.
-
-			// ХИТРОСТЬ: Используем первый кадр вектора как "текущий".
-			// Нам нужно, чтобы setAnimationPointers указывал на элемент вектора!
-			setAnimationPointers(&m_spriteVect[0]);
-		}
 	}
 	bool contains(const sf::Vector2f& pos) const override;
 	void onMouseClick(const sf::Vector2f& pos) override;
@@ -57,9 +46,9 @@ public:
 	void setPosition(const sf::Vector2f& pos) override;
 	void setPosition(float x, float y) override;
 
-	// Обновляем кадр каждый кадр (dt)
-	/// ВАЖНО: та же сигнатура, что и в Entity
-	void update(sf::Time dt) override;
+	void update(sf::Time const dt) override;
+
+	void draw(sf::RenderTarget& target) const;
 
 	virtual ~ChestRight() = default;
 };
