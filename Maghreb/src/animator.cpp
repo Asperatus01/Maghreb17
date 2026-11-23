@@ -306,10 +306,10 @@ void Animator::update(sf::Time const& dt) {
 		}
 	}
 
-	 //Отладочный вывод (оставляем как договаривались)
-	std::cout << "Anim: " << m_currentAnimation->m_name
-		<< " | Frame: " << m_currentFrame
-		<< (m_endAnim && !m_currentAnimation->m_looping ? "\n" : "\r");
+	// //Отладочный вывод (оставляем как договаривались)
+	//std::cout << "Anim: " << m_currentAnimation->m_name
+	//	<< " | Frame: " << m_currentFrame
+	//	<< (m_endAnim && !m_currentAnimation->m_looping ? "\n" : "\r");
 
 	m_sprite.setTextureRect(m_currentAnimation->m_frames[m_currentFrame]);
 }

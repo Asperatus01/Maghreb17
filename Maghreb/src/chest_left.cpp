@@ -49,8 +49,6 @@ void ChestLeft::onMouseClick(const sf::Vector2f& /*pos*/) {
 
 	m_isOpened = true;          // помечаем, что начали открывать
 	m_currentFrameIndex = 0;    // начинаем с первого кадра
-	//setAnimationPointers(&m_spriteVect[m_currentFrameIndex]);; // сразу рисуем первый кадр
-
 	std::cerr << "[EVENT] ChestLeft clicked: opening started.\n";
 	// Тут можно добавить проигрывание звука (через твой SoundManager)
 	if (m_context.m_soundPlayerPtr) {
@@ -95,10 +93,6 @@ void ChestLeft::update(sf::Time const dt) {
 		if (m_currentFrameIndex >= m_spriteVect.size()) {
 			m_currentFrameIndex = m_spriteVect.size() - 1;
 		}
-
-		// Обновляем указатель, который использует Entity::draw
-		//setAnimationPointers(&m_spriteVect[m_currentFrameIndex]);
-
 		// Проверка конца анимации
 		if (!m_lootGiven && !m_spriteVect.empty() &&
 			m_currentFrameIndex == static_cast<int>(m_spriteVect.size()) - 1) {
@@ -107,6 +101,7 @@ void ChestLeft::update(sf::Time const dt) {
 			m_needsLootSpawn = true;    // <-- НОВЫЙ ФЛАГ: "пожалуйста, создай меня в мире"
 
 			std::cerr << "[EVENT] ChestLeft animation finished, loot flag set.\n";
+			// Спавн лута реализован в Game::update
 		}
 	}
 }

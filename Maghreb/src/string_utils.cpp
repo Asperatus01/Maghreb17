@@ -1,4 +1,5 @@
 #include "utils/string_utils.hpp"
+#include <algorithm>
 #include <windows.h>  // тут живёт MultiByteToWideChar
 
 std::wstring StringUtils::utf8_to_wstring(const std::string& utf8) {
@@ -83,5 +84,26 @@ std::string StringUtils::trimAndClean(const std::string& s) {
     }
 
     return trimmed;
+}
+
+// Чистка и нормализация описания: литеральные "\n" -> переносы,
+// нулевые символы и BOM -> удалить, хвосты CRLF -> единый \n
+void StringUtils::normalizeDescription(std::wstring& description) {
+    // литеральная пара "\\n" (два символа: слэш и n) -> настоящий перенос
+    for (std::size_t pos = description.find(L"\\n");
+        pos != std::wstring::npos;
+        pos = description.find(L"\\n", pos + 1))
+    {
+        description.replace(pos, 2, L"\n");
+    }
+
+    // символы без глифа в шрифте (ноль, BOM) рисуются квадратами — убираем
+    description.erase(
+        std::remove_if(description.begin(), description.end(),
+            [](wchar_t c) { return c == L'\0' || c == L'\uFEFF'; }),
+        description.end());
+
+    // одинокий \r (хвост CRLF) -> \n, чтобы getline делил честно
+    std::replace(description.begin(), description.end(), L'\r', L'\n');
 }
 

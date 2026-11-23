@@ -1,5 +1,7 @@
 #include "main/animation_holder.hpp"
 #include "main/animator.hpp"
+#include "objects/item_entity.hpp"        // EntityType
+#include "objects/equipment.hpp"     // Equipment
 #include <nlohmann/json.hpp>  // СМ. ВОПРОС 1 ниже
 #include <fstream>
 #include <iostream>
@@ -79,9 +81,10 @@ void AnimationHolder::applyToAnimator(Animator& animator,
 
 std::string AnimationHolder::weaponKeyFor(const Equipment& eq) {
 	const bool hasShield = (eq.m_shield != nullptr);
-	// Пустое оружие считаем "руками" (см. вопрос 4)
-	const EntityType wt = eq.m_weapon ? eq.m_weapon->getType()
-		: EntityType::type_hands;
+	// Пустое оружие считаем "руками" 
+	EntityType wt = EntityType::type_hands;
+	if (eq.m_weapon)
+		wt = eq.m_weapon->getType();
 
 	switch (wt) {
 	case EntityType::type_hands:
@@ -96,7 +99,7 @@ std::string AnimationHolder::weaponKeyFor(const Equipment& eq) {
 	}
 }
 
-std::string AnimationHolder::armorKeyFor(const Entity* armor) {
+std::string AnimationHolder::armorKeyFor(const ItemEntity* armor) {
 	if (armor == nullptr)
 		return "light";
 	switch (armor->getType()) {

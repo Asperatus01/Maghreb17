@@ -10,4 +10,5 @@ public:
     // корректно обрабатывая UTF‑8
     static std::wstring unescapeNewlinesUtf8(const std::string& input);
     static std::string trimAndClean(const std::string& s);
+    static void normalizeDescription(std::wstring& description);
 };

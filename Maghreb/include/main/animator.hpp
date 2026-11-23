@@ -96,13 +96,11 @@ public:
 	int getCurrentFrame() const;
 
 	const sf::Sprite& getSprite() const { return m_sprite; } // его внутренний спрайт
-
+    size_t m_currentFrame = 0;
+	float m_elapsedTime = 0.0f;     // вместо m_currentTime для расчёта кадров
+    bool m_endAnim;
 private:
 	sf::Sprite& m_sprite;
-	//sf::Time m_currentTime;  можно оставить, если он нужен отдельно, но не используй его для расчёта кадра
-	size_t m_currentFrame = 0;
-	float m_elapsedTime = 0.0f;     // вместо m_currentTime для расчёта кадров
-	
 
 	// Карта с анимациями "обобщённое имя" : "структура Animation"
 	std::unordered_map<std::string, Animation> m_animations;
@@ -113,5 +111,5 @@ private:
 
 	Animation* m_currentAnimation;
 	bool m_stopAnimation;
-	bool m_endAnim;
+	
 };

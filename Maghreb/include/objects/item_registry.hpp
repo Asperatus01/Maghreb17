@@ -69,7 +69,8 @@ struct Item {
 
    
     // Путь к аудиофайлу и текстуре в инвентаре
-    std::string sound_path;
+    std::string flip_sound_path;
+    std::string inv_sound_path;
     std::string inv_texture;
 
     json animation;             // { "anim_name": "bow", "path": "res/items/bow.png",..... "is_loop": false }

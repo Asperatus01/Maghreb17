@@ -393,20 +393,20 @@ void Game::update(sf::Time const& dt) {
 			continue;
 		}
 
-		auto loot = ptr->releaseLoot();
+		auto loot = ptr->releaseLoot(*ptr);
 		ptr->m_needsLootSpawn = false;
 
 		if (loot) {
 			objects.push_back(std::move(loot));  // <-- тут лут добавляется в вектор objects
 			Entity* droppedItem = objects.back().get();
-			droppedItem->setAnimated(true);
+			//droppedItem->setAnimated(true);
 		}
 	}
 
 	// update, после обновления сущностей:
 	m_dialogue.update();
 	// Обновляем командную панель
-	m_context.m_controlPanelPtr->update(m_context.m_mouseHandlerPtr->getMouseScreenPos(), dt);
+	m_context.m_controlPanelPtr->update(m_context.m_mouseHandlerPtr->getMouseWorldPos(), dt);
 
 	int eKey = sf::Keyboard::isKeyPressed(sf::Keyboard::E) ? 1 : 0;
 	if (eKey && !m_prevE && !m_context.m_inDialogue)

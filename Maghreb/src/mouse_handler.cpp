@@ -1,8 +1,10 @@
 ﻿#include "main/mouse_handler.hpp"
 #include "main/asset_setter.hpp"
-#include "main/shared_context.hpp"
-#include "main/window.hpp"
 #include "entities/entity.hpp"
+#include "objects/item_entity.hpp"
+#include "panels/control_panel.hpp"
+#include "panels/inventory.hpp"
+#include "entities/player.hpp"
 #include <iostream>
 
 MouseHandler::MouseHandler(SharedContext& context)
@@ -17,6 +19,8 @@ MouseHandler::~MouseHandler() {
 
 // Просто берём позицию мыши относительно экрана (работает всегда)
 sf::Vector2i MouseHandler::getPixelPos() const {
+	if (!m_context.m_renderWindowPtr)
+		return { 0, 0 };
 	return sf::Mouse::getPosition(*m_context.m_renderWindowPtr);
 }
 
@@ -27,99 +31,182 @@ sf::Vector2f MouseHandler::getMouseScreenPos() const {
 
 // Переводим экранные пиксели в координаты игрового мира через камеру
 sf::Vector2f MouseHandler::pixelToWorld(const sf::Vector2i& mousePos) const {
-	if (!m_context.m_windowPtr) {
-		std::cerr << "[WARNING] MouseHandler::pixelToWorld called without valid window. Using raw pixel coords.\n";
+	// Проверяем то, что реально используем ниже: окно отрисовки и вид
+	if (!m_context.m_renderWindowPtr || !m_context.m_view) {
+		std::cerr << "[WARNING] MouseHandler::pixelToWorld called without valid window/view. Using raw pixel coords.\n";
 		return { static_cast<float>(mousePos.x), static_cast<float>(mousePos.y) };
 	}
-
 	const sf::View& view = *m_context.m_view;
 	// mapPixelToCoords уже учитывает вид, который установлен на окне
-	return m_context.m_windowPtr->getRenderWindow()->mapPixelToCoords(mousePos, view);
-
+	return m_context.m_renderWindowPtr->mapPixelToCoords(mousePos, view);
 }
+
 
 // Удобная обертка: сразу получить мировые координаты курсора
 sf::Vector2f MouseHandler::getMouseWorldPos() const {
 	return pixelToWorld(getPixelPos());
 }
 
-
-// Сканируем объекты (ларцы) и вызываем реакцию у того, по которому кликнули
-/// Проверяет, по какому объекту был клик, и вызывает его реакцию.
-/// Возвращает индекс объекта в m_obj, если клик попал в объект, или -1, если нет.
-/// Важно: порядок объектов должен совпадать с порядком отрисовки (снизу → вверх).
-
-/// worldPos - мировые координаты щелчка мыши
-int MouseHandler::checkClickOnObjects(const sf::Vector2f& worldPos) {
-	if (!m_context.m_assetSetterPtr) {
-		return -1;
-	}
-
-	const auto& objects = m_context.m_assetSetterPtr->m_obj;
-
-	for (size_t i = 0; i < objects.size(); ++i) {
-		const auto& obj = objects[i];
-		if (!obj) continue; // Защита от nullptr в unique_ptr
-		// Проверяем попадание в хитбокс
-		if (obj->contains(worldPos)) {
-			obj->onMouseClick(worldPos); // Вызываем реакцию объекта
-			return static_cast<int>(i);
-		}
-	}
-
-	return -1;
+// Универсальная проверка «курсор над панелью» — по спрайту подложки
+bool MouseHandler::isOverPanel(const sf::Vector2f& mouseScreenPos, 	const sf::Sprite& panelSprite) const
+{
+	return panelSprite.getGlobalBounds().contains(mouseScreenPos);
 }
 
-//// Главная функция обработки левого клика
-//bool MouseHandler::handleLeftClick() {
-//	auto worldPos = getMouseWorldPos();
-//	int objIndex = checkClickOnObjects(worldPos);
-//
-//	if (objIndex != -1) {
-//		// Клик был по объекту: onMouseClick уже сработал внутри scanningObjects
-//		return true; // Клик «съеден» игровым объектом
-//	}
-//
-//	// Клик мимо объектов
-//	return false;
-//}
+// Курсор над какой-либо из известных панелей?
+bool MouseHandler::isOverAnyPanel(const sf::Vector2f& mouseScreenPos) const {
+	if (m_context.m_controlPanelPtr &&
+		isOverPanel(mouseScreenPos, m_context.m_controlPanelPtr->getPanelSprite()))
+		return true;
+	/*if (m_context.m_inventoryPtr &&
+		isOverPanel(mouseScreenPos, m_context.m_inventoryPtr->getPanelSprite()))
+		return true;
+	if (m_context.m_statsPanelPtr &&
+		isOverPanel(mouseScreenPos, m_context.m_statsPanelPtr->getPanelSprite()))
+		return true;
+	if (m_context.m_spellPanelPtr &&
+		isOverPanel(mouseScreenPos, m_context.m_spellPanelPtr->getPanelSprite()))
+		return true;*/
+	return false;
+}
 
-bool MouseHandler::handleLeftClick() {
-	// Получем экранные координаты щелчка мыши
-	sf::Vector2i const mouseScreenPos = getPixelPos();
-	// 1. Получаем мировые координаты курсора (это критично!)
-	//sf::Vector2f mouseWorldPos = pixelToWorld(mouseScreenPos);
 
-	// 2. ПОЛУЧАЕМ МИР ЧЕРЕЗ ТВОЮ ФУНКЦИЮ (это единственный правильный путь)
-	sf::Vector2f mouseWorldPos = getMouseWorldPos();
+// Обработка правой кнопки. Логика:
+// 1) клик по ЛЮБОЙ панели съедается целиком — заклинание не кастуется;
+// 2) предмет используется только если клик пришёлся точно по применимому
+//    предмету в ячейке контрольной панели, а не по пустой ячейке или фону;
+// 3) клик мимо всех панелей уходит в заклинание.
+bool MouseHandler::handleRightClick() {
+	const sf::Vector2i mouseScreenPos = getPixelPos();
+	const sf::Vector2f mouseScreenFloat(static_cast<float>(mouseScreenPos.x), static_cast<float>(mouseScreenPos.y));
 
-	std::cerr << "[MOUSE] Left click at screen: " << mouseScreenPos.x << ", " << mouseScreenPos.y << "\n";
-	std::cerr << "[MOUSE] World pos: " << mouseWorldPos.x << ", " << mouseWorldPos.y << "\n";
+	// 1. Контрольная панель: единственная, кто умеет использовать предметы.
+	//    «Что под курсором» уже вычислил ControlPanel::update в этом кадре.
+	if (m_context.m_controlPanelPtr && isOverPanel(mouseScreenFloat, m_context.m_controlPanelPtr->getPanelSprite()))
+	{
+		ControlPanel* panel = m_context.m_controlPanelPtr;
 
-	// 2. Проверяем именно тот вектор, где лежат ларцы (скорее всего m_obj)
-	const auto& objects = m_context.m_assetSetterPtr->m_obj;
-	std::cerr << "[MOUSE] Checking " << objects.size() << " objects in m_obj\n";
-
-	int hitCount = 0;
-	for (size_t i = 0; i < objects.size(); ++i) {
-		const auto& obj = objects[i];
-		if (!obj) continue;
-
-		bool isHit = obj->contains(mouseWorldPos);
-		if (isHit) {
-			std::cerr << "[MOUSE] HIT #" << i << " type=" << static_cast<int>(obj->getType())
-				<< " name=" << obj->getName().c_str() << "\n";
-			obj->onMouseClick(mouseWorldPos);
-			++hitCount;
-			// Если хочешь обрабатывать только первый попавшийся — раскомментируй return true;
-			// return true; 
+		// === FIX === была ветка несомого предмета — без неё ПКМ в руке
+		// молча съедался, а на несомый зелье на кнопку выпить не поднимешь
+		if (panel->isCarrying())
+			panel->dropCarriedItem();
+		else {
+			const bool itemUsed = panel->useItemsCP(mouseScreenPos, panel->getHoveredCPItem());
+			std::cerr << (itemUsed
+				? "[MOUSE] Right click: item used\n"
+				: "[MOUSE] Right click consumed by control panel (no item)\n");
 		}
+		return true;
+	}
+	//
+	//// 2. Остальные панели: клик по ним просто съедается, без действий
+	//if (m_context.m_inventoryPtr &&
+	//	isOverPanel(mouseScreenFloat, m_context.m_inventoryPtr->getPanelSprite()))
+	//{
+	//	std::cerr << "[MOUSE] Right click consumed by inventory panel\n";
+	//	return true;
+	//}
+
+	//if (m_context.m_statsPanelPtr &&
+	//	isOverPanel(mouseScreenFloat, m_context.m_statsPanelPtr->getPanelSprite()))
+	//{
+	//	std::cerr << "[MOUSE] Right click consumed by stats panel\n";
+	//	return true;
+	//}
+
+	//if (m_context.m_spellPanelPtr &&
+	//	isOverPanel(mouseScreenFloat, m_context.m_spellPanelPtr->getPanelSprite()))
+	//{
+	//	std::cerr << "[MOUSE] Right click consumed by spell panel\n";
+	//	return true;
+	//}
+
+	//// 3. Клик мимо всех панелей — заклинание в точку мира
+	//sf::Vector2f mouseWorldPos = getMouseWorldPos();
+	//std::cerr << "[MOUSE] Right click, world pos: " << mouseWorldPos.x
+	//	<< ", " << mouseWorldPos.y << "\n";
+
+	//if (m_context.m_playerPtr) {
+	//	m_context.m_playerPtr->castSpell(mouseWorldPos);
+	//	return true;
+	//}
+
+	return false;
+}
+
+Entity* MouseHandler::findObjectInWorld(const sf::Vector2f& worldPos) const {
+	if (!m_context.m_assetSetterPtr)
+		return nullptr;
+
+	const auto& objects = m_context.m_assetSetterPtr->m_obj;
+
+	for (const auto& obj : objects) {
+		if (obj && obj->contains(worldPos))
+			return obj.get();
+	}
+	return nullptr;
+}
+
+// Главная функция обработки левого клика. Приоритет:
+// 1) контрольная панель: несу предмет — кладу в свободную ячейку;
+//    не несу — беру предмет из ячейки;
+// 2) остальные панели — клик съедается (пока без действий);
+// 3) мир: несу предмет — выбрасываю у ног игрока;
+//    не несу — реакция объекта под курсором.
+bool MouseHandler::handleLeftClick() {
+	const sf::Vector2i mouseScreenPos = getPixelPos();
+	const sf::Vector2f mouseScreenFloat(static_cast<float>(mouseScreenPos.x), static_cast<float>(mouseScreenPos.y));
+	const sf::Vector2f mouseWorldPos = getMouseWorldPos();
+
+	std::cerr << "[MOUSE] Left click, screen: " << mouseScreenPos.x << ", "
+		<< mouseScreenPos.y << " | world: " << mouseWorldPos.x
+		<< ", " << mouseWorldPos.y << "\n";
+
+	// 1. Контрольная панель — взятие и размещение предметов
+	if (m_context.m_controlPanelPtr && isOverPanel(mouseScreenFloat, m_context.m_controlPanelPtr->getPanelSprite()))
+	{
+		ControlPanel* panel = m_context.m_controlPanelPtr;
+
+		if (panel->isCarrying()) {
+			panel->placeItemCP(mouseScreenPos);   // не смог положить — так и несу дальше
+		}
+		else if (ItemEntity* item = panel->getHoveredCPItem()) {
+			panel->takeItemFromCP(item);
+		}
+		return true;   // клик по панели съеден в любом случае
 	}
 
-	if (hitCount == 0) {
-		std::cerr << "[MOUSE] No object hit in m_obj.\n";
-		return false;
+	// 2. Остальные панели: съесть без действий
+	if (isOverAnyPanel(mouseScreenFloat)) {
+		std::cerr << "[MOUSE] Left click consumed by panel\n";
+		return true;
 	}
-	return true;
+
+	// 3. Мир: несу предмет — выбрасываем, иначе реакция объекта
+	if (m_context.m_controlPanelPtr && m_context.m_controlPanelPtr->isCarrying()) {
+		m_context.m_controlPanelPtr->dropCarriedItem();
+		return true;
+	}
+
+	Entity* hitObject = findObjectInWorld(mouseWorldPos);
+	if (hitObject) {
+		// Предметы обрабатывает контрольная панель: подбор со стопками.
+		// Остальные сущности (ларцы и прочее) — через их реакцию
+		if (ItemEntity* item = dynamic_cast<ItemEntity*>(hitObject))
+		{
+			if (m_context.m_controlPanelPtr) {
+				if (m_context.m_controlPanelPtr->pickUpItemFromWorld(item))
+					return true;
+				std::cerr << "[MOUSE] Pickup failed (no free cell or multi-cell item)\n";
+			}
+			return true;   // клик принадлежит предмету, в мир его не пропускаем
+		}
+
+		hitObject->onMouseClick(mouseWorldPos);
+		return true;
+	}
+
+	std::cerr << "[MOUSE] No object hit in m_obj.\n";
+	return false;
 }
 

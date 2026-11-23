@@ -81,8 +81,10 @@ void ChestRight::update(sf::Time const dt) {
 			// Флаг уже стоит true, но можно добавить выдачу лута ровно один раз
 			if (!m_lootGiven && m_currentFrameIndex == static_cast<int>(m_spriteVect.size()) - 1) {
 				m_lootGiven = true;
+				m_needsLootSpawn = true;
 				std::cerr << "[EVENT] ChestLeft fully opened, loot given.\n";
-				// Тут логика выдачи предмета: m_context.m_aSetterPtr->m_obj.push_back(...)
+				// Спавн лута реализован в Game::update
+				
 			}
 		}
 	}

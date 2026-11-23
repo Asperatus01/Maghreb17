@@ -4,10 +4,9 @@
 #include <vector>
 #include <map>
 
-#include "entities/entity.hpp"        // EntityType
-#include "objects/equipment.hpp"     // Equipment
-
 class Animator;
+class ItemEntity;
+struct Equipment;
 
 // ќдна запись анимации: ключ, путь, сетка кадров, скорость, зацикленность
 struct AnimDef {
@@ -33,7 +32,7 @@ public:
 	static std::string weaponKeyFor(const Equipment& eq);
 
 	//  люч брони: nullptr или лЄгка€ -> "light"; точные имена enum уточн€ютс€
-	static std::string armorKeyFor(const Entity* armor);
+	static std::string armorKeyFor(const ItemEntity* armor);
 
 private:
 	// armorKey -> weaponKey -> defs

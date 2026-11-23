@@ -1,25 +1,39 @@
-#pragma once
+п»ї#pragma once
 
 #include "main/shared_context.hpp"
 #include <SFML/Graphics.hpp>
+
+class ItemEntity;
+class Entity;
 
 class MouseHandler {
 public:
 	explicit MouseHandler(SharedContext& context);
 	~MouseHandler();
 
-	// Главная функция: обрабатывает клик и возвращает true, если клик был по чему-то игровому
+	// Р“Р»Р°РІРЅР°СЏ С„СѓРЅРєС†РёСЏ: РѕР±СЂР°Р±Р°С‚С‹РІР°РµС‚ РєР»РёРє Рё РІРѕР·РІСЂР°С‰Р°РµС‚ true, РµСЃР»Рё РєР»РёРє Р±С‹Р» РїРѕ С‡РµРјСѓ-С‚Рѕ РёРіСЂРѕРІРѕРјСѓ
 	bool handleLeftClick();
-	// Получить экранные координаты
+    bool handleRightClick();
+	
+	// РџРѕР»СѓС‡РёС‚СЊ СЌРєСЂР°РЅРЅС‹Рµ РєРѕРѕСЂРґРёРЅР°С‚С‹
 	sf::Vector2f getMouseScreenPos() const;
-	// Получить мировые координаты
+	// РџРѕР»СѓС‡РёС‚СЊ РјРёСЂРѕРІС‹Рµ РєРѕРѕСЂРґРёРЅР°С‚С‹
 	sf::Vector2f getMouseWorldPos() const;
 	
+
+	// РњРёСЂРѕРІС‹Рµ РєРѕРѕСЂРґРёРЅР°С‚С‹ С‰РµР»С‡РєР° в†’ СѓРєР°Р·Р°С‚РµР»СЊ РЅР° РѕР±СЉРµРєС‚ (РёР»Рё nullptr)
+	Entity* findObjectInWorld(const sf::Vector2f& worldPos) const;
 
 private:
 	sf::Vector2i getPixelPos() const;
 	sf::Vector2f pixelToWorld(const sf::Vector2i& mousePos) const;
-	int checkClickOnObjects(const sf::Vector2f& worldPos); // Ищет объект под курсором и сразу вызывает onMouseClick
+	
+	// РљР»РёРє (СЌРєСЂР°РЅРЅС‹Рµ РєРѕРѕСЂРґРёРЅР°С‚С‹) РїРѕРїР°Р» РІ РѕР±Р»Р°СЃС‚СЊ РїР°РЅРµР»Рё?
+	bool isOverPanel(const sf::Vector2f& mouseScreenPos, const sf::Sprite& panelSprite) const;
 
+	// РљСѓСЂСЃРѕСЂ РЅР°Рґ РєР°РєРѕР№-Р»РёР±Рѕ РёР· РёР·РІРµСЃС‚РЅС‹С… РїР°РЅРµР»РµР№?
+	bool isOverAnyPanel(const sf::Vector2f& mouseScreenPos) const;
+	
+	
 	SharedContext& m_context;
 };

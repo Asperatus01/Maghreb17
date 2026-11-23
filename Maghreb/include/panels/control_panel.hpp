@@ -5,8 +5,10 @@
 #include <string>
 #include <vector>
 #include "panels/spells.hpp"
+//#include "panels/inventory.hpp"
 
 class Entity;
+class ItemEntity;
 
 class ControlPanel : public Panel {
 public:
@@ -19,11 +21,40 @@ public:
 	void update(const sf::Vector2f& mousePos, const sf::Time dt) override; // РЕАЛИЗОВАНА
 	void draw(sf::RenderTarget& target) const override; // РЕАЛИЗОВАНА
 
+	sf::Sprite getPanelSprite() const { return m_panelBoth; } 
+
+	ItemEntity* getHoveredCPItem() const { return m_hoveredCPItem; }
+	
+	// Использование предмета контрольной панели. Предмет уже найден
+	// обработчиком мыши; screenPos нужен для поиска ячейки.
+	// true — предмет использован
+	bool useItemsCP(const sf::Vector2i& screenPos, ItemEntity* item); // РЕАЛИЗОВАНА
+
+	// Несём ли предмет над курсором?
+	bool isCarrying() const { return m_globalEntity != nullptr; }
+
+	// Подбор предмета из мира: владение переезжает из m_obj в инвентарь
+	bool pickUpItemFromWorld(ItemEntity* item);
+
+	// Взять предмет из ячейки: стереть из карты, освободить ячейку, поднять в руку.
+    // Владение не меняется — предмет остаётся в m_carriedItems инвентаря
+	void takeItemFromCP(ItemEntity* item);
+
+	// Положить несомый предмет в свободную ячейку под курсором.
+	// true — положили (можно звать SoundAddingItem внутри)
+	bool placeItemCP(const sf::Vector2i& screenPos);
+
+	// Выбросить несомый предмет в мир рядом с игроком
+	void dropCarriedItem();
+
+	// Уничтожение предмета: ссылки гасим ДО стирания владения — инвариант класса
+	void destroyCarriedItem(ItemEntity* item);
+
 private:
 	enum class Action : int { None, Char, Quests, Map, Menu, Inv, Spells };
 	
 	struct PanelButton {
-		sf::Sprite* sprite = nullptr;  // оверлей нажатого состояния (фон панели уже содержит "поднятые")
+		sf::Sprite*  sprite = nullptr;  // оверлей нажатого состояния (фон панели уже содержит "поднятые")
 		Action       action = Action::None;
 		bool         hovered = false;  // курсор над кнопкой
 		bool         pressed = false;  // зажата ЛКМ над кнопкой сейчас
@@ -31,24 +62,35 @@ private:
 	
 	
 	void loadResources(); //РЕАЛИЗОВАНА
+	void createCellsCP(); //РЕАЛИЗОВАНА
 	void createPanelButton(); // РЕАЛИЗОВАНА
+
+	// Управляем открытием и закрытием остальных панелей
 	void performAction(Action action); // РЕАЛИЗОВАНА
+	// Выбор заклинаний (заглушка)
 	void onSpellChosen(SpellId id); // РЕАЛИЗОВАНА заглушка
 	void drawDrainedBulb(sf::RenderTarget& target, const sf::Sprite& bulbProto,
 		float offsetX, int value, int maxValue) const; // РЕАЛИЗОВАНА
-	
-	void displayItems();
-	void getInfo(std::vector<Entity*>& entityVec);
-	void getInfoCP();
-	void useItemsCP();
-	void setupInventoryCP();
+	// // Отрисовка предметов из ячеек контрольной панели
+	void displayItems(sf::RenderTarget& target) const; // РЕАЛИЗОВАНА
+	// Определение предмета в мире под курсором — вызывается из update
+	void updateItemHover(const sf::Vector2f& mouseWorldPos); // РЕАЛИЗОВАНА
+	// Описание предмета под курсором мыши
+	void drawItemInfo(sf::RenderTarget& target) const; // РЕАЛИЗОВАНА
 
-	void soundTakingItem(Entity* entity);
+	bool isSameKind(const ItemEntity* a, const ItemEntity* b) const;
+	// Отрисовка предмета, взятого из инвентаря, рядом с указателем
+	void drawCarriedItem(sf::RenderTarget& target) const;
+
+	/*void soundTakingItem(Entity* entity);
 	void soundAddingItem(Entity* entity);
-	void addToCell(Entity* entity, int i);
+	void addToCell(Entity* entity, int i);*/
 
-	Entity* getGlobalEntity() const;
-	void setGlobalEntity(Entity* globalEntity);
+	void playItemSound(const ItemEntity* item) const;
+
+	ItemEntity* getGlobalEntity() const;
+	
+	void setGlobalEntity(ItemEntity* globalEntity);
 	
 	bool m_displayInventory = false;
 
@@ -80,8 +122,12 @@ private:
 
 	// Информационный текст панели
 	sf::Text m_information;
+
+	// Предмет под курсором: ячейка панели или объект в мире
+	const ItemEntity* m_hoveredItem = nullptr;
+
+	ItemEntity* m_hoveredCPItem = nullptr;   // предмет в ячейке панели под курсором (неконстантный)
     
 	// Глобальная сущность (предмет на курсоре)
-	Entity* m_globalEntity = nullptr;
-
+	ItemEntity* m_globalEntity = nullptr;
 };

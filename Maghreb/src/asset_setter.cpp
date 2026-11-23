@@ -92,17 +92,14 @@ void AssetSetter::setLandscape() {
 
 
 void AssetSetter::setObject() {
-	// Эти две строки выполняются ТОЛЬКО при первом вызове функции.
-	 //Дальше они просто используют уже готовый генератор.
-	static std::mt19937 rng(std::random_device{}());
-	static std::uniform_real_distribution<float> distX(-50.f, -20.f); // всегда влево
+
 
 	if (m_context.m_currentMap == 0) {
 
 		auto chest = std::make_unique<ChestLeft>(m_context, L"Ларец_левый");
 		sf::Vector2i spawnPos(45, 42);
 		
-		const auto* itemData = ItemRegistry::getInstance().getByName("Breast Plate");
+		const auto* itemData = ItemRegistry::getInstance().getByName("HealthPotion");
 		if (!itemData) {
 			std::cerr << "ERROR: Item not found in CSV! Check spelling.\n";
 			return; // Или кидаем исключение, или ставим дефолтный предмет
@@ -145,8 +142,7 @@ void AssetSetter::setObject() {
 		// ------------------------------------------------
 
 		loot->setPositionTile(spawnPos);
-		loot->setVelocity({ distX(rng), 0.f });
-
+	
 		chest->setLoot(std::move(loot));
 		m_obj.push_back(std::move(chest));
 		setEntity(m_obj.back(), spawnPos.x, spawnPos.y);

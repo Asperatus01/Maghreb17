@@ -41,6 +41,7 @@ public:
 
 	void setVelocity(sf::Vector2f v) { m_velocity = v; }
 
+	const std::wstring getDescription() const { return m_description; } 
 
 	sf::FloatRect getSolidArea() const { return m_solidAreaWorld;}
 	void setSolidArea(const sf::FloatRect& area) {	m_solidAreaWorld = area;}
@@ -51,22 +52,14 @@ public:
 	EntityType getType() const { return m_type;	}
 	void setType(EntityType type) {	m_type = type; }
 
-	/*EntityType getType() const { return m_type; }
-	const wchar_t* getName() const { return m_name.c_str(); }*/
-
 	bool getCollision() const {	return m_collision;	}
 	void setCollision(bool collision) {	m_collision = collision; }
 
 	SharedContext& getContext() const {	return m_context; }
 
-	// ВАЖНО: теперь возвращаем указатель, а не ссылку, так как статы может и не быть
-	ItemStats* getItemStats() {
-		return m_itemStats.has_value() ? &m_itemStats.value() : nullptr;
-	}
-
-	const ItemStats* getItemStats() const {
-		return m_itemStats.has_value() ? &m_itemStats.value() : nullptr;
-	}
+	// ВАЖНО: теперь возвращаем указатель, а не ссылку
+	ItemStats* getItemStats() { return &m_itemStats; }
+	const ItemStats* getItemStats() const { return &m_itemStats; }
 
 	void setInInventory(bool value) { m_inInventory = value; }
 	bool isInInventory() const { return m_inInventory; }
@@ -85,6 +78,8 @@ public:
 
 	void setOutline(bool state) { m_outline = state; }
 
+	void move(float dx, float dy);
+
 	// Проигрывание анимации из AnimationHolder
 	void setAnimated(bool animated) { m_isAnimated = animated; }
 	bool isAnimated() const { return m_isAnimated; }
@@ -96,6 +91,11 @@ public:
 			m_context.m_soundPlayerPtr->play(path);
 		}
 	}
+
+	void setFlipSoundPath(const std::string& path) { m_flipSoundPath = path; }
+	void setInvSoundPath(const std::string& path) { m_invSoundPath = path; }
+	const std::string& getFlipSoundPath() const { return m_flipSoundPath; }
+	const std::string& getInvSoundPath() const { return m_invSoundPath; }
 
 	// Проверка попадания: точка в хитбоксе?
 	// const — потому что проверка не должна менять состояние
@@ -110,14 +110,12 @@ public:
 		unsigned int frameRow,
 		std::vector<sf::Sprite>& outSpriteVect);
 
-	// Блок функций для управления лутом
-	void setLoot(std::unique_ptr<Entity> loot) { m_loot = std::move(loot); }
-	std::unique_ptr<Entity> releaseLoot() {	return std::move(m_loot); }
-	bool hasLoot() const {	return m_loot != nullptr;}
-
 	virtual void update(sf::Time const dt);
 	virtual void draw(sf::RenderTarget& target) const;
 	virtual void use();
+
+	void setLoot(std::unique_ptr<Entity> loot) { m_loot = std::move(loot); }
+	std::unique_ptr<Entity>  releaseLoot(Entity& storage);
 
 	// --- Виртуальные запросы о типе ---
 	virtual bool isNpc() const { return false; }
@@ -136,7 +134,8 @@ protected:
 	sf::FloatRect m_solidAreaInv;
 	sf::FloatRect m_solidAreaWorldDefault;
 	EntityType m_type = EntityType::type_unknown;
-	std::string m_soundPath;
+	std::string m_flipSoundPath;
+	std::string m_invSoundPath;
 	std::string m_invTexturePath;
 	
     sf::FloatRect m_boundingBox; // Рамка ограничивающая спрайт
@@ -159,7 +158,7 @@ protected:
 	
 	// Имя = уникальный идентификатор (из CSV)
 	std::wstring m_name;
-private:
 	std::unique_ptr<Entity> m_loot;
-	std::optional<ItemStats>  m_itemStats;  // Экземпляр класса данных инвентаря
+private:
+	ItemStats  m_itemStats;  // Экземпляр класса данных инвентаря
 };

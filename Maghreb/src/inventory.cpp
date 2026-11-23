@@ -17,8 +17,8 @@ Inventory::~Inventory() {
 	for (auto& row : m_cellIP)
 		for (auto* cell : row)
 			delete cell;
-	for (auto* cell : m_cellCP)
-		delete cell;
+	//for (auto* cell : m_cellCP)
+	//	delete cell;
 	delete m_weaponsCell;
 	delete m_shieldCell;
 	delete m_helmetCell;
@@ -43,7 +43,7 @@ void Inventory::onCreate() {
 	m_information.setFillColor(sf::Color::White);
 
 	createCellsIP();
-	createCellsCP();
+	//createCellsCP();
 	setItems();
 }
 
@@ -51,15 +51,15 @@ void Inventory::onCreate() {
 // Создание ячеек
 // =========================================================================
 
-void Inventory::createCellsCP() {
-	// TODO: позиция от ControlPanel
-	// sf::Vector2i positionCP = m_context.m_cPanelPtr->getScreenCoord();
-	sf::Vector2i positionCP{ 0, 0 };
-	for (int col = 0; col < m_maxColCP; ++col) {
-		sf::Vector2i position{ positionCP.x + col * 29 + 205, positionCP.y + 22 };
-		m_cellCP.push_back(new Cell(position));
-	}
-}
+//void Inventory::createCellsCP() {
+//	// TODO: позиция от ControlPanel
+//	// sf::Vector2i positionCP = m_context.m_cPanelPtr->getScreenCoord();
+//	sf::Vector2i positionCP{ 0, 0 };
+//	for (int col = 0; col < m_maxColCP; ++col) {
+//		sf::Vector2i position{ positionCP.x + col * 29 + 205, positionCP.y + 22 };
+//		m_cellCP.push_back(new Cell(position));
+//	}
+//}
 
 void Inventory::createCellsIP() {
 	m_helmetCell = new Cell(m_screenCoord.x + 135, m_screenCoord.y + 5);
@@ -143,7 +143,7 @@ bool Inventory::findArmor(EntityType type) const {
 // Размещение предметов
 // =========================================================================
 
-bool Inventory::setInventory(Entity* entity) {
+bool Inventory::setInventory(ItemEntity* entity) {
 	if (!entity) return false;
 
 	bool wasPlaced = setCurrentItems(entity);
@@ -161,9 +161,9 @@ bool Inventory::setInventory(Entity* entity) {
 	// 1-клеточные → командная панель
 	if (neededCells == 1 && m_controlPanelMap.size() < 8) {
 		for (int i = 0; i < 8; ++i) {
-			if (m_cellCP[i]->m_free) {
-				m_controlPanelMap.emplace(entity, m_cellCP[i]->m_cellRect);
-				m_cellCP[i]->m_free = false;
+			if (m_cellCP[i].m_free) {
+				m_controlPanelMap.emplace(entity, m_cellCP[i].m_cellRect);
+				m_cellCP[i].m_free = false;
 				return true;
 			}
 		}
@@ -243,7 +243,7 @@ bool Inventory::setInventory(Entity* entity) {
 // Размещение в слотах снаряжения
 // =========================================================================
 
-bool Inventory::setCurrentItems(Entity* entity) {
+bool Inventory::setCurrentItems(ItemEntity* entity) {
 	// TODO: первый элемент — всегда Cash
 	// if (m_inventoryPanelMap.empty())
 	//     m_inventoryPanelMap.emplace(new Obj_Cash(m_context), m_cellIP[3][0]->m_cellRect);
@@ -258,7 +258,7 @@ bool Inventory::setCurrentItems(Entity* entity) {
 		|| setCurrentEquipment(entity, m_rightRingCell);
 }
 
-bool Inventory::setCurrentEquipment(Entity* entity, Cell* cell) {
+bool Inventory::setCurrentEquipment(ItemEntity* entity, Cell* cell) {
 	if (!entity || !cell) return false;
 	if (!checkCorrespondenceCells(entity, cell) || !cell->m_free || !canPlaceItem(entity))
 		return false;
@@ -320,7 +320,7 @@ bool Inventory::setCurrentEquipment(Entity* entity, Cell* cell) {
 	return true;
 }
 
-bool Inventory::checkCorrespondenceCells(Entity* entity, Cell* cell) const {
+bool Inventory::checkCorrespondenceCells(ItemEntity* entity, Cell* cell) const {
 	if (!entity || !cell) return false;
 
 	auto type = entity->getType();
@@ -333,7 +333,7 @@ bool Inventory::checkCorrespondenceCells(Entity* entity, Cell* cell) const {
 	return false;
 }
 
-bool Inventory::canPlaceItem(Entity* entity) const {
+bool Inventory::canPlaceItem(ItemEntity* entity) const {
 	if (!entity) return false;
 
 	//const auto& playerPtr = m_context.m_playerPtr;          // ссылка на shared_ptr (дешевле)
@@ -359,7 +359,7 @@ bool Inventory::canPlaceItem(Entity* entity) const {
 // Двуручное оружие
 // =========================================================================
 
-void Inventory::setTwoHandedWeapons(Entity* entity, bool add) {
+void Inventory::setTwoHandedWeapons(ItemEntity* entity, bool add) {
 	if (!entity) return;
 
 	bool isTwoHanded = entity->isTwoHandedWeapon();
@@ -375,7 +375,7 @@ void Inventory::setTwoHandedWeapons(Entity* entity, bool add) {
 	}
 	else {
 		// Удаляем клон из ячейки щита
-		Entity* toRemove = nullptr;
+		ItemEntity* toRemove = nullptr;
 		for (const auto&[key, val] : m_inventoryPanelMap) {
 			if (val == m_shieldCell->m_cellRect) {
 				toRemove = key;
@@ -391,7 +391,7 @@ void Inventory::setTwoHandedWeapons(Entity* entity, bool add) {
 // Ручное размещение
 // =========================================================================
 
-bool Inventory::manageCurrentItems(Entity* entity) {
+bool Inventory::manageCurrentItems(ItemEntity* entity) {
 	return addToCell(entity, m_helmetCell)
 		|| addToCell(entity, m_weaponsCell)
 		|| addToCell(entity, m_armorCell)
@@ -402,7 +402,7 @@ bool Inventory::manageCurrentItems(Entity* entity) {
 		|| addToSharedCell(entity);
 }
 
-bool Inventory::addToCell(Entity* entity, Cell* cell) {
+bool Inventory::addToCell(ItemEntity* entity, Cell* cell) {
 	if (!entity || !cell) return false;
 
 	// TODO: sf::RenderWindow* window = m_context.m_windowPtr->getRenderWindow();
@@ -472,7 +472,7 @@ bool Inventory::addToCell(Entity* entity, Cell* cell) {
 	return true;
 }
 
-bool Inventory::releaseItem(Entity* entity, Cell* cell) {
+bool Inventory::releaseItem(ItemEntity* entity, Cell* cell) {
 	if (!entity || !cell) return false;
 	m_largeCursorInstalled = false;
 	entity->setInInventory(true);
@@ -483,7 +483,7 @@ bool Inventory::releaseItem(Entity* entity, Cell* cell) {
 	return true;
 }
 
-bool Inventory::addToSharedCell(Entity* entity) {
+bool Inventory::addToSharedCell(ItemEntity* entity) {
 	if (!entity) return false;
 
 	// TODO: получение позиции мыши и проверка нажатия
@@ -545,7 +545,7 @@ bool Inventory::addToSharedCell(Entity* entity) {
 	return false;
 }
 
-bool Inventory::autoAdditionToSharedCells(Entity* entity) {
+bool Inventory::autoAdditionToSharedCells(ItemEntity* entity) {
 	if (!entity) return false;
 
 	int maxRow = 2;
@@ -569,7 +569,7 @@ bool Inventory::autoAdditionToSharedCells(Entity* entity) {
 	return false;
 }
 
-void Inventory::rearrangeItem(Entity* entity) {
+void Inventory::rearrangeItem(ItemEntity* entity) {
 	if (!entity || !entity->isTwoHandedWeapon()) return;
 	if (m_shieldCell->m_free) return;
 
@@ -587,7 +587,7 @@ void Inventory::rearrangeItem(Entity* entity) {
 	eq.m_shield->setDressed(false);
 	// TODO: m_context.m_animHolderPtr->recalculateData(eq.m_shield);
 
-	Entity* oldShield = eq.m_shield;
+	ItemEntity* oldShield = eq.m_shield;
 	// TODO: m_context.m_cPanelPtr->setGlobalEntity(oldShield);
 	eq.m_shield = nullptr;
 
@@ -630,7 +630,7 @@ void Inventory::getInfoIP() {
 void Inventory::useItemIP() {
 	// TODO: получение позиции мыши, проверка правого клика
 	// Собираем элементы для удаления, потом удаляем (безопасно)
-	std::vector<Entity*> toRemove;
+	std::vector<ItemEntity*> toRemove;
 
 	sf::Vector2i mouseScreenPos{ 0, 0 }; // TODO: sf::Mouse::getPosition(*window)
 	bool rightMousePressed = false;    // TODO: sf::Mouse::isButtonPressed(sf::Mouse::Right)
@@ -690,7 +690,6 @@ void Inventory::setupInventoryIP() {
 	Player* player = m_context.m_playerPtr;
 	if (!player) return;
 
-	// TODO: проверка m_cycleCounter для debounce
 
 	// Выбрасывание предмета
 	// TODO: if (!m_context.m_mHandlerPtr->clickingPanels() && m_largeCursorInstalled && leftMousePressed) { ... }
@@ -786,7 +785,7 @@ void Inventory::deleteUsedItems() {
 
 	auto& eq = player->getEquipment();
 
-	auto checkAndRemove = [&](Entity*& equipped, Cell* cell) -> bool {
+	auto checkAndRemove = [&](ItemEntity*& equipped, Cell* cell) -> bool {
 		if (!equipped) return false;
 
 		const auto* stats = equipped->getItemStats();
@@ -834,7 +833,6 @@ void Inventory::deleteUsedItems() {
 // =========================================================================
 
 void Inventory::update() {
-	m_cycleCounter++;
 	useItemIP();
 	// deleteUsedItems(); // Запускается в UI
 	setupInventoryIP();

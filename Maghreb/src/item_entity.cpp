@@ -1,9 +1,10 @@
 #include "objects/item_entity.hpp"
 #include "main/shared_context.hpp"
+#include "main/asset_setter.hpp"
 #include <iostream>
 
 ItemEntity::ItemEntity(SharedContext& context, const Item* templateData)
-    : Entity(context), m_animator(m_sprite)
+    : Entity(context), m_animator(m_sprite), m_context(context)
 {
     if (!templateData) {
         std::cerr << "CRITICAL: Null template data!\n";
@@ -65,6 +66,16 @@ ItemEntity::ItemEntity(SharedContext& context, const Item* templateData)
         stats->m_level = m_templateData->level;
 
     }
+
+    // --- ВРЕМЕННЫЙ ЛОГ: проверить, что размеры доехали до конструктора ---
+    std::cerr << "[ITEM] '" << templateData->id << "'"
+        << " tpl: w=" << templateData->width
+        << " h=" << templateData->height
+        << " cells=" << templateData->needed_cells
+        << " | stats: w=" << stats->m_width
+        << " h=" << stats->m_height
+        << " cells=" << stats->m_neededCells << "\n";
+    // --- конец временного лога ---
     // --- Сплошная зона в мире: из JSON в sf::FloatRect ---
     const auto& areaJson = m_templateData->solid_area_world;
 
@@ -105,7 +116,9 @@ ItemEntity::ItemEntity(SharedContext& context, const Item* templateData)
     }
 
     // Пути
-    m_soundPath = templateData->sound_path;
+    m_flipSoundPath = templateData->flip_sound_path;
+    m_invSoundPath = templateData->inv_sound_path;
+
     m_invTexturePath = templateData->inv_texture;
 
     // Загрузка текстуры инвентаря
@@ -168,6 +181,35 @@ ItemEntity::ItemEntity(SharedContext& context, const Item* templateData)
 
 ItemEntity::~ItemEntity() = default;
 
+bool ItemEntity::contains(const sf::Vector2f& pos) const {
+    const auto hitbox = getWorldCoordSolid();
+    // Защита от некорректного прямоугольника (если спрайт не задан или зона нулевая)
+    if (hitbox.width <= 0.f || hitbox.height <= 0.f) {
+        return false;
+    }
+    std::cerr << "Я ПОПАЛ В ПРЕДМЕТ" << std::endl;
+    std::cerr << "[HITBOX] SolidAreaDefault = {"
+        << m_solidAreaWorldDefault.left << ", "
+        << m_solidAreaWorldDefault.top << ", "
+        << m_solidAreaWorldDefault.width << "x"
+        << m_solidAreaWorldDefault.height << "}\n";
+
+    std::cerr << "[HITBOX] m_solidAreaWorld (actual) = {"
+        << hitbox.left << ", "
+        << hitbox.top << ", "
+        << hitbox.width << "x"
+        << hitbox.height << "}\n";
+
+    std::cerr << "[HITBOX] Mouse world pos = ("
+        << pos.x << ", " << pos.y << ")\n";
+
+    bool result = hitbox.contains(pos);
+    std::cerr << "[HITBOX] Contains? " << (result ? "YES" : "NO") << "\n\n";
+    return result;
+}
+
+
+
 void ItemEntity::update(sf::Time const dt) {
     // Обновляем анимацию — она сама управляет m_sprite
     m_animator.update(dt);
@@ -179,21 +221,29 @@ void ItemEntity::update(sf::Time const dt) {
     // Проверяем текущий кадр анимации. Если нумерация с 0, то 2 — это третий кадр.
     int currentFrame = m_animator.getCurrentFrame();
     if (currentFrame == 2 && !m_hasPlayedSound) {
-        // ВАЖНО: используем m_templateData вместо несуществующего m_itemData
-        const std::string& soundPath = m_templateData ? m_templateData->sound_path : "";
-
-        if (!soundPath.empty() && m_context.m_soundPlayerPtr) {
-            m_context.m_soundPlayerPtr->play(soundPath);
-            std::cerr << "[ItemEntity] Sound played: " << soundPath << "\n";
-        }
+        if (!m_context.m_soundPlayerPtr)
+            return;
+        const std::string& path = this->getFlipSoundPath();
+        if (!path.empty())
+            m_context.m_soundPlayerPtr->play(path);
         m_hasPlayedSound = true;
     }
-
     // Сброс флага при завершении анимации
     if (m_animator.getEndAnim()) {
         m_hasPlayedSound = false;
         m_velocity = { 0.f, 0.f };
     }
+}
+
+// Приводим анимацию к исходному состоянию
+void ItemEntity::launch(const sf::Vector2f& velocity) {
+    m_velocity = velocity;
+
+    // Сбрасываем анимацию к началу — чтобы цикл проигрался с первого кадра
+    m_animator.m_elapsedTime = 0.0f;
+    m_animator.m_currentFrame = 0;
+    m_animator.m_endAnim = false;
+    m_hasPlayedSound = false;   // иначе звук за прошлый показ мог «сгореть»
 }
 
 void ItemEntity::draw(sf::RenderTarget& target) const {

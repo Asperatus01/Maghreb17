@@ -2,6 +2,7 @@
 
 #include "main/shared_context.hpp"
 #include "entities/entity.hpp"
+#include "objects/item_entity.hpp"
 #include <SFML/Graphics.hpp>
 #include <unordered_map>
 #include <vector>
@@ -31,20 +32,20 @@ public:
 
 	// Первоначальное заполнение
 	void setItems();
-	bool setInventory(Entity* entity);
-	bool setCurrentItems(Entity* entity);
-	bool setCurrentEquipment(Entity* entity, Cell* cell);
-	bool checkCorrespondenceCells(Entity* entity, Cell* cell) const;
-	bool canPlaceItem(Entity* entity) const;
-	void setTwoHandedWeapons(Entity* entity, bool add);
+	bool setInventory(ItemEntity* entity);
+	bool setCurrentItems(ItemEntity* entity);
+	bool setCurrentEquipment(ItemEntity* entity, Cell* cell);
+	bool checkCorrespondenceCells(ItemEntity* entity, Cell* cell) const;
+	bool canPlaceItem(ItemEntity* entity) const;
+	void setTwoHandedWeapons(ItemEntity* entity, bool add);
 
 	// Размещение в ручном режиме
-	bool manageCurrentItems(Entity* entity);
-	bool addToCell(Entity* entity, Cell* cell);
-	bool releaseItem(Entity* entity, Cell* cell);
-	bool addToSharedCell(Entity* entity);
-	bool autoAdditionToSharedCells(Entity* entity);
-	void rearrangeItem(Entity* entity);
+	bool manageCurrentItems(ItemEntity* entity);
+	bool addToCell(ItemEntity* entity, Cell* cell);
+	bool releaseItem(ItemEntity* entity, Cell* cell);
+	bool addToSharedCell(ItemEntity* entity);
+	bool autoAdditionToSharedCells(ItemEntity* entity);
+	void rearrangeItem(ItemEntity* entity);
 
 	// Использование и информация
 	void getInfoIP();
@@ -58,24 +59,27 @@ public:
 	void update();
 
 	// Шаблон: ключ по значению
-	template<typename K, typename V>
-	Entity* getKey(std::unordered_map<Entity*, V>& map, V value) {
-		for (auto&[key, val] : map) {
+	template<typename V>
+	ItemEntity* getKey(std::unordered_map<ItemEntity*, V>& map, V value) {
+		for (auto& [key, val] : map) {
 			if (val == value) return key;
 		}
 		return nullptr;
 	}
 
 	// Данные
-	std::unordered_map<Entity*, sf::IntRect> m_inventoryPanelMap;
-	std::unordered_map<Entity*, sf::IntRect> m_controlPanelMap;
+	std::unordered_map<ItemEntity*, sf::IntRect> m_inventoryPanelMap;
+	std::unordered_map<ItemEntity*, sf::IntRect> m_controlPanelMap;
+
+	// Сырые указатели в m_controlPanelMap — только индексы, владельцем всегда этот вектор
+	std::vector<std::unique_ptr<Entity>> m_carriedItems;
 
 	int m_maxRowIP = 4;
 	int m_maxColIP = 10;
 	std::vector<std::vector<Cell*>> m_cellIP;
 
-	int m_maxColCP = 8;
-	std::vector<Cell*> m_cellCP;
+	//int m_maxColCP = 8;
+	std::vector<Inventory::Cell> m_cellCP;
 
 	bool m_largeCursorInstalled = false;
 
@@ -89,14 +93,17 @@ protected:
 	Cell* m_rightRingCell = nullptr;
 
 private:
-	void createCellsCP();
+	// Мост из снаряжения игрока (Entity*) в предметный интерфейс Inventory
+	static ItemEntity* asItem(Entity* entity) {
+		return dynamic_cast<ItemEntity*>(entity);
+	}
+
+	//void createCellsCP();
 	void createCellsIP();
 	void drawLargeCursor(Entity& entity) {}
 
 	SharedContext& m_context;
 	sf::Vector2i m_screenCoord{ 0, 0 };
-	int m_cycleCounter = 0;
 
 	sf::Text m_information;
 };
-

@@ -1,4 +1,6 @@
 #include "entities/entity.hpp"
+#include "main/asset_setter.hpp"
+#include <random>
 #include <iostream>
 
 //  онструктор: принимает ссылку, инициализирует ссылку
@@ -11,7 +13,8 @@ Entity::Entity(SharedContext& context)
 	, m_type(EntityType::type_unknown)
 	, m_collision(true)
 	, m_name(L"")                 // <-- ¬ажно: инициализируем пустым
-	, m_soundPath("")
+	, m_flipSoundPath("")
+	, m_invSoundPath("")
     , m_invTexturePath("")
 	, m_description(L"")
 	, m_itemStats(ItemStats{}) // <-- —оздаЄм валидный объект сразу. 
@@ -63,6 +66,33 @@ void Entity::getAnimationData(
 			outSpriteVect.push_back(frameSprite);
 		}
 	}
+}
+
+void Entity::move(float dx, float dy) {
+	 m_position.x += dx;
+	 m_position.y += dy;
+}
+
+std::unique_ptr<Entity> Entity::releaseLoot(Entity& storage) {
+	// —оздаЄтс€ один раз при первом вызове, живЄт до конца программы
+	static std::mt19937 rng(std::random_device{}());
+	static std::uniform_real_distribution<float> distX(-50.f, -20.f); // всегда влево
+	if (!m_loot)
+		return nullptr;
+
+	const sf::FloatRect storageZone = storage.getWorldCoordSolid();
+	const sf::FloatRect lootZone = m_loot->getWorldCoordSolid();
+
+	// X: центры зон совпадают; Y: низ лута Ч на низ ларца
+	const float dx = (storageZone.left + storageZone.width / 2.f)
+		- (lootZone.left + lootZone.width / 2.f);
+	const float dy = (storageZone.top + storageZone.height)
+		- (lootZone.top + lootZone.height);
+
+	m_loot->move(dx, dy);
+	m_loot->setVelocity({ distX(rng), 0.f });   // прыжок вбок Ч уже тут, а не при создании
+	//m_context.m_assetSetterPtr->m_obj.push_back(std::move(m_loot));
+	return std::move(m_loot);
 }
 
 void Entity::update(sf::Time const dt) {
