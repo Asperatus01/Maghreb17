@@ -15,20 +15,14 @@ private:
 	bool m_lootGiven = false;
 
 public:
-	explicit ChestLeft(
-		SharedContext& context,
-		const wchar_t* name,
-		sf::FloatRect defaultArea = { 32.f, 73.f, 23.f, 13.f }
-	) : Entity(context)
+	explicit ChestLeft(SharedContext& context) : Entity(context)
 	{
 		auto stats = getItemStats();
-		m_name = name;
+		m_name = L"Ларец левый";
 		m_type = EntityType::type_obstacle;
-		m_description = L"Ларец (левый)"; // или (правый)
+		m_description = L"Ларец левый"; // или (правый)
 		m_collision = true;
-
-		m_solidAreaWorldDefault = defaultArea;
-		m_solidAreaWorld = defaultArea;
+		m_solidAreaWorld = { 32.f, 73.f, 23.f, 13.f };
 
 		// 1. Нарезаем все 6 кадров
 		std::vector<sf::Sprite> allFrames;

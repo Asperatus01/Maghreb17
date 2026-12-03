@@ -5,21 +5,15 @@
 
 class BrokenColumn : public Entity {
 public:
-	explicit BrokenColumn(
-		SharedContext& context,
-		const wchar_t* name,
-		const std::string& texturePath,
-		sf::FloatRect defaultArea = { 0.f, 64.f, 32.f, 32.f }
-	) : Entity(context)
+	explicit BrokenColumn(SharedContext& context) : Entity(context)
 	{
-		m_name = name;
+		m_name = L"Сломанная колона";
+		m_description = L"Сломанная колона";
 
-		m_solidAreaWorldDefault = defaultArea;
-		m_solidAreaWorld = defaultArea;
+		m_solidAreaWorld = { 0.f, 64.f, 32.f, 32.f };
 
-		sf::Texture& tex = AssetManager::getTexture(texturePath);
+		sf::Texture& tex = AssetManager::getTexture("res/objects/column/broken_column.png");
 		m_staticSprite.setTexture(tex);
-
 		m_type = EntityType::type_architecture;
 		m_collision = true;
 	}

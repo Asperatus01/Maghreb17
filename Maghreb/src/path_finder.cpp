@@ -7,7 +7,6 @@ PathFinder::PathFinder(SharedContext& context)
 	, m_goalNode(nullptr)
 	, m_currentNode(nullptr)
 {
-	std::cerr << "[Stub] PathFinder created\n";
 	// Не вызываем instantiateNodes() в заглушке,
 	// чтобы не выделять 2500 узлов без нужды
 	for (int r = 0; r < kMaxWorldRow; ++r)
@@ -16,7 +15,6 @@ PathFinder::PathFinder(SharedContext& context)
 }
 
 PathFinder::~PathFinder() {
-	std::cerr << "[Stub] PathFinder destroyed\n";
 	// Аккуратно удаляем все узлы, если они были созданы
 	for (int r = 0; r < kMaxWorldRow; ++r) {
 		for (int c = 0; c < kMaxWorldCol; ++c) {

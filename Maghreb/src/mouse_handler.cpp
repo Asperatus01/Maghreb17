@@ -4,6 +4,8 @@
 #include "objects/item_entity.hpp"
 #include "panels/control_panel.hpp"
 #include "panels/inventory.hpp"
+#include "panels/spells_panel.hpp"
+#include "panels/character_panel.hpp"
 #include "entities/player.hpp"
 #include <iostream>
 
@@ -58,13 +60,14 @@ bool MouseHandler::isOverAnyPanel(const sf::Vector2f& mouseScreenPos) const {
 	if (m_context.m_controlPanelPtr &&
 		isOverPanel(mouseScreenPos, m_context.m_controlPanelPtr->getPanelSprite()))
 		return true;
-	/*if (m_context.m_inventoryPtr &&
+	if (m_context.m_inventoryPtr && m_context.m_inventoryPtr->isOpen() &&                    // <-- guard
 		isOverPanel(mouseScreenPos, m_context.m_inventoryPtr->getPanelSprite()))
 		return true;
-	if (m_context.m_statsPanelPtr &&
-		isOverPanel(mouseScreenPos, m_context.m_statsPanelPtr->getPanelSprite()))
+
+	if (m_context.m_characterPanelPtr &&
+		isOverPanel(mouseScreenPos, m_context.m_characterPanelPtr->getSprite()))
 		return true;
-	if (m_context.m_spellPanelPtr &&
+	/*if (m_context.m_spellPanelPtr &&
 		isOverPanel(mouseScreenPos, m_context.m_spellPanelPtr->getPanelSprite()))
 		return true;*/
 	return false;
@@ -98,39 +101,6 @@ bool MouseHandler::handleRightClick() {
 		}
 		return true;
 	}
-	//
-	//// 2. Остальные панели: клик по ним просто съедается, без действий
-	//if (m_context.m_inventoryPtr &&
-	//	isOverPanel(mouseScreenFloat, m_context.m_inventoryPtr->getPanelSprite()))
-	//{
-	//	std::cerr << "[MOUSE] Right click consumed by inventory panel\n";
-	//	return true;
-	//}
-
-	//if (m_context.m_statsPanelPtr &&
-	//	isOverPanel(mouseScreenFloat, m_context.m_statsPanelPtr->getPanelSprite()))
-	//{
-	//	std::cerr << "[MOUSE] Right click consumed by stats panel\n";
-	//	return true;
-	//}
-
-	//if (m_context.m_spellPanelPtr &&
-	//	isOverPanel(mouseScreenFloat, m_context.m_spellPanelPtr->getPanelSprite()))
-	//{
-	//	std::cerr << "[MOUSE] Right click consumed by spell panel\n";
-	//	return true;
-	//}
-
-	//// 3. Клик мимо всех панелей — заклинание в точку мира
-	//sf::Vector2f mouseWorldPos = getMouseWorldPos();
-	//std::cerr << "[MOUSE] Right click, world pos: " << mouseWorldPos.x
-	//	<< ", " << mouseWorldPos.y << "\n";
-
-	//if (m_context.m_playerPtr) {
-	//	m_context.m_playerPtr->castSpell(mouseWorldPos);
-	//	return true;
-	//}
-
 	return false;
 }
 
@@ -138,75 +108,134 @@ Entity* MouseHandler::findObjectInWorld(const sf::Vector2f& worldPos) const {
 	if (!m_context.m_assetSetterPtr)
 		return nullptr;
 
-	const auto& objects = m_context.m_assetSetterPtr->m_obj;
+	const auto& assetSetter = *m_context.m_assetSetterPtr;
 
-	for (const auto& obj : objects) {
+	// Предметы: опрашиваем первыми — лут обычно мельче и лежит поверх хранилищ
+	for (const auto& item : assetSetter.m_items) {
+		if (item && item->contains(worldPos))
+			return item.get();
+	}
+
+	for (const auto& obj : assetSetter.m_obj) {
 		if (obj && obj->contains(worldPos))
 			return obj.get();
 	}
 	return nullptr;
 }
 
+
 // Главная функция обработки левого клика. Приоритет:
-// 1) контрольная панель: несу предмет — кладу в свободную ячейку;
-//    не несу — беру предмет из ячейки;
-// 2) остальные панели — клик съедается (пока без действий);
-// 3) мир: несу предмет — выбрасываю у ног игрока;
-//    не несу — реакция объекта под курсором.
+// 1) панель инвентаря — взятие и размещение предметов;
+// 2) контрольная панель — кнопки действий, взятие/размещение предметов;
+// 3) остальные панели — клик съедается;
+// 4) мир: несу предмет — выбрасываю у ног игрока;
+// 5) мир: предмет под курсором — подбор в инвентарь;
+// 6) мир: прочие объекты — реакция на клик.
 bool MouseHandler::handleLeftClick() {
 	const sf::Vector2i mouseScreenPos = getPixelPos();
-	const sf::Vector2f mouseScreenFloat(static_cast<float>(mouseScreenPos.x), static_cast<float>(mouseScreenPos.y));
+	const sf::Vector2f mouseScreenFloat(static_cast<float>(mouseScreenPos.x),
+		static_cast<float>(mouseScreenPos.y));
 	const sf::Vector2f mouseWorldPos = getMouseWorldPos();
 
-	std::cerr << "[MOUSE] Left click, screen: " << mouseScreenPos.x << ", "
-		<< mouseScreenPos.y << " | world: " << mouseWorldPos.x
-		<< ", " << mouseWorldPos.y << "\n";
+	// 0. Панель инвентаря: сперва проверяем клик по спрайту
+	if (m_context.m_inventoryPtr && m_context.m_inventoryPtr->isOpen()
+		&& isOverPanel(mouseScreenFloat, m_context.m_inventoryPtr->getSprite()))
+	{
+		m_context.m_inventoryPtr->setupInventoryIP(mouseScreenPos);
+		return true;   // клик по панели инвентаря съеден в любом случае
+	}
 
 	// 1. Контрольная панель — взятие и размещение предметов
-	if (m_context.m_controlPanelPtr && isOverPanel(mouseScreenFloat, m_context.m_controlPanelPtr->getPanelSprite()))
+	if (m_context.m_controlPanelPtr
+		&& isOverPanel(mouseScreenFloat, m_context.m_controlPanelPtr->getPanelSprite()))
 	{
 		ControlPanel* panel = m_context.m_controlPanelPtr;
 
-		if (panel->isCarrying()) {
+		// Сначала кнопки действий: Inv, Spells и прочие.
+		// Несомый предмет кнопки не «нажимает» — иначе случайный клик
+		// при переносе открывал бы окна
+		if (!panel->isCarrying()) {
+			if (ControlPanel::Action action = panel->getActionUnderMouse(mouseScreenFloat);
+				action != ControlPanel::Action::None)
+			{
+				panel->performAction(action);
+				return true;
+			}
+		}
+
+		if (panel->isCarrying())
 			panel->placeItemCP(mouseScreenPos);   // не смог положить — так и несу дальше
-		}
-		else if (ItemEntity* item = panel->getHoveredCPItem()) {
+		else if (ItemEntity* item = panel->getHoveredCPItem())
 			panel->takeItemFromCP(item);
-		}
+
 		return true;   // клик по панели съеден в любом случае
 	}
 
-	// 2. Остальные панели: съесть без действий
-	if (isOverAnyPanel(mouseScreenFloat)) {
-		std::cerr << "[MOUSE] Left click consumed by panel\n";
+	// 1.5 Панель характеристик: кнопки распределения очков.
+    // Клик по открытой панели съедается целиком — и по кнопкам,
+    // и по остальному её полю, чтобы не проваливался в мир
+	if (m_context.m_characterPanelPtr && m_context.m_characterPanelPtr->isOpen()
+		&& isOverPanel(mouseScreenFloat, m_context.m_characterPanelPtr->getSprite()))
+	{
+		m_context.m_characterPanelPtr->handleClick(mouseScreenPos);
 		return true;
 	}
 
-	// 3. Мир: несу предмет — выбрасываем, иначе реакция объекта
+	// 1.6 Панель заклинаний: переключение групп и выбор заклинания
+	if (m_context.m_spellsPanelPtr && m_context.m_spellsPanelPtr->isOpen()
+		&& isOverPanel(mouseScreenFloat, m_context.m_spellsPanelPtr->getSprite()))
+	{
+		m_context.m_spellsPanelPtr->handleClick(mouseScreenPos);
+		return true;
+	}
+
+
+	// 2. Остальные панели: съесть без действий
+	if (isOverAnyPanel(mouseScreenFloat))
+		return true;
+
+	// 3. Мир: несу предмет — выбрасываем
 	if (m_context.m_controlPanelPtr && m_context.m_controlPanelPtr->isCarrying()) {
 		m_context.m_controlPanelPtr->dropCarriedItem();
 		return true;
 	}
 
-	Entity* hitObject = findObjectInWorld(mouseWorldPos);
-	if (hitObject) {
-		// Предметы обрабатывает контрольная панель: подбор со стопками.
-		// Остальные сущности (ларцы и прочее) — через их реакцию
-		if (ItemEntity* item = dynamic_cast<ItemEntity*>(hitObject))
+	// 4. Мир: предмет под курсором — подбор.
+    //    1-клеточные сначала идут в контрольную панель: там собираются
+    //    в стопки и сливаются золотом. Панель полна — забирает инвентарь:
+    //    setInventory внутри placeInventory положит в нижний ряд.
+    //    Многоклеточные панель не интересуют — сразу в общую сетку.
+    //    Клик принадлежит предмету при любом исходе
+	if (m_context.m_assetSetterPtr) {
+		if (ItemEntity* item = ItemEntity::findUnderCursor(
+			m_context.m_assetSetterPtr->m_items, mouseWorldPos))
 		{
-			if (m_context.m_controlPanelPtr) {
-				if (m_context.m_controlPanelPtr->pickUpItemFromWorld(item))
-					return true;
-				std::cerr << "[MOUSE] Pickup failed (no free cell or multi-cell item)\n";
-			}
-			return true;   // клик принадлежит предмету, в мир его не пропускаем
-		}
+			const auto* stats = item->getItemStats();
+			const bool single = stats && stats->m_neededCells == 1;
 
+			bool picked = false;
+			if (single && m_context.m_controlPanelPtr)
+				picked = m_context.m_controlPanelPtr->pickUpItemFromWorld(item);
+
+			// Золото на второй путь не отправляем: место ему только
+			// в кучке, а не как обычному предмету в панели или сетке
+			if (!picked && item->getType() != EntityType::type_gold
+				&& m_context.m_inventoryPtr)
+			{
+				picked = m_context.m_inventoryPtr->pickUpFromWorld(item);
+			}
+
+			return true;
+		}
+	}
+
+
+	// 5. Мир: прочие объекты — их реакция на клик
+	if (Entity* hitObject = findObjectInWorld(mouseWorldPos)) {
 		hitObject->onMouseClick(mouseWorldPos);
 		return true;
 	}
 
-	std::cerr << "[MOUSE] No object hit in m_obj.\n";
 	return false;
 }
 

@@ -159,9 +159,6 @@
     <ClCompile Include="src\inventory.cpp">
       <Filter>Исходные файлы\panels</Filter>
     </ClCompile>
-    <ClCompile Include="src\inventory_panel.cpp">
-      <Filter>Исходные файлы\panels</Filter>
-    </ClCompile>
     <ClCompile Include="src\entity.cpp">
       <Filter>Исходные файлы\entities</Filter>
     </ClCompile>
@@ -188,9 +185,6 @@
     </ClCompile>
     <ClCompile Include="src\loot_system.cpp">
       <Filter>Исходные файлы\ai</Filter>
-    </ClCompile>
-    <ClCompile Include="src\inventory_component.cpp">
-      <Filter>Исходные файлы\panels</Filter>
     </ClCompile>
     <ClCompile Include="src\dialogue_system.cpp">
       <Filter>Исходные файлы\ai</Filter>
@@ -264,6 +258,12 @@
     <ClCompile Include="src\spells.cpp">
       <Filter>Исходные файлы\panels</Filter>
     </ClCompile>
+    <ClCompile Include="src\character_panel.cpp">
+      <Filter>Исходные файлы\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\spells_panel.cpp">
+      <Filter>Исходные файлы\panels</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\main\game.hpp">
@@ -288,9 +288,6 @@
       <Filter>Файлы заголовков\main</Filter>
     </ClInclude>
     <ClInclude Include="include\panels\control_panel.hpp">
-      <Filter>Файлы заголовков\panels</Filter>
-    </ClInclude>
-    <ClInclude Include="include\panels\inventory_panel.hpp">
       <Filter>Файлы заголовков\panels</Filter>
     </ClInclude>
     <ClInclude Include="include\panels\inventory.hpp">
@@ -334,9 +331,6 @@
     </ClInclude>
     <ClInclude Include="include\ai\loot_system.hpp">
       <Filter>Файлы заголовков\ai</Filter>
-    </ClInclude>
-    <ClInclude Include="include\panels\inventory_component.hpp">
-      <Filter>Файлы заголовков\panels</Filter>
     </ClInclude>
     <ClInclude Include="include\ai\dialogue_system.hpp">
       <Filter>Файлы заголовков\ai</Filter>
@@ -411,6 +405,15 @@
       <Filter>Файлы заголовков\panels</Filter>
     </ClInclude>
     <ClInclude Include="include\panels\spells.hpp">
+      <Filter>Файлы заголовков\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="include\entities\player.hpp">
+      <Filter>Файлы заголовков\entities</Filter>
+    </ClInclude>
+    <ClInclude Include="include\panels\character_panel.hpp">
+      <Filter>Файлы заголовков\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="include\panels\spells_panel.hpp">
       <Filter>Файлы заголовков\panels</Filter>
     </ClInclude>
   </ItemGroup>

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "entities/character.hpp"
-#include "panels/inventory_component.hpp"
 #include "main/animation_holder.hpp"
 #include <SFML/Graphics.hpp>
 #include <vector>
@@ -45,8 +44,7 @@ public:
 
 	// ===== Геттеры =====
 	sf::Sprite& getSprite();
-	InventoryComponent& getInventory();
-
+	
 	// ===== Жизненный цикл =====
 	void update(sf::Time dt) override;
 	void draw(sf::RenderTarget& target) const override;
@@ -73,7 +71,6 @@ private:
 
 
 	// Компоненты
-	InventoryComponent m_inventory;
 	sf::Sprite m_sprite;
 	Animator m_animator;
 	AnimationHolder m_animHolder;

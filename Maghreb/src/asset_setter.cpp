@@ -17,10 +17,8 @@
 
 
 
-AssetSetter::AssetSetter(SharedContext& context)
-	: m_context(context)
+AssetSetter::AssetSetter(SharedContext& context): m_context(context)
 {
-	std::cerr << "[Stub] AssetSetter created\n";
 }
 
 void AssetSetter::deleteEntity(Entity* entity) {
@@ -34,6 +32,34 @@ void AssetSetter::deleteEntity(Entity* entity) {
 		m_monsters.end()
 	);*/
 }
+
+template <typename StorageT>
+bool AssetSetter::setStorage(const sf::Vector2i& tilePos, const std::string& lootName)
+{
+	auto storage = std::make_unique<StorageT>(m_context);
+
+	const auto* itemData = ItemRegistry::getInstance().getByName(lootName);
+	if (!itemData) {
+		return false;
+	}
+	auto loot = std::make_unique<ItemEntity>(m_context, itemData);
+
+	// Золото — генерируем случайную сумму
+	if (loot->getType() == EntityType::type_gold) {          // подставь свои имена
+		static std::mt19937 rng{ std::random_device{}() };
+		std::uniform_int_distribution<int> dist(15, 50);
+		loot->setAmount(dist(rng));
+		std::cout << "[setStorage] Gold created: " << loot->getAmount() << " coins\n";
+	}
+
+	loot->setPositionTile(tilePos);
+
+	storage->setLoot(std::move(loot));
+	m_obj.push_back(std::move(storage));
+	setEntity(m_obj.back(), tilePos.x, tilePos.y);
+	return true;
+}
+
 
 void AssetSetter::setLandscape() {
 	std::cerr << "[INFO] Setting landscape for map: " << m_context.m_currentMap << "\n";
@@ -82,11 +108,14 @@ void AssetSetter::setLandscape() {
 		m_landscape.push_back(std::make_unique<Tree>(m_context, L"tree05_2", "res/objects/trees/tree05.png"));
 		setEntity(m_landscape.back(), 38, 29);
 
-		m_landscape.push_back(std::make_unique<Column>(m_context, L"column01", "res/objects/column/column.png"));
+		m_landscape.push_back(std::make_unique<Column>(m_context));
 		setEntity(m_landscape.back(), 46, 31);
 
-		m_landscape.push_back(std::make_unique<BrokenColumn>(m_context, L"broken_column01", "res/objects/column/broken_column.png"));
+		m_landscape.push_back(std::make_unique<BrokenColumn>(m_context));
 		setEntity(m_landscape.back(), 47, 27);
+
+		m_landscape.push_back(std::make_unique<BrokenColumn>(m_context));
+		setEntity(m_landscape.back(), 40, 20);
 	}
 }
 
@@ -95,83 +124,17 @@ void AssetSetter::setObject() {
 
 
 	if (m_context.m_currentMap == 0) {
-
-		auto chest = std::make_unique<ChestLeft>(m_context, L"Ларец_левый");
-		sf::Vector2i spawnPos(45, 42);
-		
-		const auto* itemData = ItemRegistry::getInstance().getByName("HealthPotion");
-		if (!itemData) {
-			std::cerr << "ERROR: Item not found in CSV! Check spelling.\n";
-			return; // Или кидаем исключение, или ставим дефолтный предмет
-		}
-
-		// Передаём данные в универсальный класс. 
-		// Нам даже не нужно передавать ID, ItemEntity сам знает, как работать с данными.
-		// Но нам нужно как-то передать эти данные внутрь. 
-		// Самый простой способ — добавить конструктор, принимающий const Item*.
-
-		auto loot = std::make_unique<ItemEntity>(m_context, itemData);
-
-		// --- КРИТИЧЕСКИ ВАЖНЫЙ ОТЛАДОЧНЫЙ БЛОК ---
-		if (loot) {
-			auto stats = loot->getItemStats();
-			std::cerr << "\n[DEBUG] ItemEntity created successfully!\n";
-			std::cerr << "  - Name (wstring): " << StringUtils::wstring_to_utf8(loot->getName()) << "\n";
-
-			if (stats) {
-				std::cerr << "  - MinDamage: " << stats->m_minDamage << "\n";
-				std::cerr << "  - MaxDamage: " << stats->m_maxDamage << "\n";
-				std::cerr << "  - Durability: " << stats->m_durability << "\n";
-			}
-			else {
-				std::cerr << "  - ERROR: getItemStats() returned nullptr!\n";
-			}
-
-			const sf::Texture* tex = loot->getSprite().getTexture();
-			if (tex) {
-				std::cerr << "  - Sprite has texture: " << tex->getSize().x << "x" << tex->getSize().y << "\n";
-			}
-			else {
-				std::cerr << "  - WARNING: Sprite has NO texture! (Предмет будет невидимым)\n";
-			}
-			std::cerr << "------------------------------------------\n";
-		}
-		else {
-			std::cerr << "[DEBUG] make_unique returned nullptr (this should never happen without an exception)\n";
-		}
-		// ------------------------------------------------
-
-		loot->setPositionTile(spawnPos);
-	
-		chest->setLoot(std::move(loot));
-		m_obj.push_back(std::move(chest));
-		setEntity(m_obj.back(), spawnPos.x, spawnPos.y);
-
-		// --- ПРАВЫЙ ЛАРЕЦ (без лута) ---
-		{
-			auto chestRight = std::make_unique<ChestRight>(m_context, L"Ларец_правый");
-			sf::Vector2i spawnPosRight(30, 30); // чуть правее левого
-
-			// Лут НЕ создаём и НЕ передаём
-			// chestRight->setLoot(...) — не вызываем
-
-			m_obj.push_back(std::move(chestRight));
-			setEntity(m_obj.back(), spawnPosRight.x, spawnPosRight.y);
-
-			std::cerr << "[DEBUG] Right chest created without loot.\n";
-		}
-
+		setStorage<ChestLeft>(sf::Vector2i(45, 42), "HealthPotion");
+		setStorage<ChestRight>(sf::Vector2i(30, 30), "Rags");
 	}
 
 }
 
 void AssetSetter::setLight() {
-	std::cerr << "[Stub] AssetSetter::setLight\n";
 	// TODO: когда классы освещения (SkullFire, Candle и т.д.) будут готовы
 }
 
 void AssetSetter::setNPC() {
-	std::cerr << "[Stub] AssetSetter::setNPC\n";
 	// TODO: когда классы NPC (Healer и т.д.) будут готовы
 }
 
@@ -183,6 +146,5 @@ void AssetSetter::setMonster() {
 }
 
 void AssetSetter::setInteractiveObjects() {
-	std::cerr << "[Stub] AssetSetter::setInteractiveObjects\n";
 	// TODO: когда классы интерактивных объектов (DrayTree и т.д.) будут готовы
 }

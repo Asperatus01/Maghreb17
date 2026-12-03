@@ -5,22 +5,13 @@
 
 class Column : public Entity {
 public:
-	explicit Column(
-		SharedContext& context,
-		const wchar_t* name,
-		const std::string& texturePath,
-		sf::FloatRect defaultArea = { 0.f, 64.f, 32.f, 32.f }
-	) : Entity(context)
+	explicit Column(SharedContext& context) : Entity(context)
 	{
-		m_name = name;
-
-		m_solidAreaWorldDefault = defaultArea;
-		m_solidAreaWorld = defaultArea;
-
-		// Загрузка текстуры через AssetManager (как в Tree)
-		sf::Texture& tex = AssetManager::getTexture(texturePath);
+		m_name = L"Колона";
+		m_description = L"Колона";
+		m_solidAreaWorld = { 0.f, 64.f, 32.f, 32.f };
+		sf::Texture& tex = AssetManager::getTexture("res/objects/column/column.png");
 		m_staticSprite.setTexture(tex);
-
 		m_type = EntityType::type_architecture;
 		m_collision = true;
 	}

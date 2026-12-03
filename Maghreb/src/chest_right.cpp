@@ -7,23 +7,7 @@ bool ChestRight::contains(const sf::Vector2f& pos) const {
 	if (hitbox.width <= 0.f || hitbox.height <= 0.f) {
 		return false;
 	}
-	std::cerr << "[HITBOX] SolidAreaDefault = {"
-		<< m_solidAreaWorldDefault.left << ", "
-		<< m_solidAreaWorldDefault.top << ", "
-		<< m_solidAreaWorldDefault.width << "x"
-		<< m_solidAreaWorldDefault.height << "}\n";
-
-	std::cerr << "[HITBOX] m_solidAreaWorld (actual) = {"
-		<< hitbox.left << ", "
-		<< hitbox.top << ", "
-		<< hitbox.width << "x"
-		<< hitbox.height << "}\n";
-
-	std::cerr << "[HITBOX] Mouse world pos = ("
-		<< pos.x << ", " << pos.y << ")\n";
-
 	bool result = hitbox.contains(pos);
-	std::cerr << "[HITBOX] Contains? " << (result ? "YES" : "NO") << "\n\n";
 	return result;
 }
 
@@ -31,15 +15,10 @@ void ChestRight::onMouseClick(const sf::Vector2f& /*pos*/) {
 	if (m_isOpened) {
 		return; // ”же открыт Ч ничего не делаем
 	}
-
 	m_isOpened = true;          // помечаем, что начали открывать
 	m_currentFrameIndex = 0;    // начинаем с нулевого кадра
-
-	std::cerr << "[EVENT] ChestRight clicked: opening started.\n";
-	// “ут можно добавить проигрывание звука (через твой SoundManager)
 	if (m_context.m_soundPlayerPtr) {
 		m_context.m_soundPlayerPtr->play("res/sound/items/chest.wav");
-		std::cerr << "[ItemEntity] Sound played: " << "res/sound/items/chest.wav" << "\n";
 	}
 }
 
@@ -75,16 +54,12 @@ void ChestRight::update(sf::Time const dt) {
 		if (m_currentFrameIndex >= m_spriteVect.size()) {
 			m_currentFrameIndex = m_spriteVect.size() - 1;
 		}
-
 		// ≈сли дошли до последнего кадра Ч ларец открыт
 		if (m_currentFrameIndex == m_spriteVect.size() - 1) {
 			// ‘лаг уже стоит true, но можно добавить выдачу лута ровно один раз
 			if (!m_lootGiven && m_currentFrameIndex == static_cast<int>(m_spriteVect.size()) - 1) {
 				m_lootGiven = true;
 				m_needsLootSpawn = true;
-				std::cerr << "[EVENT] ChestLeft fully opened, loot given.\n";
-				// —павн лута реализован в Game::update
-				
 			}
 		}
 	}

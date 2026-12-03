@@ -38,9 +38,7 @@ Player::Player(SharedContext& context)
 	m_stats.m_attack = 10;
 	m_stats.m_defense = 5;
 
-	m_solidAreaWorldDefault = { 38.f, 40.f, 20.f, 20.f };
-	m_solidAreaWorld = m_solidAreaWorldDefault;
-
+	m_solidAreaWorld = { 38.f, 40.f, 20.f, 20.f };;
 	//Начальная загрузка анимации
 	m_animHolder.load("res/data/player_animations.json");
 	m_animHolder.applyToAnimator(m_animator, "light", "bow");
@@ -206,10 +204,6 @@ void Player::updateMessages() {}
 
 sf::Sprite& Player::getSprite() {
 	return m_sprite;
-}
-
-InventoryComponent& Player::getInventory() {
-	return m_inventory;
 }
 
 void Player::update(sf::Time const dt) {

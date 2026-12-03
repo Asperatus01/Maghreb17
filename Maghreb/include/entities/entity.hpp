@@ -8,10 +8,12 @@
 #include "sound/sound_player.hpp"
 #include "utils/type_converter.hpp"
 
+class ItemEntity;
+
 class Entity {
 public:
 	explicit Entity(SharedContext& context);
-	virtual ~Entity() = default;
+	virtual ~Entity();
 
 	// --- »м€ / ”никальный ID (новое) ---
 	const std::wstring& getName() const { return m_name; }
@@ -21,6 +23,8 @@ public:
 		// но пока оставим только wstring-версию дл€ простоты.
 		m_name = std::wstring(nameUtf8.begin(), nameUtf8.end());
 	}
+
+	const std::string getID() const { return m_id; }
 	   
 	sf::Vector2f getPosition() const { return m_position; }
 
@@ -112,10 +116,9 @@ public:
 
 	virtual void update(sf::Time const dt);
 	virtual void draw(sf::RenderTarget& target) const;
-	virtual void use();
-
-	void setLoot(std::unique_ptr<Entity> loot) { m_loot = std::move(loot); }
-	std::unique_ptr<Entity>  releaseLoot(Entity& storage);
+	
+	void setLoot(std::unique_ptr<ItemEntity> loot); 
+	std::unique_ptr<ItemEntity>  releaseLoot(Entity& storage);
 
 	// --- ¬иртуальные запросы о типе ---
 	virtual bool isNpc() const { return false; }
@@ -132,7 +135,6 @@ protected:
 	std::wstring m_description;
 	sf::FloatRect m_solidAreaWorld;
 	sf::FloatRect m_solidAreaInv;
-	sf::FloatRect m_solidAreaWorldDefault;
 	EntityType m_type = EntityType::type_unknown;
 	std::string m_flipSoundPath;
 	std::string m_invSoundPath;
@@ -157,8 +159,9 @@ protected:
 	bool m_showParticles = false;       // ¬ключаем анимацию брызг крови при рубке деревьев
 	
 	// »м€ = уникальный идентификатор (из CSV)
+	std::string m_id;
 	std::wstring m_name;
-	std::unique_ptr<Entity> m_loot;
+	std::unique_ptr<ItemEntity> m_loot;
 private:
 	ItemStats  m_itemStats;  // Ёкземпл€р класса данных инвентар€
 };

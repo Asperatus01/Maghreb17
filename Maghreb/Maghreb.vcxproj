@@ -94,7 +94,7 @@
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(ProjectDir)SFML-2.6.1\include;$(ProjectDir)include;$(ProjectDir)libs\tmxlite\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard>stdcpp20</LanguageStandard>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS; %(PreprocessorDefinitions)</PreprocessorDefinitions>
       <XMLDocumentationFileName>$(IntDir)</XMLDocumentationFileName>
     </ClCompile>
@@ -174,6 +174,7 @@
     <ClCompile Include="src\asset_setter.cpp" />
     <ClCompile Include="src\broken_column.cpp" />
     <ClCompile Include="src\character.cpp" />
+    <ClCompile Include="src\character_panel.cpp" />
     <ClCompile Include="src\chest_left.cpp" />
     <ClCompile Include="src\chest_right.cpp" />
     <ClCompile Include="src\collision_checker.cpp" />
@@ -189,8 +190,6 @@
     <ClCompile Include="src\event_manager.cpp" />
     <ClCompile Include="src\game.cpp" />
     <ClCompile Include="src\inventory.cpp" />
-    <ClCompile Include="src\inventory_component.cpp" />
-    <ClCompile Include="src\inventory_panel.cpp" />
     <ClCompile Include="src\item_entity.cpp" />
     <ClCompile Include="src\item_registry.cpp" />
     <ClCompile Include="src\item_stats.cpp" />
@@ -207,6 +206,7 @@
     <ClCompile Include="src\skelbow.cpp" />
     <ClCompile Include="src\sound_player.cpp" />
     <ClCompile Include="src\spells.cpp" />
+    <ClCompile Include="src\spells_panel.cpp" />
     <ClCompile Include="src\stats_component.cpp" />
     <ClCompile Include="src\sprite_effect.cpp" />
     <ClCompile Include="src\string_utils.cpp" />
@@ -229,6 +229,7 @@
     <ClInclude Include="include\entities\enemy.hpp" />
     <ClInclude Include="include\entities\entity.hpp" />
     <ClInclude Include="include\entities\npc.hpp" />
+    <ClInclude Include="include\entities\player.hpp" />
     <ClInclude Include="include\entities\stats_component.hpp" />
     <ClInclude Include="include\loader\tile_manager.hpp" />
     <ClInclude Include="include\main\animation_holder.hpp" />
@@ -254,12 +255,12 @@
     <ClInclude Include="include\objects\item_stats.hpp" />
     <ClInclude Include="include\objects\landscape.hpp" />
     <ClInclude Include="include\objects\sprite_effect.hpp" />
+    <ClInclude Include="include\panels\character_panel.hpp" />
     <ClInclude Include="include\panels\control_panel.hpp" />
     <ClInclude Include="include\panels\inventory.hpp" />
-    <ClInclude Include="include\panels\inventory_component.hpp" />
-    <ClInclude Include="include\panels\inventory_panel.hpp" />
     <ClInclude Include="include\panels\panel.hpp" />
     <ClInclude Include="include\panels\spells.hpp" />
+    <ClInclude Include="include\panels\spells_panel.hpp" />
     <ClInclude Include="include\sound\music_player.hpp" />
     <ClInclude Include="include\sound\sound_player.hpp" />
     <ClInclude Include="include\utils\string_utils.hpp" />

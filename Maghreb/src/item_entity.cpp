@@ -1,7 +1,79 @@
 #include "objects/item_entity.hpp"
 #include "main/shared_context.hpp"
 #include "main/asset_setter.hpp"
+#include "entities/player.hpp"
+#include "entities/stats_component.hpp"
 #include <iostream>
+
+// Один и тот же предмет для стопки: совпадают тип и имя.
+// Когда в stats появится id предмета — сравнивать по нему, это надёжнее
+bool ItemEntity::isSameKind(const ItemEntity* other) const {
+    if (!other)
+        return false;
+
+    // Стопки — только для одноклеточных предметов
+    const auto* aStats = getItemStats();
+    const auto* bStats = other->getItemStats();
+    if (!aStats || !bStats ||
+        aStats->m_neededCells != 1 || bStats->m_neededCells != 1)
+        return false;
+
+    // Золото живёт по своим правилам: слияние по m_amount, не по m_count
+    if (getType() == EntityType::type_gold ||
+        other->getType() == EntityType::type_gold)
+        return false;
+
+    return getName() == other->getName();   // подставь своё сравнение
+}
+
+
+bool ItemEntity::use() {
+    if (!m_context.m_playerPtr)
+        return false;
+
+    switch (getType()) {
+    case EntityType::type_potion:
+        return usePotion(m_context.m_playerPtr);
+    case EntityType::type_scroll:
+        return useScroll(m_context.m_playerPtr);
+    default:
+        return false;
+    }
+}
+
+bool ItemEntity::usePotion(Player* player) {
+    const auto* stats = getItemStats();
+    if (!player || !stats)
+        return false;
+
+    StatsComponent& pl_stats = player->getStats();
+
+    bool used = false;
+
+    // Лечим только недостающее: полное здоровье — зелье не тратится
+    if (stats->m_restoresHealth > 0 && pl_stats.m_life < pl_stats.m_maxLife) {
+        pl_stats.m_life = std::min(pl_stats.m_life + stats->m_restoresHealth, pl_stats.m_maxLife);
+        m_context.m_soundPlayerPtr->play("res/sound/misc/healing.wav");
+        used = true;
+    }
+
+    if (stats->m_restoresMana > 0 && pl_stats.m_mana < pl_stats.m_maxMana) {
+        pl_stats.m_mana = std::min(pl_stats.m_mana + stats->m_restoresMana, pl_stats.m_maxMana);
+        m_context.m_soundPlayerPtr->play("res/sound/misc/healing.wav");
+        used = true;
+    }
+
+    return used;
+}
+
+
+bool ItemEntity::useScroll(Player* player) {
+    // Заготовка до решения, к какой системе эффектов цепляется свиток
+    (void)player;
+    return false;
+}
+
+
 
 ItemEntity::ItemEntity(SharedContext& context, const Item* templateData)
     : Entity(context), m_animator(m_sprite), m_context(context)
@@ -12,16 +84,19 @@ ItemEntity::ItemEntity(SharedContext& context, const Item* templateData)
     }
 
     m_templateData = templateData;  // <-- Сохраняем указатель
+    
+    // 1. Идентификатор
+    m_id = templateData->id;
 
-    // 1. Имя
+    // 2. Имя
     m_name = templateData->name;
 
-    // 2. Тип (конвертация строки в enum)
+    // 3. Тип (конвертация строки в enum)
     m_type = stringToEntityType(templateData->type);
 
     m_description = templateData->description;
 
-    // 3. Статистика (копируем в ItemStats, если есть)
+    // 4. Статистика (копируем в ItemStats, если есть)
     auto* stats = getItemStats();
     if (stats) {
         // Боевые
@@ -187,24 +262,7 @@ bool ItemEntity::contains(const sf::Vector2f& pos) const {
     if (hitbox.width <= 0.f || hitbox.height <= 0.f) {
         return false;
     }
-    std::cerr << "Я ПОПАЛ В ПРЕДМЕТ" << std::endl;
-    std::cerr << "[HITBOX] SolidAreaDefault = {"
-        << m_solidAreaWorldDefault.left << ", "
-        << m_solidAreaWorldDefault.top << ", "
-        << m_solidAreaWorldDefault.width << "x"
-        << m_solidAreaWorldDefault.height << "}\n";
-
-    std::cerr << "[HITBOX] m_solidAreaWorld (actual) = {"
-        << hitbox.left << ", "
-        << hitbox.top << ", "
-        << hitbox.width << "x"
-        << hitbox.height << "}\n";
-
-    std::cerr << "[HITBOX] Mouse world pos = ("
-        << pos.x << ", " << pos.y << ")\n";
-
     bool result = hitbox.contains(pos);
-    std::cerr << "[HITBOX] Contains? " << (result ? "YES" : "NO") << "\n\n";
     return result;
 }
 
@@ -246,6 +304,32 @@ void ItemEntity::launch(const sf::Vector2f& velocity) {
     m_hasPlayedSound = false;   // иначе звук за прошлый показ мог «сгореть»
 }
 
+ItemEntity* ItemEntity::findUnderCursor(
+    const std::vector<std::unique_ptr<ItemEntity>>& items,
+    const sf::Vector2f& worldPos) {
+
+    std::cerr << "[PICK] world cursor: " << worldPos.x << ", " << worldPos.y << "\n";
+
+    for (const auto& item : items) {
+        if (!item)
+            continue;
+
+        const auto bounds = item->getWorldBounds();
+        if (bounds.contains(worldPos))
+            return item.get();
+    }
+    std::cerr << "[PICK] no item under cursor\n";
+    return nullptr;
+}
+
+sf::FloatRect ItemEntity::getWorldBounds() const {
+    const auto local = m_sprite.getLocalBounds();
+    const auto pos = getPosition();   // позиция сущности
+    return sf::FloatRect(pos.x, pos.y, local.width, local.height);
+}
+
+
+
 void ItemEntity::draw(sf::RenderTarget& target) const {
     Entity::draw(target);
     sf::Sprite drawSprite = m_sprite;          // копия, чтобы не ломать оригинал
@@ -253,11 +337,17 @@ void ItemEntity::draw(sf::RenderTarget& target) const {
     target.draw(drawSprite);
 
     // Рисуем обводку, если нужно
-    if (m_outline) {
+    if (m_outline && m_animator.getEndAnim()) {
         // Важно: Обводку тоже нужно сдвигать вместе с позицией
         sf::Sprite outlineSprite = m_strokeSprite;
         outlineSprite.setPosition(m_position);
         target.draw(outlineSprite);
     }
+}
+
+void ItemEntity::drawIcon(sf::RenderTarget& target, const sf::Vector2f& pos) const {
+    sf::Sprite icon = m_primarySprite;   // копия: m_primarySprite не трогаем
+    icon.setPosition(pos);
+    target.draw(icon);
 }
 

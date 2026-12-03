@@ -39,7 +39,6 @@ std::string Character::getAnimationKeyForState(AnimationState state) const {
 Character::Character(SharedContext& context)
 	: Entity(context), m_context(context)
 {
-	std::cerr << "[Stub] Character created\n";
 	m_type = EntityType::type_monster; // по умолчанию монстр; Player переопределит в своём конструкторе
 }
 

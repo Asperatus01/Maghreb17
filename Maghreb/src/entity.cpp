@@ -1,4 +1,5 @@
 #include "entities/entity.hpp"
+#include "objects/item_entity.hpp"
 #include "main/asset_setter.hpp"
 #include <random>
 #include <iostream>
@@ -8,7 +9,6 @@ Entity::Entity(SharedContext& context)
 	: m_context(context)
 	, m_position(0.f, 0.f)
 	, m_solidAreaWorld(0.f, 0.f, 32.f, 32.f)
-	, m_solidAreaWorldDefault(m_solidAreaWorld)
 	, m_solidAreaInv(0.f, 0.f, 0.f, 0.f)
 	, m_type(EntityType::type_unknown)
 	, m_collision(true)
@@ -19,9 +19,9 @@ Entity::Entity(SharedContext& context)
 	, m_description(L"")
 	, m_itemStats(ItemStats{}) // <-- Создаём валидный объект сразу. 
 							   // Теперь getItemStats() НИКОГДА не вернёт nullptr.           
-{
-	std::cerr << "[Stub] Entity created\n";
-}
+{}
+
+Entity::~Entity() = default;
 
 sf::FloatRect Entity::getWorldCoordSolid() const {
 	return {
@@ -72,11 +72,13 @@ void Entity::move(float dx, float dy) {
 	 m_position.x += dx;
 	 m_position.y += dy;
 }
+void Entity::setLoot(std::unique_ptr<ItemEntity> loot) { m_loot = std::move(loot); }
 
-std::unique_ptr<Entity> Entity::releaseLoot(Entity& storage) {
+std::unique_ptr<ItemEntity> Entity::releaseLoot(Entity& storage) {
 	// Создаётся один раз при первом вызове, живёт до конца программы
 	static std::mt19937 rng(std::random_device{}());
 	static std::uniform_real_distribution<float> distX(-50.f, -20.f); // всегда влево
+	static std::uniform_real_distribution<float> distY(20.f, 50.f);
 	if (!m_loot)
 		return nullptr;
 
@@ -90,21 +92,14 @@ std::unique_ptr<Entity> Entity::releaseLoot(Entity& storage) {
 		- (lootZone.top + lootZone.height);
 
 	m_loot->move(dx, dy);
-	m_loot->setVelocity({ distX(rng), 0.f });   // прыжок вбок — уже тут, а не при создании
-	//m_context.m_assetSetterPtr->m_obj.push_back(std::move(m_loot));
+	m_loot->setVelocity({ distX(rng), distY(rng)});   // прыжок вбок — уже тут, а не при создании
 	return std::move(m_loot);
 }
+
 
 void Entity::update(sf::Time const dt) {
 	// Заглушка
 }
-
-
-
-void Entity::use() {
-	// Пустая реализация
-}
-
 
 void Entity::draw(sf::RenderTarget& target) const {
 	// --- ОТЛАДКА: ХИТБОКС ---

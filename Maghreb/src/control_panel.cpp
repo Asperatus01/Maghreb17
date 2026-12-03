@@ -1,7 +1,8 @@
 ﻿
 #include "panels/control_panel.hpp"
 #include "panels/inventory.hpp"
-#include "entities/entity.hpp"
+#include "panels/character_panel.hpp"
+#include "panels/spells_panel.hpp"
 #include "entities/player.hpp"
 #include "objects/item_entity.hpp"
 #include "main/asset_setter.hpp"
@@ -45,15 +46,9 @@ namespace {
 	constexpr float kInfoLineSpacing = 14.0f;
 } // namespace
 
-ControlPanel::ControlPanel(SharedContext& context)
-	: Panel(context)
-{
-	std::cerr << "[Stub] ControlPanel created\n";
-}
+ControlPanel::ControlPanel(SharedContext& context): Panel(context){}
 
-ControlPanel::~ControlPanel() {
-	std::cerr << "[Stub] ControlPanel destroyed\n";
-}
+ControlPanel::~ControlPanel() {}
 
 void ControlPanel::onCreate()
 {
@@ -81,6 +76,10 @@ void ControlPanel::onCreate()
 	m_information.setStyle(sf::Text::Italic);
 	m_information.setCharacterSize(kInfoFontSize);
 	m_information.setFillColor(sf::Color::White);
+
+	m_counter.setFont(*m_context.m_fontPtr);
+	m_counter.setCharacterSize(12);
+	m_counter.setFillColor(sf::Color::Yellow);
 }
 
 void ControlPanel::loadResources()
@@ -158,22 +157,34 @@ void ControlPanel::createPanelButton()
 	}
 }
 
-
+ControlPanel::Action ControlPanel::getActionUnderMouse(const sf::Vector2f& mouseScreenPos) const {
+	for (const auto& btn : m_buttons) {
+		if (btn.action != Action::None &&
+			btn.sprite &&
+			btn.sprite->getGlobalBounds().contains(mouseScreenPos))
+			return btn.action;
+	}
+	return Action::None;
+}
 
 void ControlPanel::performAction(Action action)
 {
 	switch (action)
 	{
 	case Action::Spells:
-		m_spellMenuOpen = true;
-		std::cout << "Открылась панель выбора заклинаний\n";
+		if (m_context.m_spellsPanelPtr)
+			m_context.m_spellsPanelPtr->toggle();
 		break;
 
 	case Action::Inv:
-		// TODO: m_context.m_inventoryPtr->show();
+		if (m_context.m_inventoryPtr)
+			m_context.m_inventoryPtr->toggle();
 		break;
 
 	case Action::Char:
+		if (m_context.m_characterPanelPtr)
+			m_context.m_characterPanelPtr->toggle();
+		break;
 	case Action::Quests:
 	case Action::Map:
 	case Action::Menu:
@@ -254,11 +265,18 @@ void ControlPanel::update(const sf::Vector2f& mouseWorldPos, const sf::Time dt)
 		btn.hovered = bounds.contains(mouseScreenPos);
 		btn.pressed = btn.hovered && leftDown;
 	}
-	//----Блок для инфомации о предметах в инвентаре-----
+	//----Блок для информации о предметах-----
 	m_hoveredItem = nullptr;
 	m_hoveredCPItem = nullptr;
 	const Inventory* inventory = m_context.m_inventoryPtr;
-	if (inventory)
+
+	// 1. Открытый инвентарь: приоритетнее ячеек КП и мира
+	if (inventory && inventory->isOpen()) {
+		m_hoveredItem = inventory->getInfoIP();
+	}
+
+	// 2. Ячейки КП — только если инвентарь не дал предмета
+	if (!m_hoveredItem && inventory)
 	{
 		for (const auto& [item, cell] : inventory->m_controlPanelMap)
 		{
@@ -272,6 +290,11 @@ void ControlPanel::update(const sf::Vector2f& mouseWorldPos, const sf::Time dt)
 			}
 		}
 	}
+
+	// 3. Мир — только если панели ничего не дали.
+	// Мир опрашиваем по мировым координатам: предметы в мире живут в мире.
+	if (!m_hoveredItem)
+		updateItemHover(mouseWorldPos);
 	// ---------------------------------------------------
 
 
@@ -343,17 +366,29 @@ void ControlPanel::displayItems(sf::RenderTarget& target) const {
 		const sf::Vector2f cellOrigin(static_cast<float>(cell.left), static_cast<float>(cell.top));
 		const sf::Vector2f cellSize(static_cast<float>(cell.width), static_cast<float>(cell.height));
 
-		sf::RectangleShape cellRect(cellSize);
-		cellRect.setPosition(cellOrigin);
-		cellRect.setFillColor(kInventoryCellDebugColor);
-		target.draw(cellRect);
+		// Иконка предмета — тем же методом, что и в инвентаре
+		item->drawIcon(target, cellOrigin);
 
-		// Предмет рисуем копией спрайта: состояние сущности не трогаем
-		sf::Sprite sprite = item->getPrimarySprite();
-		sprite.setPosition(cellOrigin);
-		target.draw(sprite);
+		// Подпись: сумма золота или размер стопки (золото никогда не будет в командной панели)
+		if (item->getType() == EntityType::type_gold) {
+			sf::Text counter = m_counter;   // копия, как в инвентаре
+			counter.setString(std::to_wstring(item->getAmount()));
+			const sf::FloatRect bounds = counter.getLocalBounds();
+			counter.setOrigin(bounds.left + bounds.width, bounds.top + bounds.height);
+			counter.setPosition(cellOrigin + cellSize - sf::Vector2f(2.f, 2.f));
+			target.draw(counter);
+		}
+		else if (item->m_count > 1) {
+			sf::Text counter = m_counter;
+			counter.setString(std::to_wstring(item->m_count));
+			const sf::FloatRect bounds = counter.getLocalBounds();
+			counter.setOrigin(bounds.left + bounds.width, bounds.top + bounds.height);
+			counter.setPosition(cellOrigin + cellSize - sf::Vector2f(2.f, 2.f));
+			target.draw(counter);
+		}
 	}
 }
+
 
 // Описание предмета под курсором мыши
 void ControlPanel::drawItemInfo(sf::RenderTarget& target) const {
@@ -367,8 +402,15 @@ void ControlPanel::drawItemInfo(sf::RenderTarget& target) const {
 	sf::Vector2f textPos(target.getView().getCenter().x,
 		m_panel.getPosition().y + kInfoOffsetY);
 
-	std::wstring description = m_hoveredItem->getDescription();
-	StringUtils::normalizeDescription(description);
+	// Деньги — имя с суммой, остальное — обычное описание
+	std::wstring description;
+	if (m_hoveredItem->getType() == EntityType::type_gold) {
+		description = L"Золото: " + std::to_wstring(m_hoveredItem->getAmount());
+	}
+	else {
+		description = m_hoveredItem->getDescription();
+		StringUtils::normalizeDescription(description);
+	}
 
 	std::wstringstream descStream(description);
 	std::wstring line;
@@ -397,7 +439,7 @@ void ControlPanel::updateItemHover(const sf::Vector2f& mouseWorldPos)
 	if (!m_context.m_assetSetterPtr)
 		return;
 
-	const auto& objects = m_context.m_assetSetterPtr->m_obj;
+	const auto& objects = m_context.m_assetSetterPtr->m_items;
 
 	for (const auto& object : objects)
 	{
@@ -423,23 +465,25 @@ bool ControlPanel::useItemsCP(const sf::Vector2i& screenPos, ItemEntity* item) {
 	if (!item || !m_context.m_inventoryPtr)
 		return false;
 
-	if (item->getType() != EntityType::type_potion &&
-		item->getType() != EntityType::type_scroll)
-	{
+	if (item->getType() != EntityType::type_potion && item->getType() != EntityType::type_scroll)
 		return false;
+
+	// use() возвращает false, если предмет не потратился:
+	// зелье не нужно (здоровье и мана полные). Стопку не трогаем
+	if (!item->use())
+		return false;
+
+	// Стопка: одна порция потрачена. Запись в m_controlPanelMap
+	// и ячейку не трогаем — стопка всё ещё занимает ячейку
+	if (item->m_count > 1) {
+		--item->m_count;
+		return true;
 	}
 
-	item->use();                     // только эффект — уничтожение здесь, а не внутри use()
-	destroyCarriedItem(item);        // предмет разрушен, ячейка свободна
+	// Последняя единица — предмет израсходован полностью:
+	// разрушаем, ячейка освобождается
+	destroyCarriedItem(item);
 	return true;
-}
-
-// Один и тот же предмет для стопки: совпадают тип и имя.
-// Когда в stats появится id предмета — сравнивать по нему, это надёжнее
-bool ControlPanel::isSameKind(const ItemEntity* a, const ItemEntity* b) const {
-	return a && b &&
-		a->getType() == b->getType() &&
-		a->getName() == b->getName();
 }
 
 
@@ -453,6 +497,7 @@ bool ControlPanel::isSameKind(const ItemEntity* a, const ItemEntity* b) const {
 //    растёт, сам подобранный экземпляр уничтожается.
 // Возвращает true, если предмет забран из мира (владение переехало или стопка выросла).
 bool ControlPanel::pickUpItemFromWorld(ItemEntity* item) {
+	std::cerr << "pickUp called: item=" << item << "\n";
 	if (!item || !m_context.m_assetSetterPtr || !m_context.m_inventoryPtr)
 		return false;
 
@@ -462,25 +507,36 @@ bool ControlPanel::pickUpItemFromWorld(ItemEntity* item) {
 		return false;   // многоместные предметы пока остаются в мире
 
 	Inventory* inventory = m_context.m_inventoryPtr;
-	auto& objects = m_context.m_assetSetterPtr->m_obj;
+	auto& items = m_context.m_assetSetterPtr->m_items;
 
 	// Предмет действительно лежит в мире?
-	auto it = std::find_if(objects.begin(), objects.end(),
+	auto it = std::find_if(items.begin(), items.end(),
 		[item](const auto& up) { return up.get() == item; });
-	if (it == objects.end())
+	std::cerr << "pickUp found=" << (it != items.end()) << " items=" << items.size() << "\n";
+	if (it == items.end())
 		return false;
+
+	// Золото — особый путь: слияние с кучкой в ячейке 3,0.
+// Ветки стопок и свободных ячеек его не касаются
+	if (item->getType() == EntityType::type_gold) {          // подставь свои имена
+		if (inventory->placeCash(item)) {
+			items.erase(it);
+			return true;
+		}
+		return false;   // не слилось — кучка остаётся на полу
+	}
 
 	// 3. Стопка: ищем такой же предмет среди размещённых в ячейках
 	//    (предмет в руке не в карте — на него не складываем)
 	for (const auto& [placed, cell] : inventory->m_controlPanelMap)
 	{
-		if (placed && isSameKind(placed, item))
+		if (placed && placed->isSameKind(item))
 		{
 			placed->m_count += 1;
 
-			// Дубликат уничтожаем, пока он ещё во владении m_obj.
+			// Дубликат уничтожаем, пока он ещё во владении m_items.
 			// Объект удалён в момент возврата — см. контракт вызова ниже
-			objects.erase(it);
+			items.erase(it);
 			return true;
 		}
 	}
@@ -510,18 +566,17 @@ bool ControlPanel::pickUpItemFromWorld(ItemEntity* item) {
 
 	// Перемещение владения: мир → инвентарь. Адрес объекта не меняется
 	auto owned = std::move(*it);
-	objects.erase(it);
+	items.erase(it);
 
 	owned->setInInventory(true);
 
 	playItemSound(item);
 
 	// Регистрация: ячейка занята этим предметом
-	inventory->m_carriedItems.push_back(std::move(owned));
+	inventory->m_ownedItems.push_back(std::move(owned));
 	inventory->m_controlPanelMap[item] = freeCellRect;
 	return true;
 }
-
 
 // Взять предмет из ячейки: стереть из карты, освободить ячейку, поднять в руку.
 // Владение не меняется — предмет остаётся в m_carriedItems инвентаря
@@ -531,7 +586,35 @@ void ControlPanel::takeItemFromCP(ItemEntity* item) {
 
 	Inventory* inventory = m_context.m_inventoryPtr;
 
-	// Предмет уже во владении m_carriedItems — просто убираем запись из карты
+	// Золото неприкосновенно: оно есть в ячейках КП, но не берётся в руку
+	if (item->getType() == EntityType::type_gold)
+		return;
+
+	//----Стопка: в руку уходит один экземпляр, стопка остаётся в ячейке----
+	// В стопки собираются только одноклеточные (гарантия isSameKind),
+	// так что здесь доп. проверка размера не нужна
+	if (item->m_count > 1) {
+		// Клон через единственный «завод» предметов:
+		// сразу попадает в m_ownedItems, владение остаётся у инвентаря
+		ItemEntity* taken = inventory->createItem(item->getID());
+		if (!taken)
+			return;   // реестр сломан — стопку не трогаем
+
+		taken->m_count = 1;
+		item->m_count -= 1;
+
+		playItemSound(taken);
+
+		m_globalEntity = taken;                  // сырой указатель — состояние, не владение
+		inventory->m_largeCursorInstalled = true;
+
+		if (m_hoveredItem == item)
+			m_hoveredItem = nullptr;
+		return;
+	}
+
+	//----Последний экземпляр: выносим сам объект из карты----
+	// Предмет во владении m_carriedItems — просто убираем запись из карты
 	// и освобождаем ячейку. Владение при переносе в руке НЕ перемещается.
 	auto it = inventory->m_controlPanelMap.find(item);
 	if (it == inventory->m_controlPanelMap.end())
@@ -559,13 +642,40 @@ void ControlPanel::takeItemFromCP(ItemEntity* item) {
 }
 
 // Положить несомый предмет в свободную ячейку под курсором.
-// true — положили (можно звать SoundAddingItem внутри)
+// В ячейке такого же одноклеточного предмета — слить со стопкой.
+// true — положили/слили (можно звать SoundAddingItem внутри)
 bool ControlPanel::placeItemCP(const sf::Vector2i& screenPos) {
 	if (!m_globalEntity || !m_context.m_inventoryPtr)
 		return false;
 
 	Inventory* inventory = m_context.m_inventoryPtr;
 
+	ItemEntity* item = m_globalEntity;
+
+	//----Слияние: под курсором ячейка с предметом того же рода----
+	for (const auto& [placed, rect] : inventory->m_controlPanelMap)
+	{
+		if (placed && rect.contains(screenPos.x, screenPos.y))
+		{
+			// isSameKind сам отсекает золото и многоместные
+			if (placed->isSameKind(item))
+			{
+				placed->m_count += item->m_count;
+
+				// Несомый поглощён: выходим из владения
+				inventory->eraseFromOwned(item);   // подставь своё имя метода удаления из m_ownedItems
+
+				playItemSound(placed);
+
+				inventory->m_largeCursorInstalled = false;
+				m_globalEntity = nullptr;
+				return true;
+			}
+			return false;   // занято чем-то другим — предмет остаётся несомым
+		}
+	}
+
+	//----Свободная ячейка под курсором: обычное размещение----
 	for (auto& cell : inventory->m_cellCP)
 	{
 		if (cell.m_cellRect.contains(screenPos.x, screenPos.y) && cell.m_free)
@@ -573,10 +683,10 @@ bool ControlPanel::placeItemCP(const sf::Vector2i& screenPos) {
 			cell.m_free = false;
 			// === FIX === висячая строка "cell.m_cellRect /* ... */;" удалена:
 			// ячейка уже знает свои границы — регистрируем её в карте как есть
-			inventory->m_controlPanelMap[m_globalEntity] = cell.m_cellRect;
-			m_globalEntity->setInInventory(true);
+			inventory->m_controlPanelMap[item] = cell.m_cellRect;
+			item->setInInventory(true);
 
-			playItemSound(m_globalEntity);
+			playItemSound(item);
 			inventory->m_largeCursorInstalled = false;
 			m_globalEntity = nullptr;
 			return true;
@@ -585,12 +695,31 @@ bool ControlPanel::placeItemCP(const sf::Vector2i& screenPos) {
 	return false;   // свободной ячейки под курсором нет — предмет остаётся несомым
 }
 
+bool ControlPanel::addItemToFreeCell(ItemEntity* item) {
+	if (!item || !m_context.m_inventoryPtr)
+		return false;
+
+	auto& map = m_context.m_inventoryPtr->m_controlPanelMap;
+
+	for (const auto& cell : m_context.m_inventoryPtr->m_cellCP) {
+		bool busy = false;
+		for (const auto& [key, rect] : map)
+			if (rect == cell.m_cellRect) { busy = true; break; }
+		if (busy)
+			continue;
+
+		map.emplace(item, cell.m_cellRect);
+		return true;
+	}
+	return false;   // мест нет — дальше решает инвентарь
+}
+
 void ControlPanel::dropCarriedItem() {
 	if (!m_globalEntity || !m_context.m_inventoryPtr || !m_context.m_assetSetterPtr)
 		return;
 
 	Inventory* inventory = m_context.m_inventoryPtr;
-	auto& carried = inventory->m_carriedItems;
+	auto& carried = inventory->m_ownedItems;
 
 	auto it = std::find_if(carried.begin(), carried.end(),
 		[this](const auto& up) { return up.get() == m_globalEntity; });
@@ -598,7 +727,7 @@ void ControlPanel::dropCarriedItem() {
 		return;
 
 	// Всё настраиваем по сырому указателю — владение ещё у инвентаря
-	ItemEntity* dropped = static_cast<ItemEntity*>(it->get());
+	ItemEntity* dropped = it->get();
 
 	// Позиция: ноги предмета на точке игрока (та же арифметика зон, что в сундуке)
 	sf::Vector2f playerPos(0.f, 0.f);
@@ -617,11 +746,10 @@ void ControlPanel::dropCarriedItem() {
 	dropped->setInInventory(false);
 
 	// Единственное перемещение владения: инвентарь → мир
-	m_context.m_assetSetterPtr->m_obj.push_back(std::move(*it));
+	m_context.m_assetSetterPtr->m_items.push_back(std::move(*it));
 	carried.erase(it);
 
 	m_globalEntity = nullptr;
-	inventory->m_largeCursorInstalled = false;
 }
 
 // Уничтожение предмета: ссылки гасим ДО стирания владения — инвариант класса
@@ -659,11 +787,11 @@ void ControlPanel::destroyCarriedItem(ItemEntity* item) {
 		}
 	}
 	// 2. Стираем владение — объект разрушается здесь и только здесь
-	auto cit = std::find_if(inventory->m_carriedItems.begin(),
-		inventory->m_carriedItems.end(),
+	auto cit = std::find_if(inventory->m_ownedItems.begin(),
+		inventory->m_ownedItems.end(),
 		[item](const auto& up) { return up.get() == item; });
-	if (cit != inventory->m_carriedItems.end())
-		inventory->m_carriedItems.erase(cit);
+	if (cit != inventory->m_ownedItems.end())
+		inventory->m_ownedItems.erase(cit);
 }
 
 // Отрисовка предмета, взятого из инвентаря, рядом с указателем
@@ -686,28 +814,16 @@ void ControlPanel::drawCarriedItem(sf::RenderTarget& target) const {
 	target.draw(sprite);
 }
 
-// control_panel.cpp
 void ControlPanel::playItemSound(const ItemEntity* item) const {
+	std::cerr << "[SND] playItemSound: id="
+		<< (item ? item->getID() : "<null>") << "\n";
+
 	if (!item || !m_context.m_soundPlayerPtr)
 		return;
 	const std::string& path = item->getInvSoundPath();
 	if (!path.empty())
 		m_context.m_soundPlayerPtr->play(path);
 }
-
-
-//
-//void ControlPanel::soundTakingItem(Entity* /*entity*/) {
-//	// TODO: singlePlayback("Resources/Sound/items/invgrab.wav")
-//}
-//
-//void ControlPanel::soundAddingItem(Entity* /*entity*/) {
-//	// TODO: звук в зависимости от типа предмета
-//}
-//
-//void ControlPanel::addToCell(Entity* /*entity*/, int /*i*/) {
-//	// TODO: размещение предмета в ячейке инвентаря
-//}
 
 ItemEntity* ControlPanel::getGlobalEntity() const {
 	return m_globalEntity;

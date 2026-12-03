@@ -6,6 +6,7 @@
 #include <memory> // <-- Обязательно для unique_ptr
 
 class Entity;
+class ItemEntity;
 class Character;
 class Projectile;
 
@@ -28,6 +29,7 @@ public:
 	
 	std::vector<std::unique_ptr<Entity>>     m_landscape;
     std::vector<std::unique_ptr<Entity>>     m_obj;
+	std::vector<std::unique_ptr<ItemEntity>> m_items;
 	std::vector<std::unique_ptr<Character>>  m_monsters;
 	std::vector<std::unique_ptr<Character>>  m_deadMonsters;
 	std::vector<std::unique_ptr<Character>>  m_npc;
@@ -57,6 +59,8 @@ public:
 
 		return entity.get(); // сырой указатель наружу, владение не трогаем
 	}
+	template <typename StorageT>
+	bool setStorage(const sf::Vector2i& tilePos, const std::string& lootName);
 
 private:
 	SharedContext& m_context;

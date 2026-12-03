@@ -2,9 +2,7 @@
 #include <cmath>
 #include <iostream>
 
-CombatSystem::CombatSystem() {
-	std::cerr << "[Stub] CombatSystem created\n";
-}
+CombatSystem::CombatSystem() {}
 
 sf::FloatRect CombatSystem::computeAttackZone(const Character& /*attacker*/) {
 	return {};

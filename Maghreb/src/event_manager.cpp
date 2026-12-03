@@ -6,11 +6,10 @@ EventManager::EventManager(SharedContext& context)
 	, m_currentState(StateType::None)
 	, m_hasFocus(true)
 {
-	std::cerr << "[Stub] EventManager created\n";
+	
 }
 
 EventManager::~EventManager() {
-	std::cerr << "[Stub] EventManager destroyed\n";
 	// Ќикаких циклов удалени€ Binding*, так как мы их не создавали
 }
 

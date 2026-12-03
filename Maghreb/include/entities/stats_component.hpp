@@ -16,7 +16,10 @@ struct StatsComponent {
 		, m_detDistance(16)
 		, m_talkDistance(1)
 		, m_attackDistance(1)
-		, m_damage(0) {}
+		, m_damage(0) 
+		, m_resistMagic(0)
+	    , m_resistFire(0)
+	    , m_resistLighting(0) {}
 
 	int m_level;
 	int m_experience;
@@ -49,6 +52,11 @@ struct StatsComponent {
 	int m_talkDistance;
 	int m_pointsToDistribute;
 	int m_damage;
+
+	// Сопротивления
+	int m_resistMagic;
+	int m_resistFire;
+	int m_resistLighting;
 
 	// Загрузка дефолта из шаблона в начале игры (различается для вора, война или мага)
 	void initFromTemplate();

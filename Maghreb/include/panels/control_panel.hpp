@@ -1,13 +1,11 @@
 #pragma once
 
 #include "panels/panel.hpp"
+#include "panels/spells.hpp"
 #include <SFML/Graphics.hpp>
 #include <string>
 #include <vector>
-#include "panels/spells.hpp"
-//#include "panels/inventory.hpp"
 
-class Entity;
 class ItemEntity;
 
 class ControlPanel : public Panel {
@@ -15,6 +13,7 @@ public:
 	explicit ControlPanel(SharedContext& context);
 	~ControlPanel() override;
 
+	enum class Action : int { None, Char, Quests, Map, Menu, Inv, Spells };
 
 	void onCreate() override; //РЕАЛИЗОВАНА
 	bool handleClick(const sf::Vector2f& mousePos); // ЗАГЛУШКА
@@ -22,8 +21,14 @@ public:
 	void draw(sf::RenderTarget& target) const override; // РЕАЛИЗОВАНА
 
 	sf::Sprite getPanelSprite() const { return m_panelBoth; } 
+	
+	// Определяет на какую кнопку нажали в контрольной панели
+	Action getActionUnderMouse(const sf::Vector2f& mouseScreenPos) const;
 
 	ItemEntity* getHoveredCPItem() const { return m_hoveredCPItem; }
+
+	// Управляем открытием и закрытием остальных панелей
+	void performAction(Action action); // РЕАЛИЗОВАНА
 	
 	// Использование предмета контрольной панели. Предмет уже найден
 	// обработчиком мыши; screenPos нужен для поиска ячейки.
@@ -44,29 +49,48 @@ public:
 	// true — положили (можно звать SoundAddingItem внутри)
 	bool placeItemCP(const sf::Vector2i& screenPos);
 
+	// Добавить предмет в свободную ячейку (автоматически, без курсора)
+	bool addItemToFreeCell(ItemEntity* entity);
+
 	// Выбросить несомый предмет в мир рядом с игроком
 	void dropCarriedItem();
 
 	// Уничтожение предмета: ссылки гасим ДО стирания владения — инвариант класса
 	void destroyCarriedItem(ItemEntity* item);
 
+	void playItemSound(const ItemEntity* item) const;
+
+	// Доступ к глобальному предмету
+	ItemEntity* getGlobalEntity() const;
+	void setGlobalEntity(ItemEntity* globalEntity);
+
+	// Функции доступа к глобальному предмету
+	ItemEntity* getHeldEntity() const { return m_globalEntity; }
+	void        pickUpEntity(ItemEntity* entity) { m_globalEntity = entity; }
+
+	// Отдаёт наружу предмет, который держали в руке, и очищает руку.
+    // Возврат: указатель на бывший "держимый" предмет; если рука была пуста — nullptr.
+    // Вызывающий обязан сам решить, что делать с предметом дальше
+    // (разместить в ячейку, вернуть в мир и т.д.) — функция только отпускает.
+	ItemEntity* releaseEntity() {
+		auto* entity = m_globalEntity;   // запомнили, что держали
+		m_globalEntity = nullptr;        // рука снова пуста
+		return entity;                   // отдаём наружу
+	}
+
 private:
-	enum class Action : int { None, Char, Quests, Map, Menu, Inv, Spells };
-	
 	struct PanelButton {
 		sf::Sprite*  sprite = nullptr;  // оверлей нажатого состояния (фон панели уже содержит "поднятые")
 		Action       action = Action::None;
 		bool         hovered = false;  // курсор над кнопкой
 		bool         pressed = false;  // зажата ЛКМ над кнопкой сейчас
 	};
-	
-	
+			
 	void loadResources(); //РЕАЛИЗОВАНА
 	void createCellsCP(); //РЕАЛИЗОВАНА
 	void createPanelButton(); // РЕАЛИЗОВАНА
 
-	// Управляем открытием и закрытием остальных панелей
-	void performAction(Action action); // РЕАЛИЗОВАНА
+	
 	// Выбор заклинаний (заглушка)
 	void onSpellChosen(SpellId id); // РЕАЛИЗОВАНА заглушка
 	void drawDrainedBulb(sf::RenderTarget& target, const sf::Sprite& bulbProto,
@@ -78,20 +102,9 @@ private:
 	// Описание предмета под курсором мыши
 	void drawItemInfo(sf::RenderTarget& target) const; // РЕАЛИЗОВАНА
 
-	bool isSameKind(const ItemEntity* a, const ItemEntity* b) const;
 	// Отрисовка предмета, взятого из инвентаря, рядом с указателем
 	void drawCarriedItem(sf::RenderTarget& target) const;
-
-	/*void soundTakingItem(Entity* entity);
-	void soundAddingItem(Entity* entity);
-	void addToCell(Entity* entity, int i);*/
-
-	void playItemSound(const ItemEntity* item) const;
-
-	ItemEntity* getGlobalEntity() const;
-	
-	void setGlobalEntity(ItemEntity* globalEntity);
-	
+		
 	bool m_displayInventory = false;
 
 	// Варианты фона: полный, неполные HP и MP, только HP, только MP.
@@ -123,10 +136,13 @@ private:
 	// Информационный текст панели
 	sf::Text m_information;
 
+	sf::Text m_counter;
+
 	// Предмет под курсором: ячейка панели или объект в мире
 	const ItemEntity* m_hoveredItem = nullptr;
 
-	ItemEntity* m_hoveredCPItem = nullptr;   // предмет в ячейке панели под курсором (неконстантный)
+	// Предмет в ячейке панели под курсором (неконстантный)
+	ItemEntity* m_hoveredCPItem = nullptr;   
     
 	// Глобальная сущность (предмет на курсоре)
 	ItemEntity* m_globalEntity = nullptr;

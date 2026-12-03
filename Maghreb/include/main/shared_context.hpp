@@ -19,7 +19,8 @@ class MusicPlayer;
 class SoundPlayer;
 class AnimationHolder;
 class Inventory;
-class InventoryPanel;
+class CharacterPanel;
+class SpellsPanel;
 // Диалог
 class DialogueSystem; // forward
 class DialogueRepository;
@@ -41,7 +42,8 @@ public:
 		, m_assetSetterPtr(nullptr)
 		, m_controlPanelPtr(nullptr)
 		, m_inventoryPtr(nullptr)
-		, m_iPanelPtr(nullptr)
+		, m_characterPanelPtr(nullptr)
+		, m_spellsPanelPtr(nullptr)
 		, m_mouseHandlerPtr(nullptr)
 		, m_musicPlayerPtr(nullptr)
 		, m_soundPlayerPtr(nullptr)
@@ -65,7 +67,8 @@ public:
 	AssetSetter*             m_assetSetterPtr;
 	ControlPanel*            m_controlPanelPtr;
 	Inventory*               m_inventoryPtr;
-	InventoryPanel*          m_iPanelPtr;
+	CharacterPanel*          m_characterPanelPtr;
+	SpellsPanel*             m_spellsPanelPtr;
 	MouseHandler*            m_mouseHandlerPtr;
 	MusicPlayer*             m_musicPlayerPtr;
 	SoundPlayer*             m_soundPlayerPtr;

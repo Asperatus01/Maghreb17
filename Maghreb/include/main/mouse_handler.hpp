@@ -24,16 +24,15 @@ public:
 	// Мировые координаты щелчка → указатель на объект (или nullptr)
 	Entity* findObjectInWorld(const sf::Vector2f& worldPos) const;
 
-private:
-	sf::Vector2i getPixelPos() const;
-	sf::Vector2f pixelToWorld(const sf::Vector2i& mousePos) const;
-	
 	// Клик (экранные координаты) попал в область панели?
 	bool isOverPanel(const sf::Vector2f& mouseScreenPos, const sf::Sprite& panelSprite) const;
 
 	// Курсор над какой-либо из известных панелей?
 	bool isOverAnyPanel(const sf::Vector2f& mouseScreenPos) const;
-	
+
+private:
+	sf::Vector2i getPixelPos() const;
+	sf::Vector2f pixelToWorld(const sf::Vector2i& mousePos) const;
 	
 	SharedContext& m_context;
 };

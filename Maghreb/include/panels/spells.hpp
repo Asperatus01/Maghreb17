@@ -28,7 +28,10 @@ enum class SpellId : int {
 struct SpellInfo {
     SpellId     id = SpellId::None;
     std::string name;                 // отображаемое имя
-    std::string texturePath;          // путь к иконке в res/
+    std::string description;          // справка в панели, переносы строк через \n
+    std::string smallIconPath;        // иконка в списке панели
+    std::string selectedIconPath;     // иконка с жёлтой рамкой (выбранная)
+    std::string largeIconPath;        // иконка для контрольной панели
     int         manaCost = 0;
 };
 
@@ -38,4 +41,3 @@ class SpellRegistry {
 public:
     static const SpellInfo& get(SpellId id);
 };
-

@@ -8,9 +8,6 @@ Window::Window(SharedContext& context)
 	, m_isFullscreen(false)
 	, m_isFocused(true)
 {
-	std::cerr << "[Stub] Window created: " << m_windowTitle
-		<< " (" << m_windowSize.x << "x" << m_windowSize.y << ")\n";
-
 	m_renderWindow.create(
 		sf::VideoMode(m_windowSize.x, m_windowSize.y, 32),
 		m_windowTitle,
@@ -19,7 +16,6 @@ Window::Window(SharedContext& context)
 }
 
 Window::~Window() {
-	std::cerr << "[Stub] Window destroyed\n";
 	m_renderWindow.close();
 }
 

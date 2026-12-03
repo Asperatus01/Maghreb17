@@ -4,7 +4,6 @@
 Enemy::Enemy(SharedContext& context)
 	: Character(context)
 {
-	std::cerr << "[Stub] Enemy created\n";
 	m_type = EntityType::type_monster;
 }
 

@@ -12,11 +12,12 @@
 #include "entities/player.hpp"
 #include "main/asset_setter.hpp"
 #include "panels/control_panel.hpp"
+#include "panels/character_panel.hpp"
 #include "main/mouse_handler.hpp"
 #include "sound/music_player.hpp"
 #include "sound/sound_player.hpp"         // Обязательно для new SoundPlayer
-#include "panels/inventory_panel.hpp"    // Обязательно для new InventoryPanel
 #include "panels/inventory.hpp"           // Обязательно для new Inventory
+#include "panels/spells_panel.hpp"
 #include "main/animation_holder.hpp"   
 #include "objects/item_registry.hpp"
 #include "objects/item_entity.hpp"
@@ -36,7 +37,6 @@ Game::Game(SharedContext& context)
 	
 
 	// 2. Получаем невладеющий указатель на внутренний RenderWindow
-	// Важно: убедись, что метод getRenderWindow() возвращает sf::RenderWindow*
 	m_context.m_renderWindowPtr = m_context.m_windowPtr->getRenderWindow();
 
 	// 3. Сохраняем для удобного доступа в Game
@@ -61,20 +61,20 @@ Game::Game(SharedContext& context)
 
 	// 5. Создаём остальные базовые объекты в куче через new
 	// Порядок важен: сначала независимые, потом зависимые.
+	m_context.m_fontPtr = &AssetManager::getFont("res/fonts/arial.ttf");
 	m_context.m_tileManagerPtr = new TileManager();
+	m_context.m_assetSetterPtr = new AssetSetter(context);
 	m_context.m_checkerPtr = new CollisionChecker(context);
 	m_context.m_pathFinderPtr = new PathFinder(context);
 	m_context.m_eventManagerPtr = new EventManager(context);
 	m_context.m_mouseHandlerPtr = new MouseHandler(context);
 	m_context.m_musicPlayerPtr = new MusicPlayer();
 	m_context.m_soundPlayerPtr = new SoundPlayer();
-
-	// Объекты, которым может понадобиться инвентарь/панели (создаем после них)
 	m_context.m_inventoryPtr = new Inventory(context);
-	//m_context.m_iPanelPtr = new InventoryPanel(context); // Панель зависит от инвентаря
 	m_context.m_controlPanelPtr = new ControlPanel(context);
-	m_context.m_assetSetterPtr = new AssetSetter(context);
-	m_context.m_fontPtr = &AssetManager::getFont("res/fonts/arial.ttf");
+	m_context.m_characterPanelPtr = new CharacterPanel(context);
+	m_context.m_spellsPanelPtr = new SpellsPanel(context);
+  	
 
 	// «Верхние» объекты
 	m_context.m_playerPtr = new Player(context);
@@ -94,28 +94,28 @@ Game::Game(SharedContext& context)
 	m_fpsText.setPosition(10.f, 10.f);
 
 	m_context.m_controlPanelPtr->onCreate();
+	
 
 }
 
 // --- ДЕСТРУКТОР (ОБЯЗАТЕЛЬНО: ручное удаление всех объектов) ---
 Game::~Game() {
-	// ВАЖНО: Порядок удаления должен быть обратным порядку создания,
-	// особенно если объекты имеют зависимости друг от друга.
-	delete m_context.m_playerPtr;             // Player может использовать другие системы
-	delete m_context.m_assetSetterPtr;       // AssetSetter может держать ресурсы
-	delete m_context.m_controlPanelPtr;      // ControlPanel
-	//delete m_context.m_iPanelPtr;            // InventoryPanel (зависит от Inventory, удаляем ДО него)
-	delete m_context.m_inventoryPtr;          // Inventory
-	delete m_context.m_soundPlayerPtr;       // SoundPlayer
-	delete m_context.m_musicPlayerPtr;       // MusicPlayer
-	delete m_context.m_mouseHandlerPtr;
-	delete m_context.m_eventManagerPtr;
-	delete m_context.m_pathFinderPtr;
-	delete m_context.m_checkerPtr;
-	delete m_context.m_tileManagerPtr;
+	// Обратный порядок создания
+	delete m_context.m_playerPtr;        m_context.m_playerPtr = nullptr;
+	delete m_context.m_spellsPanelPtr;   m_context.m_spellsPanelPtr = nullptr;
+	delete m_context.m_characterPanelPtr; m_context.m_characterPanelPtr = nullptr;
+	delete m_context.m_controlPanelPtr;  m_context.m_controlPanelPtr = nullptr;
+	delete m_context.m_inventoryPtr;     m_context.m_inventoryPtr = nullptr;
+	delete m_context.m_soundPlayerPtr;   m_context.m_soundPlayerPtr = nullptr;
+	delete m_context.m_musicPlayerPtr;   m_context.m_musicPlayerPtr = nullptr;
+	delete m_context.m_mouseHandlerPtr;  m_context.m_mouseHandlerPtr = nullptr;
+	delete m_context.m_eventManagerPtr;  m_context.m_eventManagerPtr = nullptr;
+	delete m_context.m_pathFinderPtr;    m_context.m_pathFinderPtr = nullptr;
+	delete m_context.m_checkerPtr;       m_context.m_checkerPtr = nullptr;
+	delete m_context.m_assetSetterPtr;   m_context.m_assetSetterPtr = nullptr;
+	delete m_context.m_tileManagerPtr;   m_context.m_tileManagerPtr = nullptr;
 
-	//delete m_context.m_viewPtr;              // sf::View
-	delete m_context.m_windowPtr;              // Window (удалит внутри себя RenderWindow)
+	delete m_context.m_windowPtr;        m_context.m_windowPtr = nullptr;
 }
 
 // Установка игры
@@ -154,6 +154,8 @@ void Game::setupGame() {
 	//Загружаем данные об предметах инвентаря из CSV-файла
 	auto& registry = ItemRegistry::getInstance();
 	registry.loadFromCSV("res/data/inventory.csv");
+
+	m_context.m_inventoryPtr->onCreate();
 	
 	// Запускаем методы класса AssetSetter
 	m_context.m_assetSetterPtr->setLandscape();
@@ -193,34 +195,28 @@ bool Game::createCursor(const std::string& path) {
 	}
 }
 
-// Функция включает подсветку предмета при наведении мыши
+// Функция включает подсветку предмета при наведении мыши.
+// Хранилища и монстры пока без подсветки — добавим, когда будут спрайты.
 void Game::updateHighlighting() {
-	// 1. Получаем позицию мыши в мировых координатах
+	// 1. Позиция мыши в мировых координатах
 	sf::Vector2f mouseWorldPos = m_context.m_mouseHandlerPtr->getMouseWorldPos();
 
-	auto& objects = m_context.m_assetSetterPtr->m_obj;
+	auto& items = m_context.m_assetSetterPtr->m_items;
 
-	// 2. Сначала сбрасываем подсветку у всех ItemEntity
-	for (auto& ptr : objects) {
-		if (!ptr) continue;
-
-		auto* item = dynamic_cast<ItemEntity*>(ptr.get());
-		if (item) {
+	// 2. Сбрасываем подсветку у всех предметов
+	for (auto& item : items) {
+		if (item)
 			item->setOutline(false);
-		}
 	}
-	// 3. Включаем подсветку тем, на кого навели
-	bool anyHit = false;
-	for (auto& ptr : objects) {
-		if (!ptr) continue;
 
-		auto* item = dynamic_cast<ItemEntity*>(ptr.get());
-		if (!item) continue;
+	// 3. Включаем подсветку предмету под курсором
+	for (auto& item : items) {
+		if (!item)
+			continue;
 
-		sf::FloatRect bounds = item->getWorldCoordSolid();
-
-		if (bounds.contains(mouseWorldPos)) {
+		if (item->getWorldCoordSolid().contains(mouseWorldPos)) {
 			item->setOutline(true);
+			return;   // первый попавший — он и подсвечен
 		}
 	}
 }
@@ -303,11 +299,18 @@ void Game::processInput(const sf::Event& event) {
 			}
 		}
 
-		// Правая кнопка (если нужна)
+		// Правая кнопка: панели съедают клик целиком, мимо панелей — заклинание.
+		// MouseButtonReleased — та же защита от дребезга, что у левой
 		if (event.mouseButton.button == sf::Mouse::Right) {
-			// Например, отмена действия или контекстное меню
-			// if (m_context.m_playerPtr) m_context.m_playerPtr->cancelAction();
+			const bool handled = m_context.m_mouseHandlerPtr->handleRightClick();
+
+			if (handled) {
+				// Клик съеден панелью или предметом — заклинание не кастуем
+				std::cerr << "[DEBUG] Right click consumed by panel/item\n";
+			}
+			// Если !handled — заклинание уже выпущено внутри handleRightClick
 		}
+
 	}
 
 	if (event.type == sf::Event::MouseWheelMoved) {
@@ -372,18 +375,27 @@ void Game::update(sf::Time const& dt) {
 
 	m_context.m_playerPtr->update(dt);
 
-	auto& objects = m_context.m_assetSetterPtr->m_obj;
-
-	// --- ПРОХОД 1: ОБНОВЛЕНИЕ ВСЕХ ОБЪЕКТОВ ---
-	for (auto& ptr : objects) {
-		if (ptr) {
-			ptr->update(dt);  // <--- ВОТ ЗДЕСЬ обновляется и лут тоже!
-		}
-	}
-    updateHighlighting();
-
 	for (auto& monster : m_context.m_assetSetterPtr->m_monsters)
 		monster->update(dt);
+
+	auto& objects = m_context.m_assetSetterPtr->m_obj;
+	auto& items = m_context.m_assetSetterPtr->m_items;
+
+	// --- ПРОХОД 1: ОБНОВЛЕНИЕ ОБЪЕКТОВ-ХРАНИЛИЩ ---
+	for (auto& ptr : objects) {
+		if (ptr) {
+			ptr->update(dt);
+		}
+	}
+
+	// --- ПРОХОД 1.5: ОБНОВЛЕНИЕ ПРЕДМЕТОВ В МИРЕ ---
+	for (auto& item : items) {
+		if (item) {
+			item->update(dt);
+		}
+	}
+
+	updateHighlighting();
 
 	// --- ПРОХОД 2: СПАВН ЛУТА ---
 	for (size_t i = 0; i < objects.size(); ++i) {
@@ -397,16 +409,17 @@ void Game::update(sf::Time const& dt) {
 		ptr->m_needsLootSpawn = false;
 
 		if (loot) {
-			objects.push_back(std::move(loot));  // <-- тут лут добавляется в вектор objects
-			Entity* droppedItem = objects.back().get();
-			//droppedItem->setAnimated(true);
+			items.push_back(std::move(loot));
 		}
 	}
+
 
 	// update, после обновления сущностей:
 	m_dialogue.update();
 	// Обновляем командную панель
 	m_context.m_controlPanelPtr->update(m_context.m_mouseHandlerPtr->getMouseWorldPos(), dt);
+	m_context.m_inventoryPtr->update();
+	
 
 	int eKey = sf::Keyboard::isKeyPressed(sf::Keyboard::E) ? 1 : 0;
 	if (eKey && !m_prevE && !m_context.m_inDialogue)
@@ -460,6 +473,11 @@ void Game::draw() {
 		for (const auto& objPtr : obj)
 			objPtr->draw(*m_renderWindow);
 
+        const auto& items = m_context.m_assetSetterPtr->m_items;
+	    for (const auto& itemPtr : items)
+		    itemPtr->draw(*m_renderWindow);
+		
+
 		for (auto& monster : m_context.m_assetSetterPtr->m_monsters)
 			monster->draw(*m_renderWindow);
 	}
@@ -474,8 +492,16 @@ void Game::draw() {
 
 	// --- 2. Возвращаем стандартный view для UI (FPS, панель и т.п.) ---
 	m_renderWindow->setView(m_renderWindow->getDefaultView());
+	
 	// Рисуем контрольную панель
+    m_context.m_inventoryPtr->render();
 	m_context.m_controlPanelPtr->draw(*m_renderWindow);
+	m_context.m_characterPanelPtr->render(m_renderWindow);
+	m_context.m_spellsPanelPtr->render(m_renderWindow);
+
+	
+	
+
 
 
 	// --- Блок расчёта и отрисовки FPS ---
