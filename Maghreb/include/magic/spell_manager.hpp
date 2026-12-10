@@ -1,5 +1,6 @@
 #pragma once
 #include <functional>
+#include <unordered_map>
 #include <SFML/Graphics.hpp>
 #include "registry/spell_registry.hpp"
 
@@ -22,6 +23,10 @@ public:
 	// false — заклинание неизвестно или маны не хватило (заготовка под UI-отказ)
 	bool castAt(Player* player, const sf::Vector2f& worldPos);
 
+	// Тик перезарядки: игра вызывает каждый кадр
+	void update(float dt);
+
+
 private:
 	// Маршрутизация: заклинание со снарядами / без снарядов
 	bool castWithMissiles(const SpellInfo& spell, const sf::Vector2f& origin,
@@ -42,5 +47,6 @@ private:
 	void castGolem(const SpellInfo& spell, Player* player, int slvl, int clvl);
 
 	MissileManager* m_missiles = nullptr;
+	std::unordered_map<std::string, float> m_cooldowns;   // заклинание → остаток секунд
 	SoundFn m_playSound;
 };

@@ -22,6 +22,12 @@ namespace {
 		catch (...) { return def; }
 	}
 
+	float toFloat(const std::string& s, float def = 0.f) {
+		try { return std::stof(s); }
+		catch (...) { return def; }
+	}
+
+
 	const std::unordered_map<std::string, SpellId>& idMap() {
 		static const std::unordered_map<std::string, SpellId> m = {
 			{"Firebolt", SpellId::Firebolt},         {"ChargedBolt", SpellId::ChargedBolt},
@@ -88,7 +94,8 @@ void SpellRegistry::loadFromCSV(const std::string& path) {
 		cManaMul = col("manaMultiplier"), cMinMana = col("minMana"),
 		cStaffMin = col("staffMin"), cStaffMax = col("staffMax"),
 		cDmgClvl = col("dmgPerClvl"), cDmgSlvl = col("dmgPerSlvl"),
-		cBookCost = col("bookCost"), cStaffCost = col("staffCost");
+		cBookCost = col("bookCost"), cStaffCost = col("staffCost"),
+		cCooldown = col("cooldown"); 
 
 	auto& data = storage();
 	data.clear();
@@ -129,6 +136,8 @@ void SpellRegistry::loadFromCSV(const std::string& path) {
 		s.dmgPerSlvl = toInt(cell(cDmgSlvl));
 		s.bookCost = toInt(cell(cBookCost));
 		s.staffCost = toInt(cell(cStaffCost));
+		s.cooldown = toFloat(cell(cCooldown));
+
 
 		// Иконки: имена файлов совпадают с id заклинания, как в таблице
         // (ChainLightning.png, HolyBolt.png и т.д.)

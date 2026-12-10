@@ -11,13 +11,17 @@ bool SpellManager::castAt(Player* player, const sf::Vector2f& worldPos) {
 		std::cerr << "[CAST] unknown spell: " << player->getCurrentSpell() << "\n";
 		return false;
 	}
+	// Кулдаун: заклинание ещё перезаряжается — отказ          ← НОВОЕ
+	auto it = m_cooldowns.find(spell.idName);                  // ← НОВОЕ
+	if (it != m_cooldowns.end() && it->second > 0.f) return false;   // ← НОВОЕ
+
 	// Мана: пока платим только manaCost.
 	// TODO: manaMultiplier/minMana — когда появится формула стоимости
 	if (player->getStats().m_mana < spell.manaCost) {
 		std::cerr << "[CAST] not enough mana for " << spell.idName << "\n";
 		return false;
 	}
-	player->spendMana(spell.manaCost);   // списание маны реально работает
+	player->spendMana(spell.manaCost);
 
 	// Точка вылета — центр спрайта игрока; для нетаргетных заклинаний — сам игрок
 	const sf::FloatRect pb = player->getBounds();
@@ -29,6 +33,11 @@ bool SpellManager::castAt(Player* player, const sf::Vector2f& worldPos) {
 
 	if (spell.missiles.empty())
 		return castBare(spell, player, origin, target, slvl, clvl);
+
+	// Каст прошёл — заводим таймер заново. Сорванный по мане каст
+	// кулдаун не перезапускает                                   ← НОВОЕ
+	if (spell.cooldown > 0.f) m_cooldowns[spell.idName] = spell.cooldown;   // ← НОВОЕ
+
 	return castWithMissiles(spell, origin, target, slvl, clvl);
 }
 
@@ -60,6 +69,14 @@ bool SpellManager::castBare(const SpellInfo& spell, Player* player,
 	if (m_playSound && !spell.castSound.empty()) m_playSound(spell.castSound);
 	return true;
 }
+
+void SpellManager::update(float dt) {
+	for (auto& [name, rest] : m_cooldowns) {
+		rest -= dt;
+		if (rest < 0.f) rest = 0.f;
+	}
+}
+
 
 // --- Полки: пока пустые, с честными заглушками ---
 

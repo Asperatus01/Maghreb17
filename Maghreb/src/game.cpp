@@ -351,6 +351,7 @@ void Game::update(sf::Time const& dt) {
 		monster->update(dt);
 
 	m_context.m_missileMgrPtr->update(s);
+	m_context.m_spellMgrPtr->update(s);
 
 	auto& objects = m_context.m_assetSetterPtr->m_obj;
 	auto& items = m_context.m_assetSetterPtr->m_items;

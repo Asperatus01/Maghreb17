@@ -38,6 +38,8 @@ struct SpellInfo {
 	int staffMin = 0, staffMax = 0;
 	int dmgPerClvl = 0, dmgPerSlvl = 0;
 	int bookCost = 0, staffCost = 0;
+	float cooldown = 0.f;   // сек перезарядки после каста; 0 — без кулдауна
+
 
 	// Пути собираются при загрузке из префиксов
 	std::string smallIconPath;   // res/spall/iconsmall/<icon>.png (38x38)
