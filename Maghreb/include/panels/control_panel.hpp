@@ -1,7 +1,7 @@
 #pragma once
 
 #include "panels/panel.hpp"
-#include "panels/spells.hpp"
+#include "registry/spell_registry.hpp"
 #include <SFML/Graphics.hpp>
 #include <string>
 #include <vector>

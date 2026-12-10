@@ -182,124 +182,143 @@ void Missile::update(float dt, const std::vector<ICombatTarget*>& targets) {
 	m_age += dt;
 	m_frameTime += dt;
 
-	// Полёт
-	if (m_speed > 0.f) {
-		if (m_info->homing) steer(dt, targets);
-		m_pos += m_dir * m_speed * dt;
-		// ChargedBolt: поперечное рыскание синусом вдоль пути.
-		// Амплитуда растёт от нуля линейно с пройденной дистанцией,
-		// к границе дальности достигая стенок конуса ±15°
-		if (m_info->type == MissileType::ChargedBolt) {
-			const float s = m_travelled;
-			const float amplitude = std::tan(kConeHalfAngle) * s * m_ampScale;
-			const float lateral = amplitude *
-				std::sin(m_phase + s * (2.f * kPi / kBoltWaveLength));
-			m_pos += m_perp * (lateral - m_lateral);
-			m_lateral = lateral;
-		}
-		m_travelled += m_speed * dt;
-		updateSolidArea();
-		// Guard дальности: у волны огня maxDistance = 0 — без проверки
-		// она умирала бы на первом же кадре (m_travelled >= 0 всегда)
-		if (m_maxDistance > 0.f && m_travelled >= m_maxDistance) {
+	if (m_speed > 0.f && advanceFlight(dt, targets)) return;  // израсходована дальность
+	if (checkLifeTime()) return;
+	if (checkDirectHits(targets)) return;                     // прямое попадание — кадр завершён
+	checkPortalEntry(targets);
+	applyTickDamage(dt, targets);
+	updateGfx();
+	updateGuardFireFrame();
+}
+
+// Полёт: самонаведение, перемещение, рыскание ChargedBolt, расход дальности.
+// true — снаряд израсходовал дальность и погиб на этом кадре
+bool Missile::advanceFlight(float dt, const std::vector<ICombatTarget*>& targets) {
+	if (m_info->homing) steer(dt, targets);
+	m_pos += m_dir * m_speed * dt;
+	// ChargedBolt: поперечное рыскание синусом вдоль пути.
+	// Амплитуда растёт от нуля линейно с пройденной дистанцией,
+	// к границе дальности достигая стенок конуса ±15°
+	if (m_info->type == MissileType::ChargedBolt) {
+		const float s = m_travelled;
+		const float amplitude = std::tan(kConeHalfAngle) * s * m_ampScale;
+		const float lateral = amplitude *
+			std::sin(m_phase + s * (2.f * kPi / kBoltWaveLength));
+		m_pos += m_perp * (lateral - m_lateral);
+		m_lateral = lateral;
+	}
+	m_travelled += m_speed * dt;
+	updateSolidArea();
+	// Guard дальности: у волны огня maxDistance = 0 — без проверки
+	// она умирала бы на первом же кадре (m_travelled >= 0 всегда)
+	if (m_maxDistance > 0.f && m_travelled >= m_maxDistance) {
+		m_dead = true;
+		m_explosionPending = m_info->gfx.size() > 1;   // fireba -> fireplar
+		return true;
+	}
+	return false;
+}
+
+// Жизнь по времени: стены, портал, волна огня и стойкие эффекты
+bool Missile::checkLifeTime() {
+	if (m_lifeTime > 0.f && m_age >= m_lifeTime) { m_dead = true; return true; }
+	return false;
+}
+
+// Прямые попадания — только у летящих снарядов с уроном.
+// Волна огня движется, но сквозь всё проходит: гаснет только по времени.
+// true — попали: урон нанесён, снаряд погиб
+bool Missile::checkDirectHits(const std::vector<ICombatTarget*>& targets) {
+	if (m_speed <= 0.f || m_info->type == MissileType::FlameWave) return false;
+	for (ICombatTarget* t : targets) {
+		if (!t || !t->isAlive()) continue;
+		if (t == m_immune) continue;   // цепной болт не бьёт того, от кого прилетел
+		// HolyBolt проходит сквозь всё, кроме нежити
+		if (m_info->id == MissileId::HolyBolt && !t->isUndead()) continue;
+		if (m_solidAreaWorld.intersects(t->getBounds())) {
+			std::uniform_int_distribution<int> dist(m_dmgMin, m_dmgMax);
+			m_hitTarget = t;
+			t->takeDamage(dist(rng()), m_info->element);
+			if (!m_info->hitSound.empty() && m_playSound) m_playSound(m_info->hitSound);
 			m_dead = true;
-			m_explosionPending = m_info->gfx.size() > 1;   // fireba -> fireplar
-			return;
+			m_explosionPending = m_info->gfx.size() > 1;
+			return true;
 		}
 	}
+	return false;
+}
 
-	// Жизнь по времени: стены, портал, волна огня и стойкие эффекты
-	if (m_lifeTime > 0.f && m_age >= m_lifeTime) { m_dead = true; return; }
-
-	// Столкновения — только у летящих снарядов с уроном.
-	// Волна огня движется, но сквозь всё проходит: гаснет только по времени
-	if (m_speed > 0.f && m_info->type != MissileType::FlameWave) {
-		for (ICombatTarget* t : targets) {
-			if (!t || !t->isAlive()) continue;
-			if (t == m_immune) continue;   // цепной болт не бьёт того, от кого прилетел
-			// HolyBolt проходит сквозь всё, кроме нежити
-			if (m_info->id == MissileId::HolyBolt && !t->isUndead()) continue;
-			if (m_solidAreaWorld.intersects(t->getBounds())) {
-				std::uniform_int_distribution<int> dist(m_dmgMin, m_dmgMax);
-				m_hitTarget = t;
-				t->takeDamage(dist(rng()), m_info->element);
-				if (!m_info->hitSound.empty() && m_playSound) m_playSound(m_info->hitSound);
-				m_dead = true;
-				m_explosionPending = m_info->gfx.size() > 1;
-				return;
-			}
+// Портал: игрок вошёл в зону — портал закрывается
+// (телепортацию в город добавим, когда город появится)
+void Missile::checkPortalEntry(const std::vector<ICombatTarget*>& targets) {
+	if (m_info->id != MissileId::TownPortal) return;
+	for (ICombatTarget* t : targets) {
+		if (!t || !t->isAlive() || !t->isPlayer()) continue;
+		if (m_solidAreaWorld.intersects(t->getBounds())) {
+			m_dead = true;
+			break;   // TODO: телепортация в город
 		}
 	}
+}
 
-	// Портал: игрок вошёл в зону — портал закрывается
-	// (телепортацию в город добавим, когда город появится)
-	if (m_info->id == MissileId::TownPortal) {
-		for (ICombatTarget* t : targets) {
-			if (!t || !t->isAlive() || !t->isPlayer()) continue;
-			if (m_solidAreaWorld.intersects(t->getBounds())) {
-				m_dead = true;
-				break;   // TODO: телепортация в город
-			}
+// Урон тиками: стационарные эффекты (Inferno, Firewall)
+// и движущаяся волна огня (её зона едет вместе с волной)
+void Missile::applyTickDamage(float dt, const std::vector<ICombatTarget*>& targets) {
+	if (!((m_speed == 0.f || m_info->type == MissileType::FlameWave)
+		&& m_dmgMax > 0 && m_info->type != MissileType::Turret)) return;
+	m_tickTimer += dt;
+	if (m_tickTimer < kEffectHitInterval) return;
+	m_tickTimer = 0.f;
+	bool hit = false;
+	for (ICombatTarget* t : targets) {
+		if (!t || !t->isAlive()) continue;
+		if (m_solidAreaWorld.intersects(t->getBounds())) {
+			std::uniform_int_distribution<int> dist(m_dmgMin, m_dmgMax);
+			t->takeDamage(dist(rng()), m_info->element);
+			hit = true;
 		}
 	}
+	if (hit && !m_info->hitSound.empty() && m_playSound)
+		m_playSound(m_info->hitSound);
+}
 
-	// Урон тиками: стационарные эффекты (Inferno, Firewall)
-	// и движущаяся волна огня (её зона едет вместе с волной)
-	if ((m_speed == 0.f || m_info->type == MissileType::FlameWave) 
-		&& m_dmgMax > 0 && m_info->type != MissileType::Turret) {
-		m_tickTimer += dt;
-		if (m_tickTimer >= kEffectHitInterval) {
-			m_tickTimer = 0.f;
-			bool hit = false;
-			for (ICombatTarget* t : targets) {
-				if (!t || !t->isAlive()) continue;
-				if (m_solidAreaWorld.intersects(t->getBounds())) {
-					std::uniform_int_distribution<int> dist(m_dmgMin, m_dmgMax);
-					t->takeDamage(dist(rng()), m_info->element);
-					hit = true;
-				}
-			}
-			if (hit && !m_info->hitSound.empty() && m_playSound)
-				m_playSound(m_info->hitSound);
-		}
+// Анимация: у стен, портала и волны огня стартовый фрагмент сменяется
+// рабочим (закольцованным), у остальных — кадры кончились, снаряд умирает
+void Missile::updateGfx() {
+	if (!m_info->hasGfx() || m_info->directional
+		|| m_part >= static_cast<int>(m_info->gfx.size())) return;
+	const MissileGfxPart& part = m_info->gfx[m_part];
+	if (m_frameTime * kFps < part.frames) return;
+	// Единственный переключатель: открытие -> рабочий фрагмент.
+	// Волна: момент разгорания = момент старта движения
+	if ((m_info->type == MissileType::Wall || m_info->id == MissileId::TownPortal
+		|| m_info->type == MissileType::FlameWave
+		|| m_info->type == MissileType::Turret)
+		&& m_part + 1 < static_cast<int>(m_info->gfx.size())) {
+		m_part += 1;                       // guard01 -> guard23
+		m_frameTime = 0.f;
+		m_loop = true;
+		if (m_info->type == MissileType::FlameWave)
+			m_speed = kFlameWaveSpeed;
 	}
+	else if (m_loop) {
+		m_frameTime = std::fmod(m_frameTime, part.frames / kFps);
+	}
+	else {
+		m_dead = true;                     // одноразовая анимация кончилась
+	}
+}
 
-	// Анимация: у стен, портала и волны огня стартовый фрагмент сменяется
-	// рабочим (закольцованным), у остальных — кадры кончились, снаряд умирает
-	if (m_info->hasGfx() && !m_info->directional && m_part < static_cast<int>(m_info->gfx.size())) {
-		const MissileGfxPart& part = m_info->gfx[m_part];
-		if (m_frameTime * kFps >= part.frames) {
-			// Единственный переключатель: открытие -> рабочий фрагмент.
-			// Волна: момент разгорания = момент старта движения
-			if ((m_info->type == MissileType::Wall || m_info->id == MissileId::TownPortal
-				|| m_info->type == MissileType::FlameWave
-				|| m_info->type == MissileType::Turret)
-				&& m_part + 1 < static_cast<int>(m_info->gfx.size())) {
-				m_part += 1;                       // guard01 -> guard23
-				m_frameTime = 0.f;
-				m_loop = true;
-				if (m_info->type == MissileType::FlameWave)
-					m_speed = kFlameWaveSpeed;
-			}
-
-			else if (m_loop) {
-				m_frameTime = std::fmod(m_frameTime, part.frames / kFps);
-			}
-			else {
-				m_dead = true;                     // одноразовая анимация кончилась
-			}
-		}
-	}
-	// Guard: залп на 16-м кадре guard23 (0-based индекс 15 из 17),
-			// ровно один раз за цикл — по переходу через этот кадр
-	if (m_info->type == MissileType::Turret && m_loop
-		&& m_part + 1 == static_cast<int>(m_info->gfx.size())) {
-		constexpr int kGuardFireFrame = 15;
-		const int frame = currentFrame();
-		if (frame >= kGuardFireFrame && m_lastFrame < kGuardFireFrame)
-			m_guardFirePending = true;
-		m_lastFrame = frame;
-	}
+// Guard: залп на 16-м кадре guard23 (0-based индекс 15 из 17),
+// ровно один раз за цикл — по переходу через этот кадр
+void Missile::updateGuardFireFrame() {
+	if (m_info->type != MissileType::Turret || !m_loop
+		|| m_part + 1 != static_cast<int>(m_info->gfx.size())) return;
+	constexpr int kGuardFireFrame = 15;
+	const int frame = currentFrame();
+	if (frame >= kGuardFireFrame && m_lastFrame < kGuardFireFrame)
+		m_guardFirePending = true;
+	m_lastFrame = frame;
 }
 
 void Missile::drawHitbox(sf::RenderTarget& target) const {

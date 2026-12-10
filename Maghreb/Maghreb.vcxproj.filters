@@ -91,6 +91,12 @@
     <Filter Include="Файлы заголовков\magic">
       <UniqueIdentifier>{36e0b56f-d60c-47a4-a5af-478f7691aa7a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Файлы заголовков\registry">
+      <UniqueIdentifier>{b52d0617-7cf2-4e43-91b5-793618ba28d3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\registry">
+      <UniqueIdentifier>{16933c9b-f013-47c1-958f-2691a85343d0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="libs\tmxlite\src\FreeFuncs.cpp">
@@ -243,9 +249,6 @@
     <ClCompile Include="src\type_converter.cpp">
       <Filter>Исходные файлы\utils</Filter>
     </ClCompile>
-    <ClCompile Include="src\item_registry.cpp">
-      <Filter>Исходные файлы\objects</Filter>
-    </ClCompile>
     <ClCompile Include="src\item_entity.cpp">
       <Filter>Исходные файлы\objects</Filter>
     </ClCompile>
@@ -261,9 +264,6 @@
     <ClCompile Include="src\dialogue_repository.cpp">
       <Filter>Исходные файлы\ai</Filter>
     </ClCompile>
-    <ClCompile Include="src\spells.cpp">
-      <Filter>Исходные файлы\panels</Filter>
-    </ClCompile>
     <ClCompile Include="src\character_panel.cpp">
       <Filter>Исходные файлы\panels</Filter>
     </ClCompile>
@@ -273,13 +273,22 @@
     <ClCompile Include="src\csv.cpp">
       <Filter>Исходные файлы\utils</Filter>
     </ClCompile>
-    <ClCompile Include="src\missiles.cpp">
-      <Filter>Исходные файлы\panels</Filter>
-    </ClCompile>
     <ClCompile Include="src\missile.cpp">
       <Filter>Исходные файлы\magic</Filter>
     </ClCompile>
     <ClCompile Include="src\missile_manager.cpp">
+      <Filter>Исходные файлы\magic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\missile_registry.cpp">
+      <Filter>Исходные файлы\registry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\spell_registry.cpp">
+      <Filter>Исходные файлы\registry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\item_registry.cpp">
+      <Filter>Исходные файлы\registry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\spell_manager.cpp">
       <Filter>Исходные файлы\magic</Filter>
     </ClCompile>
   </ItemGroup>
@@ -401,9 +410,6 @@
     <ClInclude Include="include\utils\type_converter.hpp">
       <Filter>Файлы заголовков\utils</Filter>
     </ClInclude>
-    <ClInclude Include="include\objects\item_registry.hpp">
-      <Filter>Файлы заголовков\objects</Filter>
-    </ClInclude>
     <ClInclude Include="include\monsters\skelbow.hpp">
       <Filter>Файлы заголовков\monsters</Filter>
     </ClInclude>
@@ -422,9 +428,6 @@
     <ClInclude Include="include\panels\panel.hpp">
       <Filter>Файлы заголовков\panels</Filter>
     </ClInclude>
-    <ClInclude Include="include\panels\spells.hpp">
-      <Filter>Файлы заголовков\panels</Filter>
-    </ClInclude>
     <ClInclude Include="include\entities\player.hpp">
       <Filter>Файлы заголовков\entities</Filter>
     </ClInclude>
@@ -437,13 +440,22 @@
     <ClInclude Include="include\utils\csv.hpp">
       <Filter>Файлы заголовков\utils</Filter>
     </ClInclude>
-    <ClInclude Include="include\panels\missiles.hpp">
-      <Filter>Файлы заголовков\panels</Filter>
-    </ClInclude>
     <ClInclude Include="include\magic\missile.hpp">
       <Filter>Файлы заголовков\magic</Filter>
     </ClInclude>
     <ClInclude Include="include\magic\missile_manager.hpp">
+      <Filter>Файлы заголовков\magic</Filter>
+    </ClInclude>
+    <ClInclude Include="include\registry\missile_registry.hpp">
+      <Filter>Файлы заголовков\registry</Filter>
+    </ClInclude>
+    <ClInclude Include="include\registry\spell_registry.hpp">
+      <Filter>Файлы заголовков\registry</Filter>
+    </ClInclude>
+    <ClInclude Include="include\registry\item_registry.hpp">
+      <Filter>Файлы заголовков\registry</Filter>
+    </ClInclude>
+    <ClInclude Include="include\magic\spell_manager.hpp">
       <Filter>Файлы заголовков\magic</Filter>
     </ClInclude>
   </ItemGroup>

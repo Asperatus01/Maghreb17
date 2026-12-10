@@ -13,7 +13,7 @@
 #include "ai/path_finder.hpp"
 #include "entities/player.hpp"
 #include "entities/enemy.hpp"
-#include "objects/item_registry.hpp"
+#include "registry/item_registry.hpp"
 #include "objects/item_entity.hpp"
 #include "panels/control_panel.hpp"
 #include "panels/character_panel.hpp"
@@ -22,6 +22,7 @@
 #include "sound/music_player.hpp"
 #include "sound/sound_player.hpp"
 #include "magic/missile_manager.hpp"
+#include "magic/spell_manager.hpp"
 
 namespace {
 	constexpr int kTalkRadius = 32;      // запас вокруг игрока для диалога с NPC
@@ -73,17 +74,30 @@ Game::Game(SharedContext& context)
 
 	m_context.m_spellsPanelPtr = new SpellsPanel(context);
 	m_context.m_missileMgrPtr = new MissileManager();
+	m_context.m_spellMgrPtr = new SpellManager();          // ← новый
 	m_context.m_playerPtr = new Player(context);
 
+	
+
 	// Звук кастов: путь собирается менеджером, воспроизведение — наш SoundPlayer.
-		// Звук кастов: голые имена из таблиц → путь → наш SoundPlayer
+    // Голые имена из таблиц → путь → наш SoundPlayer
 	if (m_context.m_soundPlayerPtr) {
 		m_context.m_missileMgrPtr->setSoundPlayer(
 			[sp = m_context.m_soundPlayerPtr](const std::string& name) {
 			if (!sp || name.empty()) return;
 			sp->play("res/sound/misc/" + name + ".wav");
 		});
+		// Тот же колбэк у SpellManager: звуки кастов заклинаний без снарядов
+		m_context.m_spellMgrPtr->setSoundPlayer(
+			[sp = m_context.m_soundPlayerPtr](const std::string& name) {
+			if (!sp || name.empty()) return;
+			sp->play("res/sound/misc/" + name + ".wav");
+		});
 	}
+
+	// SpellManager делегирует спавн в MissileManager
+	m_context.m_spellMgrPtr->setMissileManager(m_context.m_missileMgrPtr);
+
 
 
 	m_context.m_dialogueRepoPtr = &m_dialogueRepo;

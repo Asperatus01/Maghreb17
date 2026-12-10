@@ -1,7 +1,7 @@
 #pragma once
 #include <functional>
 #include <SFML/Graphics.hpp>
-#include "panels/missiles.hpp"
+#include "registry/missile_registry.hpp"
 
 // Радиус поражения всех взрывов: 4 клетки = 128 пикселей.
 // Читают и менеджер (урон AoE), и снаряд (отладочный круг)
@@ -73,6 +73,15 @@ private:
 	void updateSolidArea();
 	sf::FloatRect bounds() const;
 	int currentFrame() const;
+
+	// Разрез update(): каждый метод делает одно дело
+	bool advanceFlight(float dt, const std::vector<ICombatTarget*>& targets);  // полёт и расход дальности; true — погибли
+	bool checkLifeTime();                                                      // смерть по таймеру; true — погибли
+	bool checkDirectHits(const std::vector<ICombatTarget*>& targets);          // прямые попадания; true — попали и погибли
+	void checkPortalEntry(const std::vector<ICombatTarget*>& targets);         // портал закрывается при входе игрока
+	void applyTickDamage(float dt, const std::vector<ICombatTarget*>& targets);// тиковый урон стационарных эффектов
+	void updateGfx();                                                          // кадры и смена фрагментов анимации
+	void updateGuardFireFrame();
 
 
 	const MissileInfo* m_info;

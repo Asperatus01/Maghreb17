@@ -198,7 +198,7 @@
     <ClCompile Include="src\loot_system.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\missile.cpp" />
-    <ClCompile Include="src\missiles.cpp" />
+    <ClCompile Include="src\missile_registry.cpp" />
     <ClCompile Include="src\missile_manager.cpp" />
     <ClCompile Include="src\mouse_handler.cpp" />
     <ClCompile Include="src\movement_controller.cpp" />
@@ -209,7 +209,8 @@
     <ClCompile Include="src\player.cpp" />
     <ClCompile Include="src\skelbow.cpp" />
     <ClCompile Include="src\sound_player.cpp" />
-    <ClCompile Include="src\spells.cpp" />
+    <ClCompile Include="src\spell_manager.cpp" />
+    <ClCompile Include="src\spell_registry.cpp" />
     <ClCompile Include="src\spells_panel.cpp" />
     <ClCompile Include="src\stats_component.cpp" />
     <ClCompile Include="src\sprite_effect.cpp" />
@@ -238,6 +239,7 @@
     <ClInclude Include="include\loader\tile_manager.hpp" />
     <ClInclude Include="include\magic\missile.hpp" />
     <ClInclude Include="include\magic\missile_manager.hpp" />
+    <ClInclude Include="include\magic\spell_manager.hpp" />
     <ClInclude Include="include\main\animation_holder.hpp" />
     <ClInclude Include="include\main\animation_state.hpp" />
     <ClInclude Include="include\main\animator.hpp" />
@@ -257,17 +259,17 @@
     <ClInclude Include="include\objects\column.hpp" />
     <ClInclude Include="include\objects\equipment.hpp" />
     <ClInclude Include="include\objects\item_entity.hpp" />
-    <ClInclude Include="include\objects\item_registry.hpp" />
     <ClInclude Include="include\objects\item_stats.hpp" />
     <ClInclude Include="include\objects\landscape.hpp" />
     <ClInclude Include="include\objects\sprite_effect.hpp" />
     <ClInclude Include="include\panels\character_panel.hpp" />
     <ClInclude Include="include\panels\control_panel.hpp" />
     <ClInclude Include="include\panels\inventory.hpp" />
-    <ClInclude Include="include\panels\missiles.hpp" />
     <ClInclude Include="include\panels\panel.hpp" />
-    <ClInclude Include="include\panels\spells.hpp" />
     <ClInclude Include="include\panels\spells_panel.hpp" />
+    <ClInclude Include="include\registry\item_registry.hpp" />
+    <ClInclude Include="include\registry\missile_registry.hpp" />
+    <ClInclude Include="include\registry\spell_registry.hpp" />
     <ClInclude Include="include\sound\music_player.hpp" />
     <ClInclude Include="include\sound\sound_player.hpp" />
     <ClInclude Include="include\utils\csv.hpp" />

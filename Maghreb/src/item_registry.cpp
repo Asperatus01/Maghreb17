@@ -1,4 +1,4 @@
-#include "objects/item_registry.hpp"
+#include "registry/item_registry.hpp"
 #include <fstream>
 #include <sstream>
 #include <iostream>

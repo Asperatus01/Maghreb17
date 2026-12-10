@@ -1,4 +1,4 @@
-#include "panels/missiles.hpp"
+#include "registry/missile_registry.hpp"
 #include "utils/csv.hpp"
 #include <unordered_map>
 

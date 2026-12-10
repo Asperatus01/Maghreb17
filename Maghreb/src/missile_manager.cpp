@@ -4,6 +4,11 @@
 #include <random>
 
 namespace {
+	sf::Vector2f normalized(const sf::Vector2f& v) {
+		const float len = std::sqrt(v.x * v.x + v.y * v.y);
+		return len > 0.0001f ? v / len : sf::Vector2f(0.f, 0.f);
+	}
+
 	constexpr float kSpellSpeed = 150.f;     // px/s: полёт заклинаний
 	constexpr float kArrowSpeed = 560.f;
 	constexpr float kSpellRange = 640.f;
@@ -16,9 +21,18 @@ namespace {
 	constexpr int   kTileSize = 32;
 	constexpr float kBoltRange = 480.f;      // болты живут недолго — в этом их суть
 	constexpr float kPortalDuration = 15.f;  // сек: портал живёт до входа или по таймеру
+		
+	// Радиус поиска следующей цели цепной молнии, ~5 клеток
+	constexpr float kChainRadius = 160.f;
 
-
-	
+	// Стрельба дракона (guarding)
+	constexpr float kPi = 3.14159265f;
+	constexpr float kGuardAimRange = 640.f;               // дракон не видит дальше этого
+	constexpr float kGuardFireDrift = 8.f * kPi / 180.f;  // разброс плевка в пустоту
+	constexpr float kGuardDuration = 10.f;   // сек: время жизни дракона, как у Guardian в Diablo
+	constexpr float kGuardSector = 120.f * kPi / 180.f;   // сектор обзора одной головы
+	constexpr float kGuardMuzzleOffset = 40.f;   // вылет болта: 2 клетки от центра дракона
+		
 	std::mt19937& rng() {
 		static std::mt19937 gen{ std::random_device{}() };
 		return gen;
@@ -39,117 +53,141 @@ void MissileManager::playSound(const std::string& name) {
 }
 
 void MissileManager::update(float dt) {
-	// Сначала живём: снаряды двигаются, наносят урон, помечаются мёртвыми
-	for (Missile& m : m_missiles)
-		m.update(dt, m_targets ? *m_targets : std::vector<ICombatTarget*>{});
-	// Портал: игрок вошёл в зону — портал закрывается
-	// (телепортацию в город добавим, когда город появится)
-	if (m_player && m_player->isAlive()) {
-		for (Missile& m : m_missiles) {
-			if (m.dead() || m.info().id != MissileId::TownPortal) continue;
-			if (m.getSolidArea().intersects(m_player->getBounds())) {
-				m.kill();
-				break;
-			}
-		}
-	}
 	const std::vector<ICombatTarget*> targets =
 		m_targets ? *m_targets : std::vector<ICombatTarget*>{};
 
+	std::vector<Missile> spawned;
 
-    std::vector<Missile> spawned;
+	updateAll(dt, targets);          // сначала живём: движение, урон, пометки о смерти
+	checkPortals();                  // портал: игрок вошёл в зону — закрыть
+	fireGuards(targets, spawned);    // Guard: дракон дошёл до кадра залпа — выпускаем файрболы
+	resolveDeaths(targets, spawned); // умершие: взрыв (AoE) или передача цепочки
+	commitSpawned(spawned);
+	reap();
+}
 
-	// Guard: дракон дошёл до кадра залпа — выпускаем файрболы
+// Полёт, попадания, тиковый урон, анимация — детали внутри Missile
+void MissileManager::updateAll(float dt, const std::vector<ICombatTarget*>& targets) {
+	for (Missile& m : m_missiles)
+		m.update(dt, targets);
+}
+
+// Портал: игрок вошёл в зону — портал закрывается
+// (телепортацию в город добавим, когда город появится)
+void MissileManager::checkPortals() {
+	if (!m_player || !m_player->isAlive()) return;
+	for (Missile& m : m_missiles) {
+		if (m.dead() || m.info().id != MissileId::TownPortal) continue;
+		if (m.getSolidArea().intersects(m_player->getBounds())) {
+			m.kill();
+			break;
+		}
+	}
+}
+
+void MissileManager::fireGuards(const std::vector<ICombatTarget*>& targets,
+	std::vector<Missile>& out) {
 	for (Missile& m : m_missiles) {
 		if (m.dead() || m.info().type != MissileType::Turret || !m.wantsGuardFire()) continue;
 		m.guardFireDone();
-		guardFire(m, targets, spawned);
+		guardFire(m, targets, out);
 	}
+}
 
-	// Умершие: взрыв (AoE + эффект из второго фрагмента) или передача цепочки
+void MissileManager::resolveDeaths(const std::vector<ICombatTarget*>& targets,
+	std::vector<Missile>& out) {
 	for (const Missile& m : m_missiles) {
 		if (!m.dead()) continue;
 
 		// --- Цепная молния: болт попал и ещё может передать эстафету ---
 		// (у ChainLightning один gfx-фрагмент, с веткой взрыва не пересекается)
 		if (m.hitTarget() && m.chains() > 1) {
-			ICombatTarget* prev = m.hitTarget();
-			const sf::FloatRect pb = prev->getBounds();
-			const sf::Vector2f from(pb.left + pb.width / 2.f,
-				pb.top + pb.height / 2.f);
-
-			// Ближайший живой, кроме той, в которую уже попали
-			ICombatTarget* best = nullptr;
-			float bestDist = kChainRadius * kChainRadius;
-			for (ICombatTarget* t : targets) {
-				if (!t || !t->isAlive() || t == prev) continue;
-				const sf::FloatRect b = t->getBounds();
-				const sf::Vector2f c(b.left + b.width / 2.f,
-					b.top + b.height / 2.f);
-				const float dx = c.x - from.x, dy = c.y - from.y;
-				const float d = dx * dx + dy * dy;
-				if (d < bestDist) { bestDist = d; best = t; }
-			}
-
-			if (best) {
-				const sf::FloatRect b = best->getBounds();
-				const sf::Vector2f dir = normalized(sf::Vector2f(
-					b.left + b.width / 2.f, b.top + b.height / 2.f) - from);
-
-				// Урон −30% за звено: у наследника свой, уже ослабленный диапазон
-				std::pair<int, int> dmg(m.dmgMin(), m.dmgMax());
-				dmg.first = dmg.first * 7 / 10;
-				dmg.second = dmg.second * 7 / 10;
-
-				// Спавним с компенсацией смещения зоны: центр зоны урона
-				// должен встать в точку from, иначе зона едет мимо цели
-				const auto& hb = m.info().hitbox;
-				const sf::Vector2f zoneOffset(
-					static_cast<float>(hb.left) + static_cast<float>(hb.width) * 0.5f,
-					static_cast<float>(hb.top) + static_cast<float>(hb.height) * 0.5f);
-				const sf::Vector2f pos = from - zoneOffset;
-
-				// Наследник летит с теми же скоростью и дальностью
-				Missile& next = spawned.emplace_back(m.info(), 0, pos, dir,
-					m.speed(), dmg.first, dmg.second, m.maxDistance(),
-					0.f, m_playSound);
-				next.setChains(m.chains() - 1);
-				next.setImmune(prev);
-			}
-
+			resolveChain(m, targets, out);
 			continue;   // цепочка разобрана — до ветки взрыва не доходим
 		}
-
 		if (!m.wantsExplosion()) continue;
-
-		// --- Взрыв (без изменений) ---
-		const auto& hb = m.info().hitbox;
-		const sf::Vector2f boomCenter(
-			m.position().x + static_cast<float>(hb.left) + static_cast<float>(hb.width) * 0.5f,
-			m.position().y + static_cast<float>(hb.top) + static_cast<float>(hb.height) * 0.5f);
-
-		const float r2 = kExplosionRadius * kExplosionRadius;
-		bool aoeHit = false;
-		for (ICombatTarget* t : targets) {
-			if (!t || !t->isAlive() || t == m.hitTarget()) continue;
-
-			const sf::FloatRect b = t->getBounds();
-			const float cx = std::clamp(boomCenter.x, b.left, b.left + b.width);
-			const float cy = std::clamp(boomCenter.y, b.top, b.top + b.height);
-			const float dx = cx - boomCenter.x, dy = cy - boomCenter.y;
-			if (dx * dx + dy * dy <= r2) {
-				t->takeDamage(rollDamage(m.dmgMin(), m.dmgMax()), m.info().element);
-				aoeHit = true;
-			}
-		}
-		if (aoeHit) playSound(m.info().hitSound);
-
-		spawned.emplace_back(m.info(), 1, boomCenter, m.direction(),
-			0.f, 0, 0, 0.f, 0.f, m_playSound);
+		resolveExplosion(m, targets, out);
 	}
+}
 
+void MissileManager::resolveChain(const Missile& bolt,
+	const std::vector<ICombatTarget*>& targets, std::vector<Missile>& out) {
+	ICombatTarget* prev = bolt.hitTarget();
+	const sf::FloatRect pb = prev->getBounds();
+	const sf::Vector2f from(pb.left + pb.width / 2.f,
+		pb.top + pb.height / 2.f);
+
+	// Ближайший живой, кроме той, в которую уже попали
+	ICombatTarget* best = nullptr;
+	float bestDist = kChainRadius * kChainRadius;
+	for (ICombatTarget* t : targets) {
+		if (!t || !t->isAlive() || t == prev) continue;
+		const sf::FloatRect b = t->getBounds();
+		const sf::Vector2f c(b.left + b.width / 2.f,
+			b.top + b.height / 2.f);
+		const float dx = c.x - from.x, dy = c.y - from.y;
+		const float d = dx * dx + dy * dy;
+		if (d < bestDist) { bestDist = d; best = t; }
+	}
+	if (!best) return;
+
+	const sf::FloatRect b = best->getBounds();
+	const sf::Vector2f dir = normalized(sf::Vector2f(
+		b.left + b.width / 2.f, b.top + b.height / 2.f) - from);
+
+	// Урон −30% за звено: у наследника свой, уже ослабленный диапазон
+	std::pair<int, int> dmg(bolt.dmgMin(), bolt.dmgMax());
+	dmg.first = dmg.first * 7 / 10;
+	dmg.second = dmg.second * 7 / 10;
+
+	// Спавним с компенсацией смещения зоны: центр зоны урона
+	// должен встать в точку from, иначе зона едет мимо цели
+	const auto& hb = bolt.info().hitbox;
+	const sf::Vector2f zoneOffset(
+		static_cast<float>(hb.left) + static_cast<float>(hb.width) * 0.5f,
+		static_cast<float>(hb.top) + static_cast<float>(hb.height) * 0.5f);
+	const sf::Vector2f pos = from - zoneOffset;
+
+	// Наследник летит с теми же скоростью и дальностью
+	Missile& next = out.emplace_back(bolt.info(), 0, pos, dir,
+		bolt.speed(), dmg.first, dmg.second, bolt.maxDistance(),
+		0.f, m_playSound);
+	next.setChains(bolt.chains() - 1);
+	next.setImmune(prev);
+}
+
+void MissileManager::resolveExplosion(const Missile& m,
+	const std::vector<ICombatTarget*>& targets, std::vector<Missile>& out) {
+	const auto& hb = m.info().hitbox;
+	const sf::Vector2f boomCenter(
+		m.position().x + static_cast<float>(hb.left) + static_cast<float>(hb.width) * 0.5f,
+		m.position().y + static_cast<float>(hb.top) + static_cast<float>(hb.height) * 0.5f);
+
+	const float r2 = kExplosionRadius * kExplosionRadius;
+	bool aoeHit = false;
+	for (ICombatTarget* t : targets) {
+		if (!t || !t->isAlive() || t == m.hitTarget()) continue;
+
+		const sf::FloatRect b = t->getBounds();
+		const float cx = std::clamp(boomCenter.x, b.left, b.left + b.width);
+		const float cy = std::clamp(boomCenter.y, b.top, b.top + b.height);
+		const float dx = cx - boomCenter.x, dy = cy - boomCenter.y;
+		if (dx * dx + dy * dy <= r2) {
+			t->takeDamage(rollDamage(m.dmgMin(), m.dmgMax()), m.info().element);
+			aoeHit = true;
+		}
+	}
+	if (aoeHit) playSound(m.info().hitSound);
+
+	out.emplace_back(m.info(), 1, boomCenter, m.direction(),
+		0.f, 0, 0, 0.f, 0.f, m_playSound);
+}
+
+void MissileManager::commitSpawned(std::vector<Missile>& spawned) {
 	for (Missile& m : spawned) m_missiles.push_back(std::move(m));
+}
 
+void MissileManager::reap() {
 	m_missiles.erase(std::remove_if(m_missiles.begin(), m_missiles.end(),
 		[](const Missile& m) { return m.dead(); }), m_missiles.end());
 }
@@ -175,12 +213,6 @@ void MissileManager::castSpell(const SpellInfo& spell, const sf::Vector2f& from,
 		const int bonus = spell.dmgPerSlvl * slvl + spell.dmgPerClvl * clvl;
 		return std::make_pair(m.dmgMin + bonus, m.dmgMax + bonus);
 	};
-
-	// Заклинания без снаряда (Search, Identify, Repair) — только звук
-	if (spell.missiles.empty()) {
-		playSound(spell.castSound);
-		return;
-	}
 
 	// Направление от кастующего к точке каста, нормализованное.
 	// Клик в себя — летим вправо, не делим на ноль
@@ -210,9 +242,6 @@ void MissileManager::castSpell(const SpellInfo& spell, const sf::Vector2f& from,
 			break;
 
 		case MissileType::Wall:
-			std::cerr << "[WALL] " << m.idName
-				<< " cells=" << kWallCells
-				<< " at " << to.x << "," << to.y << "\n";
 			spawnWall(m, to);
 			break;
 		case MissileType::Turret:
@@ -232,33 +261,6 @@ void MissileManager::castSpell(const SpellInfo& spell, const sf::Vector2f& from,
 			break;
 		}
 	}
-}
-
-void MissileManager::castSpellAt(Player* player, const sf::Vector2f& worldPos) {
-	if (!player) return;
-
-	const SpellInfo& spell = SpellRegistry::get(player->getCurrentSpell());
-	if (!spell.isValid()) {
-		std::cerr << "[CAST] unknown spell: " << player->getCurrentSpell() << "\n";
-		return;
-	}
-
-
-	// Мана: пока платим только manaCost.
-	// TODO: manaMultiplier/minMana — когда появится формула стоимости
-	if (player->getStats().m_mana < spell.manaCost) {
-		std::cerr << "[CAST] not enough mana for " << spell.idName << "\n";
-		return;
-	}
-	//player->spendMana(spell.manaCost);
-
-	// Центр спрайта игрока как точка вылета снарядов
-	const sf::FloatRect pb = player->getBounds();
-	const sf::Vector2f origin(pb.left + pb.width / 2.f,	pb.top + pb.height / 2.f);
-	const sf::Vector2f target = spell.flags.targeted ? worldPos : origin;
-
-	castSpell(spell, origin, target,
-		player->getSpellLevel(spell.id), player->getStats().m_level);
 }
 
 void MissileManager::shootArrow(Player* player, const sf::Vector2f& to,

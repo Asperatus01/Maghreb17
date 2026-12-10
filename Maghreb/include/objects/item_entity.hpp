@@ -1,6 +1,6 @@
 #pragma once
 #include "entities/entity.hpp"
-#include "objects/item_registry.hpp"       // структура Item
+#include "registry/item_registry.hpp"       // структура Item
 #include "objects/sprite_effect.hpp"   // твои эффекты
 #include "main/animator.hpp"           // Animator
 

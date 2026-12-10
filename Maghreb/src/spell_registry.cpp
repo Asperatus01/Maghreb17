@@ -1,4 +1,4 @@
-#include "panels/spells.hpp"
+#include "registry/spell_registry.hpp"
 #include "utils/csv.hpp"
 #include <algorithm>
 #include <cctype>

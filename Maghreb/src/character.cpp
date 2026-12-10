@@ -1,5 +1,5 @@
 #include "entities/character.hpp"
-#include "objects/item_registry.hpp"
+#include "registry/item_registry.hpp"
 #include "objects/item_entity.hpp"
 #include "main/collision_checker.hpp"
 #include <iostream>

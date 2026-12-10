@@ -17,7 +17,7 @@ Player::Player(SharedContext& context)
 	m_stats.m_defaultVitality = 10;
 	m_stats.m_maxLife = 10 + m_stats.m_vitality;
 	m_stats.m_life = m_stats.m_maxLife;
-	m_stats.m_maxMana = 50;
+	m_stats.m_maxMana = 100;
 	m_stats.m_mana = m_stats.m_maxMana;
 	m_stats.m_level = 1;
 	m_stats.m_strength = 20;

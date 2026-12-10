@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "panels/spells.hpp"   // SpellId, SpellInfo, SpellRegistry
+#include "registry/spell_registry.hpp"   // SpellId, SpellInfo, SpellRegistry
 #include "main/shared_context.hpp"
 
 // Панель заклинаний: четыре группы, кнопки переключения групп,

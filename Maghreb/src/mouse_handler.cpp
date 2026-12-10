@@ -8,6 +8,7 @@
 #include "panels/character_panel.hpp"
 #include "entities/player.hpp"
 #include "magic/missile_manager.hpp"
+#include "magic/spell_manager.hpp"
 #include <iostream>
 
 namespace {
@@ -105,7 +106,8 @@ bool MouseHandler::handleRightClick() {
 	// 2. Мир: каст выбранного заклинания.
 	//    Несомый предмет уже снят веткой контрольной панели — дроп важнее каста
 	if (m_context.m_playerPtr && m_context.m_missileMgrPtr) {
-		m_context.m_missileMgrPtr->castSpellAt(m_context.m_playerPtr, mouseWorldPos);
+		m_context.m_spellMgrPtr->castAt(m_context.m_playerPtr, mouseWorldPos);
+
 		return true;
 	}
 

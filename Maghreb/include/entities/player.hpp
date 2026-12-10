@@ -2,7 +2,7 @@
 
 #include "entities/character.hpp"
 #include "main/animation_holder.hpp"
-#include "panels/spells.hpp"
+#include "registry/spell_registry.hpp"
 #include <SFML/Graphics.hpp>
 #include <vector>
 

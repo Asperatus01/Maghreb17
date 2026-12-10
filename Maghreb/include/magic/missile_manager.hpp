@@ -2,34 +2,11 @@
 #include <functional>
 #include <vector>
 #include <SFML/Graphics.hpp>
-#include "panels/spells.hpp"
-#include "panels/missiles.hpp"
+#include "registry/spell_registry.hpp"
+#include "registry/missile_registry.hpp"
 #include "magic/missile.hpp"
 
 class Player;
-
-namespace {
-	sf::Vector2f normalized(const sf::Vector2f& v) {
-		const float len = std::sqrt(v.x * v.x + v.y * v.y);
-		return len > 0.0001f ? v / len : sf::Vector2f(0.f, 0.f);
-	}
-
-	// Радиус поиска следующей цели цепной молнии, ~5 клеток
-	constexpr float kChainRadius = 160.f;
-
-	// Стрельба дракона (guarding)
-	constexpr float kPi = 3.14159265f;
-	constexpr float kGuardAimRange = 640.f;               // дракон не видит дальше этого
-	constexpr float kGuardFireDrift = 8.f * kPi / 180.f;  // разброс плевка в пустоту
-	constexpr float kGuardDuration = 10.f;   // сек: время жизни дракона, как у Guardian в Diablo
-	constexpr float kGuardSector = 120.f * kPi / 180.f;   // сектор обзора одной головы
-	constexpr float kGuardMuzzleOffset = 40.f;   // вылет болта: 2 клетки от центра дракона
-
-
-
-
-}
-
 
 class MissileManager {
 public:
@@ -63,7 +40,6 @@ public:
 	// Каст: спавнит снаряды заклинания, играет звук. Ману списывает вызывающий
 	void castSpell(const SpellInfo& spell, const sf::Vector2f& from,
 		const sf::Vector2f& to, int slvl, int clvl);
-	void castSpellAt(Player* player, const sf::Vector2f& worldPos);
 	// Игрок не в общем списке целей: снаряды не должны по нему бить,
 	// а портал должен его видеть
 	void setPlayer(ICombatTarget* player) { m_player = player; }
@@ -85,6 +61,20 @@ private:
 	// Guard: один залп дракона в три стороны
 	void guardFire(const Missile& dragon, const std::vector<ICombatTarget*>& targets,
 		std::vector<Missile>& out);
+	// Разрез update(): такт по шагам
+	void updateAll(float dt, const std::vector<ICombatTarget*>& targets);   // полёт/урон/анимация каждого снаряда
+	void checkPortals();                                                    // портал: игрок вошёл — закрыть
+	void fireGuards(const std::vector<ICombatTarget*>& targets,
+		std::vector<Missile>& out);                                         // залпы драконов
+	void resolveDeaths(const std::vector<ICombatTarget*>& targets,
+		std::vector<Missile>& out);                                         // умершие: цепочка или взрыв
+	void resolveChain(const Missile& bolt,
+		const std::vector<ICombatTarget*>& targets, std::vector<Missile>& out);
+	void resolveExplosion(const Missile& m,
+		const std::vector<ICombatTarget*>& targets, std::vector<Missile>& out);
+	void commitSpawned(std::vector<Missile>& spawned);                      // новорождённые — в общий список
+	void reap();                                                            // подчистка мёртвых
+
 
 
 	int rollDamage(int min, int max) const;

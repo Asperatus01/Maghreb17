@@ -10,7 +10,7 @@
 #include "objects/broken_column.hpp"
 #include "objects/chest_left.hpp"
 #include "objects/chest_right.hpp"
-#include "objects/item_registry.hpp" // <-- Новое, регистрация предмета
+#include "registry/item_registry.hpp" // <-- Новое, регистрация предмета
 #include "objects/item_entity.hpp"// <-- Новое, создание предмета из CSV-файла
 #include "monsters/skelbow.hpp"
 #include "entities/player.hpp"
