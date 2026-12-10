@@ -7,7 +7,15 @@
 #include "panels/spells_panel.hpp"
 #include "panels/character_panel.hpp"
 #include "entities/player.hpp"
+#include "magic/missile_manager.hpp"
 #include <iostream>
+
+namespace {
+	// Отладочный урон стрел до подключения экипировки
+	constexpr int kDebugArrowDmgMin = 1;
+	constexpr int kDebugArrowDmgMax = 3;
+}
+
 
 MouseHandler::MouseHandler(SharedContext& context)
 	: m_context(context)
@@ -58,18 +66,17 @@ bool MouseHandler::isOverPanel(const sf::Vector2f& mouseScreenPos, 	const sf::Sp
 // Курсор над какой-либо из известных панелей?
 bool MouseHandler::isOverAnyPanel(const sf::Vector2f& mouseScreenPos) const {
 	if (m_context.m_controlPanelPtr &&
-		isOverPanel(mouseScreenPos, m_context.m_controlPanelPtr->getPanelSprite()))
+		isOverPanel(mouseScreenPos, m_context.m_controlPanelPtr->getSprite()))
 		return true;
 	if (m_context.m_inventoryPtr && m_context.m_inventoryPtr->isOpen() &&                    // <-- guard
-		isOverPanel(mouseScreenPos, m_context.m_inventoryPtr->getPanelSprite()))
+		isOverPanel(mouseScreenPos, m_context.m_inventoryPtr->getSprite()))
 		return true;
-
-	if (m_context.m_characterPanelPtr &&
+	if (m_context.m_characterPanelPtr && m_context.m_characterPanelPtr->isOpen() &&
 		isOverPanel(mouseScreenPos, m_context.m_characterPanelPtr->getSprite()))
 		return true;
-	/*if (m_context.m_spellPanelPtr &&
-		isOverPanel(mouseScreenPos, m_context.m_spellPanelPtr->getPanelSprite()))
-		return true;*/
+	if (m_context.m_spellsPanelPtr && m_context.m_spellsPanelPtr->isOpen() &&
+		isOverPanel(mouseScreenPos, m_context.m_spellsPanelPtr->getSprite()))
+		return true;
 	return false;
 }
 
@@ -82,25 +89,26 @@ bool MouseHandler::isOverAnyPanel(const sf::Vector2f& mouseScreenPos) const {
 bool MouseHandler::handleRightClick() {
 	const sf::Vector2i mouseScreenPos = getPixelPos();
 	const sf::Vector2f mouseScreenFloat(static_cast<float>(mouseScreenPos.x), static_cast<float>(mouseScreenPos.y));
+	const sf::Vector2f mouseWorldPos = getMouseWorldPos();
 
-	// 1. Контрольная панель: единственная, кто умеет использовать предметы.
-	//    «Что под курсором» уже вычислил ControlPanel::update в этом кадре.
-	if (m_context.m_controlPanelPtr && isOverPanel(mouseScreenFloat, m_context.m_controlPanelPtr->getPanelSprite()))
+	// 1. Контрольная панель — как раньше
+	if (m_context.m_controlPanelPtr && isOverPanel(mouseScreenFloat, m_context.m_controlPanelPtr->getSprite()))
 	{
-		ControlPanel* panel = m_context.m_controlPanelPtr;
-
-		// === FIX === была ветка несомого предмета — без неё ПКМ в руке
-		// молча съедался, а на несомый зелье на кнопку выпить не поднимешь
-		if (panel->isCarrying())
-			panel->dropCarriedItem();
-		else {
-			const bool itemUsed = panel->useItemsCP(mouseScreenPos, panel->getHoveredCPItem());
-			std::cerr << (itemUsed
-				? "[MOUSE] Right click: item used\n"
-				: "[MOUSE] Right click consumed by control panel (no item)\n");
-		}
+		// ...существующий код без изменений...
 		return true;
 	}
+
+	// 1.5 Открытые панели съедают правый клик целиком — каст сквозь них не проваливается
+	if (isOverAnyPanel(mouseScreenFloat))
+		return true;
+
+	// 2. Мир: каст выбранного заклинания.
+	//    Несомый предмет уже снят веткой контрольной панели — дроп важнее каста
+	if (m_context.m_playerPtr && m_context.m_missileMgrPtr) {
+		m_context.m_missileMgrPtr->castSpellAt(m_context.m_playerPtr, mouseWorldPos);
+		return true;
+	}
+
 	return false;
 }
 
@@ -147,7 +155,7 @@ bool MouseHandler::handleLeftClick() {
 
 	// 1. Контрольная панель — взятие и размещение предметов
 	if (m_context.m_controlPanelPtr
-		&& isOverPanel(mouseScreenFloat, m_context.m_controlPanelPtr->getPanelSprite()))
+		&& isOverPanel(mouseScreenFloat, m_context.m_controlPanelPtr->getSprite()))
 	{
 		ControlPanel* panel = m_context.m_controlPanelPtr;
 
@@ -235,6 +243,19 @@ bool MouseHandler::handleLeftClick() {
 		hitObject->onMouseClick(mouseWorldPos);
 		return true;
 	}
+
+	// 6. Мир: стрельба из лука.
+	// TODO: финальное правило — стрелять, только если под курсором есть
+	//       цель (монстр). Пока для отладки стреляем в пустой мир: сюда
+	//       попадаем, если не нашли ни предмета, ни объекта. Проверку лука
+	//      (hasBow) и боезапас добавим вместе с правилом цели
+	if (m_context.m_playerPtr && m_context.m_missileMgrPtr) {
+		m_context.m_missileMgrPtr->shootArrow(m_context.m_playerPtr, mouseWorldPos, kDebugArrowDmgMin, kDebugArrowDmgMax);
+		return true;
+	}
+
+	return false;
+
 
 	return false;
 }

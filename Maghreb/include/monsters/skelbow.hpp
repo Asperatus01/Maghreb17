@@ -17,6 +17,8 @@ public:
 
 	bool animationEnded() const override { return m_animator.getEndAnim(); }
 
+	bool isUndead() const override { return true; }   // HolyBolt бьёт только нежить
+
 	void                   draw(sf::RenderTarget& target) const;
 
 private:
@@ -30,6 +32,9 @@ private:
 	/// walk(sklbww) - the skeleton walks - скелет гуляет
 	/////////////////////////////////////////////////////////////////
 	void                 loadAnimation();
+
+	void takeDamage(int amount, MagicElement element);
+		
 	
 	// Анимация
 	sf::Sprite m_sprite;

@@ -2,27 +2,31 @@
 #include <iostream>
 #include "main/game.hpp"
 
-// Полные заголовки — здесь, в .cpp, это безопасно.
-// Теперь мы можем спокойно включать всё, что нужно для new/delete.
+// Полные заголовки — здесь, в .cpp, это безопасно
 #include "main/window.hpp"
-#include "loader/tile_manager.hpp"
-#include "main/event_manager.hpp"          // Раскомментировал, так как используется
+#include "main/event_manager.hpp"
 #include "main/collision_checker.hpp"
+#include "main/mouse_handler.hpp"
+#include "main/asset_setter.hpp"
+#include "main/animation_holder.hpp"
+#include "loader/tile_manager.hpp"
 #include "ai/path_finder.hpp"
 #include "entities/player.hpp"
-#include "main/asset_setter.hpp"
-#include "panels/control_panel.hpp"
-#include "panels/character_panel.hpp"
-#include "main/mouse_handler.hpp"
-#include "sound/music_player.hpp"
-#include "sound/sound_player.hpp"         // Обязательно для new SoundPlayer
-#include "panels/inventory.hpp"           // Обязательно для new Inventory
-#include "panels/spells_panel.hpp"
-#include "main/animation_holder.hpp"   
+#include "entities/enemy.hpp"
 #include "objects/item_registry.hpp"
 #include "objects/item_entity.hpp"
+#include "panels/control_panel.hpp"
+#include "panels/character_panel.hpp"
+#include "panels/inventory.hpp"
+#include "panels/spells_panel.hpp"
+#include "sound/music_player.hpp"
+#include "sound/sound_player.hpp"
+#include "magic/missile_manager.hpp"
 
-
+namespace {
+	constexpr int kTalkRadius = 32;      // запас вокруг игрока для диалога с NPC
+	constexpr int kMaxCatchUpSteps = 5;  // предел «догона» после подвисания
+}
 
 // Фиксированный шаг времени: ровно 60 FPS
 const sf::Time Game::timePerFrame = sf::seconds(1.f / 60.f);
@@ -30,39 +34,27 @@ const sf::Time Game::timePerFrame = sf::seconds(1.f / 60.f);
 Game::Game(SharedContext& context)
 	: m_context(context)
 {
-	// --- ИНИЦИАЛИЗАЦИЯ (через new вместо make_unique) ---
+	// --- ИНИЦИАЛИЗАЦИЯ через new: сначала независимые, потом зависимые ---
 
-	// 1. Создаём Window в куче
 	m_context.m_windowPtr = new Window(m_context);
-	
-
-	// 2. Получаем невладеющий указатель на внутренний RenderWindow
 	m_context.m_renderWindowPtr = m_context.m_windowPtr->getRenderWindow();
-
-	// 3. Сохраняем для удобного доступа в Game
 	m_renderWindow = m_context.m_renderWindowPtr;
 
-	if (!m_renderWindow) {
+	if (!m_renderWindow)
 		throw std::runtime_error("Не удалось получить RenderWindow из Window");
-	}
-	else {
-		m_renderWindow->setVerticalSyncEnabled(true);
-	}
 
-	// Инициализация view: размер = размер окна, центр пока по центру окна
+	m_renderWindow->setVerticalSyncEnabled(true);
+
+	// Вид: размер окна, центр уточнится в setupGame под карту.
+	// Владелец вида — Game, в контекст отдаём невладеющий указатель
 	const auto size = m_renderWindow->getSize();
 	m_view.reset(sf::FloatRect(0.f, 0.f, static_cast<float>(size.x), static_cast<float>(size.y)));
-
-	if (m_renderWindow) {
-		m_renderWindow->setView(m_view);
-	}
-	// Передаём вид в контекст, видом владеет Game
+	m_renderWindow->setView(m_view);
 	m_context.m_view = &m_view;
 
-	// 5. Создаём остальные базовые объекты в куче через new
-	// Порядок важен: сначала независимые, потом зависимые.
 	m_context.m_fontPtr = &AssetManager::getFont("res/fonts/arial.ttf");
 	m_context.m_tileManagerPtr = new TileManager();
+	m_tileManager = m_context.m_tileManagerPtr;   // невладеющий указатель для Game
 	m_context.m_assetSetterPtr = new AssetSetter(context);
 	m_context.m_checkerPtr = new CollisionChecker(context);
 	m_context.m_pathFinderPtr = new PathFinder(context);
@@ -73,17 +65,28 @@ Game::Game(SharedContext& context)
 	m_context.m_inventoryPtr = new Inventory(context);
 	m_context.m_controlPanelPtr = new ControlPanel(context);
 	m_context.m_characterPanelPtr = new CharacterPanel(context);
-	m_context.m_spellsPanelPtr = new SpellsPanel(context);
-  	
 
-	// «Верхние» объекты
+	// Данные заклинаний и снарядов — до панелей и менеджера,
+	// которые при создании могут рассчитывать на уже загруженные реестры
+	SpellRegistry::loadFromCSV("res/data/spells.csv");
+	MissileRegistry::loadFromCSV("res/data/missiles.csv");
+
+	m_context.m_spellsPanelPtr = new SpellsPanel(context);
+	m_context.m_missileMgrPtr = new MissileManager();
 	m_context.m_playerPtr = new Player(context);
 
-	// 6. Запоминаем невладеющие указатели для быстрого доступа внутри Game
-	m_tileManager = m_context.m_tileManagerPtr;
+	// Звук кастов: путь собирается менеджером, воспроизведение — наш SoundPlayer.
+		// Звук кастов: голые имена из таблиц → путь → наш SoundPlayer
+	if (m_context.m_soundPlayerPtr) {
+		m_context.m_missileMgrPtr->setSoundPlayer(
+			[sp = m_context.m_soundPlayerPtr](const std::string& name) {
+			if (!sp || name.empty()) return;
+			sp->play("res/sound/misc/" + name + ".wav");
+		});
+	}
+
 
 	m_context.m_dialogueRepoPtr = &m_dialogueRepo;
-	// Загружаем диалоги
 	if (!m_dialogueRepo.load("res/data/dialogues.json"))
 		std::cerr << "[GAME] dialogues failed to load\n";
 
@@ -94,40 +97,35 @@ Game::Game(SharedContext& context)
 	m_fpsText.setPosition(10.f, 10.f);
 
 	m_context.m_controlPanelPtr->onCreate();
-	
-
 }
 
-// --- ДЕСТРУКТОР (ОБЯЗАТЕЛЬНО: ручное удаление всех объектов) ---
+// --- Деструктор: ручное удаление в порядке, обратном созданию ---
 Game::~Game() {
-	// Обратный порядок создания
-	delete m_context.m_playerPtr;        m_context.m_playerPtr = nullptr;
-	delete m_context.m_spellsPanelPtr;   m_context.m_spellsPanelPtr = nullptr;
+	delete m_context.m_playerPtr;         m_context.m_playerPtr = nullptr;
+	delete m_context.m_missileMgrPtr;     m_context.m_missileMgrPtr = nullptr;
+	delete m_context.m_spellsPanelPtr;    m_context.m_spellsPanelPtr = nullptr;
 	delete m_context.m_characterPanelPtr; m_context.m_characterPanelPtr = nullptr;
-	delete m_context.m_controlPanelPtr;  m_context.m_controlPanelPtr = nullptr;
-	delete m_context.m_inventoryPtr;     m_context.m_inventoryPtr = nullptr;
-	delete m_context.m_soundPlayerPtr;   m_context.m_soundPlayerPtr = nullptr;
-	delete m_context.m_musicPlayerPtr;   m_context.m_musicPlayerPtr = nullptr;
-	delete m_context.m_mouseHandlerPtr;  m_context.m_mouseHandlerPtr = nullptr;
-	delete m_context.m_eventManagerPtr;  m_context.m_eventManagerPtr = nullptr;
-	delete m_context.m_pathFinderPtr;    m_context.m_pathFinderPtr = nullptr;
-	delete m_context.m_checkerPtr;       m_context.m_checkerPtr = nullptr;
-	delete m_context.m_assetSetterPtr;   m_context.m_assetSetterPtr = nullptr;
-	delete m_context.m_tileManagerPtr;   m_context.m_tileManagerPtr = nullptr;
-
-	delete m_context.m_windowPtr;        m_context.m_windowPtr = nullptr;
+	delete m_context.m_controlPanelPtr;   m_context.m_controlPanelPtr = nullptr;
+	delete m_context.m_inventoryPtr;      m_context.m_inventoryPtr = nullptr;
+	delete m_context.m_soundPlayerPtr;    m_context.m_soundPlayerPtr = nullptr;
+	delete m_context.m_musicPlayerPtr;    m_context.m_musicPlayerPtr = nullptr;
+	delete m_context.m_mouseHandlerPtr;   m_context.m_mouseHandlerPtr = nullptr;
+	delete m_context.m_eventManagerPtr;   m_context.m_eventManagerPtr = nullptr;
+	delete m_context.m_pathFinderPtr;     m_context.m_pathFinderPtr = nullptr;
+	delete m_context.m_checkerPtr;        m_context.m_checkerPtr = nullptr;
+	delete m_context.m_assetSetterPtr;    m_context.m_assetSetterPtr = nullptr;
+	delete m_context.m_tileManagerPtr;    m_context.m_tileManagerPtr = nullptr;
+	delete m_context.m_windowPtr;         m_context.m_windowPtr = nullptr;
 }
 
-// Установка игры
 void Game::setupGame() {
 	static const char* levels[] = {
 		"res/levels/Maghreb_level_01.tmx",
 	};
 
 	for (std::size_t i = 0; i < sizeof(levels) / sizeof(levels[0]); ++i) {
-		if (!m_tileManager->loadLevel(i, levels[i])) {
+		if (!m_tileManager->loadLevel(i, levels[i]))
 			throw std::runtime_error(std::string("Не удалось загрузить уровень: ") + levels[i]);
-		}
 	}
 
 	m_tileManager->activate(0);
@@ -139,31 +137,33 @@ void Game::setupGame() {
 	std::cout << "[DEBUG] Map size (tiles): " << mapSize.x << " x " << mapSize.y << "\n";
 	std::cout << "[DEBUG] Tile size (px): " << tileSize.x << " x " << tileSize.y << "\n";
 
-	const float mapWidth = static_cast<float>(mapSize.x) * tileSize.x;
-	const float mapHeight = static_cast<float>(mapSize.y) * tileSize.y;
+	// Границы карты — один раз, из данных уровня, а не константами
+	m_mapWidth = static_cast<float>(mapSize.x) * tileSize.x;
+	m_mapHeight = static_cast<float>(mapSize.y) * tileSize.y;
 
-	// Центрируем камеру на карте
-	m_view.setCenter(mapWidth * 0.5f, mapHeight * 0.5f);
-	if (m_renderWindow) {
-		m_renderWindow->setView(m_view);
-	}
+	m_view.setCenter(m_mapWidth * 0.5f, m_mapHeight * 0.5f);
+	m_renderWindow->setView(m_view);
 
-	// Создаём игровой курсор
 	createCursor("res/cursor/cursorfinger.png");
 
-	//Загружаем данные об предметах инвентаря из CSV-файла
-	auto& registry = ItemRegistry::getInstance();
-	registry.loadFromCSV("res/data/inventory.csv");
-
+	// Данные предметов инвентаря
+	ItemRegistry::getInstance().loadFromCSV("res/data/inventory.csv");
 	m_context.m_inventoryPtr->onCreate();
-	
-	// Запускаем методы класса AssetSetter
+
+	// Расстановка содержимого уровня
 	m_context.m_assetSetterPtr->setLandscape();
 	m_context.m_assetSetterPtr->setMonster();
 	m_context.m_assetSetterPtr->setNPC();
 	m_context.m_assetSetterPtr->setObject();
 	m_context.m_assetSetterPtr->setLight();
 	m_context.m_assetSetterPtr->setInteractiveObjects();
+
+	// Список целей для снарядов — строго ПОСЛЕ setMonster,
+	// иначе в момент связывания список ещё пуст
+	m_monsterTargets = m_context.m_assetSetterPtr->getTargets();
+	m_context.m_missileMgrPtr->setTargets(&m_monsterTargets);
+	// Игрок — отдельно: снаряды по нему не бьют, портал его видит
+	m_context.m_missileMgrPtr->setPlayer(m_context.m_playerPtr);
 
 	// Разметка статических препятствий: ландшафт + объекты
 	std::vector<Entity*> statics;
@@ -176,335 +176,260 @@ void Game::setupGame() {
 	m_context.m_playerPtr->getMovement().setCollisionChecker(*m_context.m_checkerPtr);
 	for (auto& monster : m_context.m_assetSetterPtr->m_monsters)
 		monster->getMovement().setCollisionChecker(*m_context.m_checkerPtr);
+
+	// Фокус камеры на игроке в начале игры
+	const sf::Vector2f pc = m_context.m_playerPtr->getPosition();
+	const float halfW = m_view.getSize().x / 2.f;
+	const float halfH = m_view.getSize().y / 2.f;
+	m_view.setCenter(
+		std::clamp(pc.x, halfW, m_mapWidth - halfW),
+		std::clamp(pc.y, halfH, m_mapHeight - halfH));
+	m_renderWindow->setView(m_view);
 }
 
 bool Game::createCursor(const std::string& path) {
-	// Инициализация курсора-указателя
 	if (!m_cursorImage.loadFromFile(path)) {
-		std::cerr << "Error: Could not load cursor image!" << std::endl;
-		// Если картинки нет — просто не включаем кастомный курсор, будет обычная стрелка
-		return m_isCursorSet = false;
+		std::cerr << "Error: Could not load cursor image!\n";
+		// Без картинки остаётся системный курсор
+		m_isCursorSet = false;
+		return false;
 	}
 
 	const std::uint8_t* pixels = m_cursorImage.getPixelsPtr();
-	if (pixels) {
-		// Hotspot: подбери под свой палец. (0,0) — клик в левом верхнем углу картинки.
-		// Часто для пальца ставят что-то вроде (12, 24) или (16, 32) — поэкспериментируй.
-		m_cursor.loadFromPixels(pixels, m_cursorImage.getSize(), sf::Vector2u(0, 0));
-		return m_isCursorSet = true;
+	if (!pixels) {
+		m_isCursorSet = false;
+		return false;
 	}
+
+	// Hotspot (0,0): клик в левом верхнем углу картинки.
+	// Для пальца обычно (12, 24) или (16, 32) — подберётся по глазам
+	m_cursor.loadFromPixels(pixels, m_cursorImage.getSize(), sf::Vector2u(0, 0));
+	if (m_renderWindow)
+		m_renderWindow->setMouseCursor(m_cursor);   // один раз, не в каждом кадре
+
+	m_isCursorSet = true;
+	return true;
 }
 
-// Функция включает подсветку предмета при наведении мыши.
-// Хранилища и монстры пока без подсветки — добавим, когда будут спрайты.
+// Подсветка предмета под курсором. Хранилища и монстры — позже,
+// когда появятся спрайты
 void Game::updateHighlighting() {
-	// 1. Позиция мыши в мировых координатах
-	sf::Vector2f mouseWorldPos = m_context.m_mouseHandlerPtr->getMouseWorldPos();
-
+	const sf::Vector2f mouseWorldPos = m_context.m_mouseHandlerPtr->getMouseWorldPos();
 	auto& items = m_context.m_assetSetterPtr->m_items;
 
-	// 2. Сбрасываем подсветку у всех предметов
-	for (auto& item : items) {
+	for (auto& item : items)
 		if (item)
 			item->setOutline(false);
-	}
 
-	// 3. Включаем подсветку предмету под курсором
+	// Первый предмет под курсором — он и подсвечен
 	for (auto& item : items) {
-		if (!item)
-			continue;
-
-		if (item->getWorldCoordSolid().contains(mouseWorldPos)) {
+		if (item && item->getWorldCoordSolid().contains(mouseWorldPos)) {
 			item->setOutline(true);
-			return;   // первый попавший — он и подсвечен
+			return;
 		}
 	}
 }
 
-
-
 void Game::run() {
 	setupGame();
+
 	sf::Clock clock;
 	sf::Time timeSinceLastUpdate = sf::Time::Zero;
 
 	while (m_renderWindow && m_renderWindow->isOpen()) {
 		sf::Event event;
 
-		// Читаем ВСЕ события, которые накопились за кадр
+		// Читаем ВСЕ события, накопившиеся за кадр
 		while (m_renderWindow->pollEvent(event)) {
-			if (event.type == sf::Event::Closed) {
+			if (event.type == sf::Event::Closed)
 				m_renderWindow->close();
-			}
-			else {
-				// Передаем каждое событие в обработчик
+			else
 				processInput(event);
-			}
 		}
-
-		// Сюда можно добавить обработку состояния (WASD), если не хочешь делать её в update()
-		handleContinuousInput(); 
 
 		timeSinceLastUpdate += clock.restart();
 
-		while (timeSinceLastUpdate > timePerFrame) {
+		// Ограничитель: после подвисания не догоняем всё накопленное время,
+		// иначе игра «телепортируется» одним рывком
+		int steps = 0;
+		while (timeSinceLastUpdate > timePerFrame && steps < kMaxCatchUpSteps) {
 			timeSinceLastUpdate -= timePerFrame;
 			update(timePerFrame);
+			++steps;
 		}
+		if (steps == kMaxCatchUpSteps)
+			timeSinceLastUpdate = sf::Time::Zero;
+
 		draw();
 	}
 }
 
+void Game::closePanels() {
+	if (m_context.m_inventoryPtr && m_context.m_inventoryPtr->isOpen())
+		m_context.m_inventoryPtr->toggle();
+	if (m_context.m_characterPanelPtr && m_context.m_characterPanelPtr->isOpen())
+		m_context.m_characterPanelPtr->toggle();
+	if (m_context.m_spellsPanelPtr && m_context.m_spellsPanelPtr->isOpen())
+		m_context.m_spellsPanelPtr->toggle();
+	// ControlPanel не закрываем: командная панель постоянна
+}
+
+
 void Game::processInput(const sf::Event& event) {
-	// 1. Обработка мгновенных действий (нажатия клавиш)
+	// Мгновенные действия (нажатия клавиш)
 	if (event.type == sf::Event::KeyPressed) {
 		if (event.key.code == sf::Keyboard::F1) {
 			m_context.toggleDebugMode();
-			return; // Сразу выходим: для этого события больше ничего не нужно
+			return;
 		}
-
-		if (event.key.code == sf::Keyboard::Space) {
-			// Логика прыжка или блока щитом (одно нажатие)
-			if (m_context.m_playerPtr) {
-				// Блок щитом
-				//m_context.m_playerPtr->blockWithShield();
-			}
-		}
-		// ... другие мгновенные действия (атака, открытие инвентаря и т.д.)
+		// TODO: Space — блок щитом, остальные мгновенные действия
 	}
 
-	// 2. Обработка мыши (клики, скролл)
-	// Используем MouseButtonReleased — это защищает от «дребезга» и множественных срабатываний
-	if (event.type == sf::Event::MouseButtonReleased) {
-		if (event.mouseButton.button == sf::Mouse::Left) {
-			// Проверяем, кликнули ли мы по какому-то игровому объекту (ларцу и т.п.)
-			bool handled = m_context.m_mouseHandlerPtr->handleLeftClick();
-
-			if (!handled) {
-				// Клик в пустоту → запускаем движение персонажа
-				sf::Vector2f targetPos = m_context.m_mouseHandlerPtr->getMouseWorldPos();
-
-				if (m_context.m_playerPtr) {
-					//m_context.m_playerPtr->setTargetPosition(targetPos);
-
-					// Лог для отладки (можно убрать в релизе)
-					std::cerr << "[DEBUG] Left button released, no object hit. Moving player to ("
-						<< targetPos.x << ", " << targetPos.y << ")\n";
-				}
-			}
-			else {
-				// Клик обработан объектом (например, ларец открылся)
-				// Движение НЕ запускаем.
-				std::cerr << "[DEBUG] Left button released, click handled by game object (no movement)\n";
-			}
-		}
-
-		// Правая кнопка: панели съедают клик целиком, мимо панелей — заклинание.
-		// MouseButtonReleased — та же защита от дребезга, что у левой
-		if (event.mouseButton.button == sf::Mouse::Right) {
-			const bool handled = m_context.m_mouseHandlerPtr->handleRightClick();
-
-			if (handled) {
-				// Клик съеден панелью или предметом — заклинание не кастуем
-				std::cerr << "[DEBUG] Right click consumed by panel/item\n";
-			}
-			// Если !handled — заклинание уже выпущено внутри handleRightClick
-		}
-
+	if (event.key.code == sf::Keyboard::Escape) {
+		closePanels();
+		return;
 	}
 
-	if (event.type == sf::Event::MouseWheelMoved) {
-		// Скролл инвентаря или камеры
-		// int delta = static_cast<int>(event.mouseWheelMoved.delta);
-		// if (m_context.m_inventoryPtr) m_context.m_inventoryPtr->scroll(delta);
+
+	if (event.type != sf::Event::MouseButtonReleased)
+		return;
+
+	if (event.mouseButton.button == sf::Mouse::Left) {
+		// Клик по игровому объекту (ларец и т.п.) — движение не запускаем
+		const bool handled = m_context.m_mouseHandlerPtr->handleLeftClick();
+
+		if (!handled) {
+			const sf::Vector2f targetPos = m_context.m_mouseHandlerPtr->getMouseWorldPos();
+			// TODO: m_context.m_playerPtr->setTargetPosition(targetPos);
+		}
+	}
+	else if (event.mouseButton.button == sf::Mouse::Right) {
+		// Панели съедают клик целиком, мимо панелей — заклинание
+		// (заклинание выпускается внутри handleRightClick)
+		if (m_context.m_mouseHandlerPtr->handleRightClick())
+			std::cerr << "[DEBUG] Right click consumed by panel/item\n";
 	}
 }
-
-
-void Game::handleContinuousInput() {
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::W)) {
-		//m_player->move(0, -speed);
-	}
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::S)) {
-		//m_player->move(0, speed);
-	}
-	// ... остальные зажатые клавиши
-}
-
-
 
 void Game::update(sf::Time const& dt) {
-	const float speed = 400.f;
+	const float s = dt.asSeconds();
 
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left))
-		m_view.move(-speed * dt.asSeconds(), 0.f);
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
-		m_view.move(speed * dt.asSeconds(), 0.f);
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up))
-		m_view.move(0.f, -speed * dt.asSeconds());
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down))
-		m_view.move(0.f, speed * dt.asSeconds());
+	// --- Камера: следует за игроком, не выходя за границы карты.
+// Центр округляется до целых пикселей, иначе на дробных позициях
+// между тайлами проступают тонкие швы
+	if (m_context.m_playerPtr) {
+		const sf::Vector2f pc = m_context.m_playerPtr->getPosition();
+		const float halfW = m_view.getSize().x / 2.f;
+		const float halfH = m_view.getSize().y / 2.f;
+		m_view.setCenter(
+			std::round(std::clamp(pc.x, halfW, m_mapWidth - halfW)),
+			std::round(std::clamp(pc.y, halfH, m_mapHeight - halfH)));
+	}
 
-	// Ограничение камеры границами карты
-	const float mapWidth = 60.f * 32.f;   // 1920 px
-	const float mapHeight = 60.f * 32.f; // 1920 px
 
-	const float halfViewW = m_view.getSize().x / 2.f;
-	const float halfViewH = m_view.getSize().y / 2.f;
+	if (m_context.m_checkerPtr)
+		m_context.m_checkerPtr->markTiles();
 
-	float centerX = m_view.getCenter().x;
-	float centerY = m_view.getCenter().y;
-
-	// Левая граница
-	if (centerX - halfViewW < 0.f)
-		centerX = halfViewW;
-	// Правая граница
-	if (centerX + halfViewW > mapWidth)
-		centerX = mapWidth - halfViewW;
-
-	// Верхняя граница
-	if (centerY - halfViewH < 0.f)
-		centerY = halfViewH;
-	// Нижняя граница
-	if (centerY + halfViewH > mapHeight)
-		centerY = mapHeight - halfViewH;
-
-	m_view.setCenter(centerX, centerY);
-
-	m_context.m_checkerPtr->markTiles();
-
-	m_context.m_playerPtr->update(dt);
+	if (m_context.m_playerPtr)
+		m_context.m_playerPtr->update(dt);
 
 	for (auto& monster : m_context.m_assetSetterPtr->m_monsters)
 		monster->update(dt);
 
+	m_context.m_missileMgrPtr->update(s);
+
 	auto& objects = m_context.m_assetSetterPtr->m_obj;
 	auto& items = m_context.m_assetSetterPtr->m_items;
 
-	// --- ПРОХОД 1: ОБНОВЛЕНИЕ ОБЪЕКТОВ-ХРАНИЛИЩ ---
-	for (auto& ptr : objects) {
-		if (ptr) {
+	// --- Обновление объектов-хранилищ и предметов в мире ---
+	for (auto& ptr : objects)
+		if (ptr)
 			ptr->update(dt);
-		}
-	}
 
-	// --- ПРОХОД 1.5: ОБНОВЛЕНИЕ ПРЕДМЕТОВ В МИРЕ ---
-	for (auto& item : items) {
-		if (item) {
+	for (auto& item : items)
+		if (item)
 			item->update(dt);
-		}
-	}
 
 	updateHighlighting();
 
-	// --- ПРОХОД 2: СПАВН ЛУТА ---
-	for (size_t i = 0; i < objects.size(); ++i) {
-		auto& ptr = objects[i];
-
-		if (!ptr || !ptr->m_needsLootSpawn) {
-			continue;
-		}
-
-		auto loot = ptr->releaseLoot(*ptr);
-		ptr->m_needsLootSpawn = false;
-
-		if (loot) {
-			items.push_back(std::move(loot));
+	// --- Спавн лута из открывшихся хранилищ ---
+	for (auto& ptr : objects) {
+		if (ptr && ptr->m_needsLootSpawn) {
+			if (auto loot = ptr->releaseLoot(*ptr))
+				items.push_back(std::move(loot));
+			ptr->m_needsLootSpawn = false;
 		}
 	}
 
-
-	// update, после обновления сущностей:
 	m_dialogue.update();
-	// Обновляем командную панель
 	m_context.m_controlPanelPtr->update(m_context.m_mouseHandlerPtr->getMouseWorldPos(), dt);
 	m_context.m_inventoryPtr->update();
-	
 
-	int eKey = sf::Keyboard::isKeyPressed(sf::Keyboard::E) ? 1 : 0;
-	if (eKey && !m_prevE && !m_context.m_inDialogue)
-	{
-		if (Player* player = m_context.m_playerPtr)
-		{
-			if (Entity* obs = player->getMovement().getObstacle(); obs && obs->isNpc())
-			{
-				Character* npc = static_cast<Character*>(obs);
+	// E рядом с NPC — диалог (один шаг за нажатие: ловим фронт клавиши)
+	const bool eNow = sf::Keyboard::isKeyPressed(sf::Keyboard::E);
+	if (eNow && !m_prevE && !m_context.m_inDialogue && m_context.m_playerPtr) {
+		if (Entity* obs = m_context.m_playerPtr->getMovement().getObstacle(); obs && obs->isNpc()) {
+			auto* npc = static_cast<Character*>(obs);
 
-				// Проверка близости: упор мог остаться с прошлых шагов,
-				// поэтому подтверждаем, что NPC всё ещё рядом с игроком
-				sf::FloatRect zone = player->getWorldCoordSolid();
-				zone.left -= 32.f;
-				zone.top -= 32.f;
-				zone.width += 64.f;
-				zone.height += 64.f;
+			// Упор мог остаться с прошлых шагов — подтверждаем близость
+			sf::FloatRect zone = m_context.m_playerPtr->getWorldCoordSolid();
+			zone.left -= kTalkRadius;
+			zone.top -= kTalkRadius;
+			zone.width += 2 * kTalkRadius;
+			zone.height += 2 * kTalkRadius;
 
-				if (zone.intersects(npc->getWorldCoordSolid()))
-					npc->interact();
-			}
+			if (zone.intersects(npc->getWorldCoordSolid()))
+				npc->interact();
 		}
 	}
-	m_prevE = eKey;
-
+	m_prevE = eNow;
 }
-
-
 
 void Game::draw() {
 	if (!m_renderWindow) return;
 
 	m_renderWindow->clear(sf::Color(30, 30, 30));
 
-	// --- 1. Рисуем мир (карта, игрок и т.д.) с камерой ---
-	// Важно: сначала setView, потом draw мира
+	// --- 1. Мир: сначала setView, потом рисование ---
 	m_renderWindow->setView(m_view);
 
 	if (m_tileManager) {
 		m_tileManager->draw(*m_renderWindow);
-		m_tileManager->drawSolidDebug(*m_renderWindow); // красные клетки стен — ПОКА отладка
+		m_tileManager->drawSolidDebug(*m_renderWindow);   // красные клетки стен — отладка
 	}
-	// !!! ВСТАВКА: Отрисовка деревьев (ландшафта) и объектов!!!
-	if (m_context.m_assetSetterPtr) {
-		const auto& landscape = m_context.m_assetSetterPtr->m_landscape;
 
-		for (const auto& treePtr : landscape) {
+	if (m_context.m_assetSetterPtr) {
+		for (const auto& treePtr : m_context.m_assetSetterPtr->m_landscape)
 			treePtr->draw(*m_renderWindow);
-		}
-		const auto& obj = m_context.m_assetSetterPtr->m_obj;
-		for (const auto& objPtr : obj)
+
+		for (const auto& objPtr : m_context.m_assetSetterPtr->m_obj)
 			objPtr->draw(*m_renderWindow);
 
-        const auto& items = m_context.m_assetSetterPtr->m_items;
-	    for (const auto& itemPtr : items)
-		    itemPtr->draw(*m_renderWindow);
-		
+		for (const auto& itemPtr : m_context.m_assetSetterPtr->m_items)
+			itemPtr->draw(*m_renderWindow);
 
 		for (auto& monster : m_context.m_assetSetterPtr->m_monsters)
 			monster->draw(*m_renderWindow);
 	}
-	// !!! КОНЕЦ ВСТАВКИ !!!
-	if (m_context.m_playerPtr) {
+
+	// Снаряды — вне проверки asset setter: менеджер самостоятелен
+	if (m_context.m_missileMgrPtr)
+		m_context.m_missileMgrPtr->draw(*m_renderWindow, m_context.m_debugMode);
+
+	if (m_context.m_playerPtr)
 		m_context.m_playerPtr->draw(*m_renderWindow);
-	}
-	// Рисуем диалог
+
 	m_dialogue.draw(*m_renderWindow);
 
-	// Сюда позже вернёшь визуализацию коллизий, если нужно
-
-	// --- 2. Возвращаем стандартный view для UI (FPS, панель и т.п.) ---
+	// --- 2. UI: стандартный view (панели, FPS) ---
 	m_renderWindow->setView(m_renderWindow->getDefaultView());
-	
-	// Рисуем контрольную панель
-    m_context.m_inventoryPtr->render();
+
+	m_context.m_inventoryPtr->render();
 	m_context.m_controlPanelPtr->draw(*m_renderWindow);
 	m_context.m_characterPanelPtr->render(m_renderWindow);
 	m_context.m_spellsPanelPtr->render(m_renderWindow);
 
-	
-	
-
-
-
-	// --- Блок расчёта и отрисовки FPS ---
+	// --- FPS: пересчёт раз в секунду, позиция задана в конструкторе ---
 	m_frameCount++;
 	const float elapsed = m_fpsClock.getElapsedTime().asSeconds();
 	if (elapsed >= 1.0f) {
@@ -512,18 +437,8 @@ void Game::draw() {
 		m_frameCount = 0;
 		m_fpsClock.restart();
 	}
-
-	// Теперь эти координаты — экранные (пиксели окна), а не мировые
-	m_fpsText.setPosition(10.f, 10.f);
 	m_fpsText.setString("FPS: " + std::to_string(static_cast<int>(m_currentFps)));
 	m_renderWindow->draw(m_fpsText);
-	
-
-	// Установка курсора
-	if (m_isCursorSet) {
-		m_renderWindow->setMouseCursor(m_cursor);
-	}
 
 	m_renderWindow->display();
-
 }

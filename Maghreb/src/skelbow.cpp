@@ -53,6 +53,13 @@ void Skelbow::loadAnimation() {
 	m_animator.switchAnimation("sap");
 }
 
+void Skelbow::takeDamage(int amount, MagicElement element) {
+	Character::takeDamage(amount, element);
+	// здесь позже: анимация страдания, звук, ИИ-переход «меня ударили»,
+	// а если isAlive() стал false — смерть, опыт, лут
+}
+
+
 void Skelbow::playState(AS state) {
 	auto it = s_stateToAnim.find(state);
 	if (it == s_stateToAnim.end()) return;
@@ -73,7 +80,6 @@ void Skelbow::draw(sf::RenderTarget& target) const {
 	target.draw(drawSprite);
 
 }
-
 
 
 

@@ -104,7 +104,7 @@ public:
 
 	void toggle();
 	bool isOpen() const { return m_isOpen; }
-	const sf::Sprite& getPanelSprite() const { return m_sprite; }
+	const sf::Sprite& getSprite() const { return m_sprite; }
 	void render();
 
 	sf::IntRect getPanelRect() const;   // для «съесть клик» в handleLeftClick

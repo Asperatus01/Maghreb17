@@ -1,6 +1,8 @@
 #include "panels/spells_panel.hpp"
 #include "main/asset_manager.hpp"
 #include "main/window.hpp"
+#include "entities/player.hpp"
+#include "panels/control_panel.hpp"
 #include <algorithm>
 #include <cassert>
 
@@ -24,26 +26,29 @@ SpellsPanel::SpellsPanel(SharedContext& context) : m_context(context) {
 void SpellsPanel::onCreate() {
 	loadResources();
 
-	const sf::RenderWindow* window = m_context.m_windowPtr->getRenderWindow();
-	assert(window && "SpellsPanel::onCreate: окно не создано — "
-		"панель создаётся раньше окна, проверь порядок инициализации");
+	// Группы 1..4 собираются из реестра: всё, что есть в spells.csv,
+	// попадает на панель само — новые строки таблицы добавлять в код не нужно
+	for (SpellId id : SpellRegistry::all()) {
+		const SpellInfo& s = SpellRegistry::get(id);
+		if (s.group >= 1 && s.group <= 4)
+			m_groups[static_cast<size_t>(s.group) - 1].push_back(id);
+	}
 
+	const sf::RenderWindow* window = m_context.m_windowPtr->getRenderWindow();
 	const sf::Vector2f winSize(static_cast<float>(window->getSize().x),
 		static_cast<float>(window->getSize().y));
 
 	const float width = m_panelSprite.getGlobalBounds().width;
 	const float height = m_panelSprite.getGlobalBounds().height;
 
-	// Правая часть экрана, нижний край на одной линии с панелью
-	// характеристик. Позиция — допущение: в Java панель стояла на
-	// tileSize * 14 вправо и tileSize * 5 вниз
-	m_panelSprite.setPosition(static_cast<int>(winSize.x) / 2, static_cast<int>(winSize.y) - height - 144.f);
-
+	// Сначала позиция, потом ячейки — иначе прямоугольники считаются от (0,0)
+	m_panelSprite.setPosition(static_cast<int>(winSize.x) / 2,
+		static_cast<int>(winSize.y) - height - 144.f);
 	createPanelButtons();
 
-	m_information.setFont(*m_context.m_fontPtr);   // сначала шрифт
+	m_information.setFont(*m_context.m_fontPtr);
 	m_information.setStyle(sf::Text::Italic);
-	m_information.setCharacterSize(16);
+	m_information.setCharacterSize(12);
 	m_information.setFillColor(sf::Color::White);
 }
 
@@ -114,14 +119,13 @@ bool SpellsPanel::handleClick(const sf::Vector2i& mousePos) {
 
 void SpellsPanel::selectSpell(SpellId id) {
 	m_selectedSpell = id;
+	const SpellInfo& info = SpellRegistry::get(id);
 
-	// TODO: передать текущую магию игроку (в Java — gp.player.type_magic)
-	// if (Player* player = m_context.m_playerPtr)
-	//     player->setCurrentSpell(id);
+	if (auto* player = m_context.m_playerPtr)
+		player->setCurrentSpell(id);
 
-	// TODO: большая иконка выбранного заклинания — на контрольную панель
-	// (в Java — gp.controlPanel.selectedLargeIcon)
-	// m_context.m_controlPanelPtr->setSelectedSpellIcon(...);
+	if (auto* cp = m_context.m_controlPanelPtr)
+		cp->onSpellChosen(id);   // единственный вызов: флаг + иконка вместе
 }
 
 // =========================================================================
@@ -154,19 +158,26 @@ void SpellsPanel::drawSpellList(sf::RenderTarget* target) {
 	for (size_t i = 0; i < visible; ++i) {
 		const SpellInfo& info = SpellRegistry::get(group[i]);
 
-		// Выбранное заклинание рисуется иконкой с жёлтой рамкой
-		const bool selected = (group[i] == m_selectedSpell);
-		const std::string& path = selected ? info.selectedIconPath : info.smallIconPath;
-
-		sf::Sprite icon(AssetManager::getTexture(path));
+		sf::Sprite icon(AssetManager::getTexture(info.smallIconPath));
 		const auto ts = icon.getTexture()->getSize();
-		icon.setScale(40.f / ts.x, 40.f / ts.y);   // растягиваем на ячейку
+		icon.setScale(40.f / ts.x, 40.f / ts.y);
 		icon.setPosition(static_cast<float>(m_iconRects[i].left),
 			static_cast<float>(m_iconRects[i].top));
 		target->draw(icon);
 
-		drawDescription(target, info.description, m_textRects[i]);
+		if (group[i] == m_selectedSpell) {
+			sf::RectangleShape frame(sf::Vector2f(40.f, 40.f));
+			frame.setFillColor(sf::Color::Transparent);
+			frame.setOutlineColor(sf::Color::Yellow);
+			frame.setOutlineThickness(2.f);
+			frame.setPosition(static_cast<float>(m_iconRects[i].left),
+				static_cast<float>(m_iconRects[i].top));
+			target->draw(frame);
+		}
+
+		drawDescription(target, info.desc, m_textRects[i]);
 	}
+
 }
 
 void SpellsPanel::drawDescription(sf::RenderTarget* target, const std::string& text,
@@ -177,11 +188,17 @@ void SpellsPanel::drawDescription(sf::RenderTarget* target, const std::string& t
 	int lineY = 0;
 	while (true) {
 		const size_t nl = text.find('\n', start);
-		const std::string line = (nl == std::string::npos)
+		std::string line = (nl == std::string::npos)
 			? text.substr(start)
 			: text.substr(start, nl - start);
 
-		m_information.setString(line);
+		// Срезать \r, оставшийся от Windows-концов строк в CSV
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+
+		// CSV в UTF-8, sf::Text ждёт utf32 — конвертируем явно
+		m_information.setString(
+			sf::String::fromUtf8(line.begin(), line.end()));
 		const float w = m_information.getGlobalBounds().width;
 
 		m_information.setPosition(

@@ -9,6 +9,8 @@
 #include "ai/trade_system.hpp"
 #include "ai/dialogue_repository.hpp"
 
+struct ICombatTarget;
+
 enum class CursorState {
 	Hand,       // ѕалец (по умолчанию)
 	ItemDrag,   // ѕеретаскиваемый предмет
@@ -23,6 +25,7 @@ public:
 
 	void updateHighlighting();
 
+
 	void run();
 
 private:
@@ -30,8 +33,13 @@ private:
 	bool createCursor(const std::string& path);
 	void processInput(const sf::Event& event);
 	void handleContinuousInput();
+	void closePanels();
+
 	void update(sf::Time const& deltaTime);
 	void draw();
+
+	float m_mapWidth = 0.f;    // границы карты, заполн€ютс€ в setupGame
+	float m_mapHeight = 0.f;
 
 	// --- —осто€ние и данные курсора (только внутри класса!) ---
 	sf::Image m_cursorImage;
@@ -56,7 +64,7 @@ private:
 	sf::Clock m_fpsClock;
 	int m_frameCount = 0;
 	float m_currentFps = 0.0f;
-
+	
 	sf::Text m_fpsText;
 	
 	// ƒиалоги
@@ -64,4 +72,6 @@ private:
 	DialogueRepository m_dialogueRepo;
 	TradeSystem m_trade;
 	bool m_prevE = false;
+
+	std::vector<ICombatTarget*> m_monsterTargets;   // владелец зеркала Ч Game
 };

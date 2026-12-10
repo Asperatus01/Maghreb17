@@ -4,6 +4,12 @@
 #include "main/collision_checker.hpp"
 #include <iostream>
 #include <memory>
+#include <algorithm>
+
+namespace {
+	//  лассический кап сопротивлений Diablo
+	constexpr int kMaxResist = 75;
+}
 
 //  арта одна на все персонажи
 const std::unordered_map<Character::AS, std::string> Character::s_stateToAnim = {
@@ -58,21 +64,57 @@ int Character::getAttack() const {
 }
 int Character::getDefense() const { return m_stats.m_defense; }
 
+// ”дары оружием Ч это физика
 void Character::takeDamage(int amount) {
-	if (m_invincible) return;
+	takeDamage(amount, MagicElement::Physical);
+}
 
-	int damage = amount - m_stats.m_defense;
-	if (damage < 0) damage = 0;
+// ѕолучение урона от снар€дов, магии и оружи€ Ч едина€ точка
+void Character::takeDamage(int amount, MagicElement element) {
+	if (!isAlive() || m_invincible) return;   // мЄртвый и неу€звимый урона не получают
 
-	m_stats.m_life -= damage;
+	m_stats.m_life = std::max(0, m_stats.m_life - applyDamage(amount, element));
 	m_takingDamage = true;
-	m_invincible = true; // включаем неу€звимость после удара
+	m_invincible = true;                      // включаем неу€звимость после удара
 
 	if (m_stats.m_life <= 0) {
 		m_stats.m_life = 0;
-		m_dying = true;
+		m_dying = true;                       // getRating подхватит анимацию смерти
 	}
 }
+
+int Character::applyDamage(int amount, MagicElement element) const {
+	if (element == MagicElement::Physical) {
+		// ‘изика против защиты: плоский вычет.
+		// TODO: формула попадани€/урона по канону, когда дойдЄм до бо€ оружием
+		return std::max(0, amount - m_stats.m_defense);
+	}
+
+	int resist = 0;
+	switch (element) {
+	case MagicElement::Fire:      resist = m_stats.m_resistFire;    break;
+	case MagicElement::Lightning: resist = m_stats.m_resistLighting; break;
+	case MagicElement::Magic:     resist = m_stats.m_resistMagic;   break;
+	default: break;
+	}
+	resist = std::min(kMaxResist, std::max(0, resist));
+	return std::max(0, amount - amount * resist / 100);
+}
+
+bool Character::isAlive() const {
+	// ”мирающий (анимаци€ смерти ещЄ идЄт) и мЄртвый урона не принимают
+	return !m_dying && !m_isDead && m_stats.m_life > 0;
+}
+
+
+// ÷ель дл€ попадани€ снар€да, магии
+sf::FloatRect Character::getBounds() const {
+	// TODO: если у Entity есть сво€ функци€ охвата (getGlobalBounds
+	// спрайта или фигуры) Ч подставь еЄ, чтобы пр€моугольник совпадал
+	// с тем, чем рисуешь
+	return getWorldCoordSolid();
+}
+
 
 // ѕередача оружи€ монстру
 void Character::equipFromRegistry(const std::string& itemName) {

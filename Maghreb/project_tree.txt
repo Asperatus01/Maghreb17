@@ -1,0 +1,3139 @@
+‘âàãªâãà  ¯ ¯®ª
+‘¥à¨©­ë© ­®¬¥à â®¬ : 4AFB-2446
+C:.
+³   Maghreb.vcxproj
+³   Maghreb.vcxproj.filters
+³   Maghreb.vcxproj.user
+³   openal32.dll
+³   project_tree.txt
+³   README.md
+³   sfml-audio-2.dll
+³   sfml-audio-d-2.dll
+³   sfml-graphics-2.dll
+³   sfml-graphics-d-2.dll
+³   sfml-network-2.dll
+³   sfml-network-d-2.dll
+³   sfml-system-2.dll
+³   sfml-system-d-2.dll
+³   sfml-window-2.dll
+³   sfml-window-d-2.dll
+³   vcruntime140_1d.dll
+³   
+ÃÄÄÄinclude
+³   ÃÄÄÄai
+³   ³       ai_controller.hpp
+³   ³       combat_system.hpp
+³   ³       dialogue_repository.hpp
+³   ³       dialogue_system.hpp
+³   ³       direction.hpp
+³   ³       loot_system.hpp
+³   ³       movement_controller.hpp
+³   ³       path_finder.hpp
+³   ³       trade_system.hpp
+³   ³       
+³   ÃÄÄÄentities
+³   ³       character.hpp
+³   ³       enemy.hpp
+³   ³       entity.hpp
+³   ³       npc.hpp
+³   ³       player.hpp
+³   ³       stats_component.hpp
+³   ³       
+³   ÃÄÄÄloader
+³   ³       tile_manager.hpp
+³   ³       
+³   ÃÄÄÄmagic
+³   ³       missile.hpp
+³   ³       missile_manager.hpp
+³   ³       
+³   ÃÄÄÄmain
+³   ³       animation_holder.hpp
+³   ³       animation_state.hpp
+³   ³       animator.hpp
+³   ³       asset_manager.hpp
+³   ³       asset_setter.hpp
+³   ³       collision_checker.hpp
+³   ³       collision_grid.hpp
+³   ³       event_manager.hpp
+³   ³       game.hpp
+³   ³       mouse_handler.hpp
+³   ³       shared_context.hpp
+³   ³       window.hpp
+³   ³       
+³   ÃÄÄÄmonsters
+³   ³       skelbow.hpp
+³   ³       
+³   ÃÄÄÄnlohmann
+³   ³       json.hpp
+³   ³       
+³   ÃÄÄÄobjects
+³   ³       broken_column.hpp
+³   ³       chest_left.hpp
+³   ³       chest_right.hpp
+³   ³       column.hpp
+³   ³       equipment.hpp
+³   ³       item_entity.hpp
+³   ³       item_registry.hpp
+³   ³       item_stats.hpp
+³   ³       landscape.hpp
+³   ³       sprite_effect.hpp
+³   ³       
+³   ÃÄÄÄpanels
+³   ³       character_panel.hpp
+³   ³       control_panel.hpp
+³   ³       inventory.hpp
+³   ³       missiles.hpp
+³   ³       panel.hpp
+³   ³       spells.hpp
+³   ³       spells_panel.hpp
+³   ³       
+³   ÃÄÄÄsound
+³   ³       music_player.hpp
+³   ³       sound_player.hpp
+³   ³       
+³   ÃÄÄÄstates
+³   ³       state_manager.hpp
+³   ³       
+³   ÀÄÄÄutils
+³           csv.hpp
+³           string_utils.hpp
+³           type_converter.hpp
+³           utils.hpp
+³           
+ÃÄÄÄlibs
+³   ÀÄÄÄtmxlite
+³       ÃÄÄÄinclude
+³       ³   ÀÄÄÄtmxlite
+³       ³       ³   Config.hpp
+³       ³       ³   FreeFuncs.hpp
+³       ³       ³   ImageLayer.hpp
+³       ³       ³   Layer.hpp
+³       ³       ³   LayerGroup.hpp
+³       ³       ³   Map.hpp
+³       ³       ³   Object.hpp
+³       ³       ³   ObjectGroup.hpp
+³       ³       ³   ObjectTypes.hpp
+³       ³       ³   Property.hpp
+³       ³       ³   TileLayer.hpp
+³       ³       ³   Tileset.hpp
+³       ³       ³   Types.hpp
+³       ³       ³   Types.inl
+³       ³       ³   
+³       ³       ÀÄÄÄdetail
+³       ³               Android.hpp
+³       ³               Log.hpp
+³       ³               
+³       ÀÄÄÄsrc
+³           ³   FreeFuncs.cpp
+³           ³   ImageLayer.cpp
+³           ³   LayerGroup.cpp
+³           ³   Map.cpp
+³           ³   miniz.c
+³           ³   miniz.h
+³           ³   Object.cpp
+³           ³   ObjectGroup.cpp
+³           ³   ObjectTypes.cpp
+³           ³   Property.cpp
+³           ³   TileLayer.cpp
+³           ³   Tileset.cpp
+³           ³   
+³           ÀÄÄÄdetail
+³                   pugiconfig.hpp
+³                   pugixml.cpp
+³                   pugixml.hpp
+³                   
+ÃÄÄÄres
+³   ÃÄÄÄcharacter
+³   ³       character.png
+³   ³       charDown.png
+³   ³       charUp.png
+³   ³       
+³   ÃÄÄÄcursor
+³   ³       cursorfinger.png
+³   ³       icon.png
+³   ³       meskhad.png
+³   ³       
+³   ÃÄÄÄdata
+³   ³       dialogues.json
+³   ³       inventory.csv
+³   ³       missiles.csv
+³   ³       player_animations.json
+³   ³       spells.csv
+³   ³       spellsŽ¡é ï.csv
+³   ³       
+³   ÃÄÄÄdialogue
+³   ³   ³   pentbig.png
+³   ³   ³   pentsmall.png
+³   ³   ³   textbox.png
+³   ³   ³   textbox2.png
+³   ³   ³   
+³   ³   ÀÄÄÄsliderbar
+³   ³           left_side.png
+³   ³           pressed_down.png
+³   ³           pressed_up.png
+³   ³           released_down.png
+³   ³           released_up.png
+³   ³           right_side.png
+³   ³           slider.png
+³   ³           
+³   ÃÄÄÄfonts
+³   ³       arial.ttf
+³   ³       a_AvanteBs.ttf
+³   ³       diablofont.otf
+³   ³       Sansation.ttf
+³   ³       
+³   ÃÄÄÄimage
+³   ÃÄÄÄinteractive
+³   ³       draytree.png
+³   ³       trunk.png
+³   ³       
+³   ÃÄÄÄintro
+³   ³       intro.png
+³   ³       intro_text.png
+³   ³       Maghreb_Intro_Small.png
+³   ³       
+³   ÃÄÄÄinventory
+³   ³       inventory.png
+³   ³       storage.png
+³   ³       
+³   ÃÄÄÄitems
+³   ³   ³   axe.png
+³   ³   ³   bottle_red.png
+³   ³   ³   bow.png
+³   ³   ³   crownf.png
+³   ³   ³   fbook.png
+³   ³   ³   fbow.png
+³   ³   ³   fbttle.png
+³   ³   ³   fbttlebb.png
+³   ³   ³   fbttlebl.png
+³   ³   ³   fbttlebr.png
+³   ³   ³   fbttleby.png
+³   ³   ³   fbttledb.png
+³   ³   ³   fbttledy.png
+³   ³   ³   fbttlewh.png
+³   ³   ³   flazstaf.png
+³   ³   ³   FPlateAr.png
+³   ³   ³   goldflip.png
+³   ³   ³   helmet.png
+³   ³   ³   larmor.png
+³   ³   ³   mace.png
+³   ³   ³   manaflip.png
+³   ³   ³   ring.png
+³   ³   ³   scroll.png
+³   ³   ³   shield.png
+³   ³   ³   staff.png
+³   ³   ³   swrdflip.png
+³   ³   ³   wshield.png
+³   ³   ³   
+³   ³   ÀÄÄÄduration_icons
+³   ³           armor_red.png
+³   ³           armor_yellow.png
+³   ³           axe_red.png
+³   ³           axe_yellow.png
+³   ³           bow_red.png
+³   ³           bow_yellow.png
+³   ³           helmet_red.png
+³   ³           helmet_yellow.png
+³   ³           mace_red.png
+³   ³           mace_yellow.png
+³   ³           shield_red.png
+³   ³           shield_yellow.png
+³   ³           staff_red.png
+³   ³           staff_yellow.png
+³   ³           sword_red.png
+³   ³           sword_yellow.png
+³   ³           
+³   ÃÄÄÄjson
+³   ³       Jesmaodan2.json
+³   ³       Jesmaodan3.json
+³   ³       mountain.png
+³   ³       terrain_atlas.png
+³   ³       terrain_atlas01.png
+³   ³       TestPolygon.json
+³   ³       TestPolygon.png
+³   ³       TextMap.json
+³   ³       Townhall.json
+³   ³       Townhall.png
+³   ³       trees.json
+³   ³       UgriumLarge.json
+³   ³       
+³   ÃÄÄÄlevels
+³   ³       Maghreb_level_01.tmx
+³   ³       Maghreb_level_02.tmx
+³   ³       Maghreb_level_03.tmx
+³   ³       Maghreb_level_04_town.tmx
+³   ³       terrain_atlas.png
+³   ³       terrain_atlas.tsx
+³   ³       
+³   ÃÄÄÄmissiles
+³   ³       acidbf01.png
+³   ³       acidbf02.png
+³   ³       acidbf03.png
+³   ³       acidbf04.png
+³   ³       acidbf05.png
+³   ³       acidbf06.png
+³   ³       acidbf07.png
+³   ³       acidbf08.png
+³   ³       acidbf09.png
+³   ³       acidbf10.png
+³   ³       acidbf11.png
+³   ³       acidbf12.png
+³   ³       acidbf13.png
+³   ³       acidbf14.png
+³   ³       acidbf15.png
+³   ³       acidbf16.png
+³   ³       acidpud01.png
+³   ³       acidpud02.png
+³   ³       acidspla.png
+³   ³       arrows.png
+³   ³       bigexp.png
+³   ³       blodbur01.png
+³   ³       blodbur02.png
+³   ³       blodbur03.png
+³   ³       blodburs.png
+³   ³       blood01.png
+³   ³       blood02.png
+³   ³       blood03.png
+³   ³       blood04.png
+³   ³       bluexbk.png
+³   ³       bluexfr.png
+³   ³       bone01.png
+³   ³       bone02.png
+³   ³       bone03.png
+³   ³       doom01.png
+³   ³       doom02.png
+³   ³       doom03.png
+³   ³       doom04.png
+³   ³       doom05.png
+³   ³       doom06.png
+³   ³       doom07.png
+³   ³       doom08.png
+³   ³       doom09.png
+³   ³       doomexp.png
+³   ³       ethrshld.png
+³   ³       farrow01.png
+³   ³       farrow02.png
+³   ³       farrow03.png
+³   ³       farrow04.png
+³   ³       farrow05.png
+³   ³       farrow06.png
+³   ³       farrow07.png
+³   ³       farrow08.png
+³   ³       farrow09.png
+³   ³       farrow10.png
+³   ³       farrow11.png
+³   ³       farrow12.png
+³   ³       farrow13.png
+³   ³       farrow14.png
+³   ³       farrow15.png
+³   ³       farrow16.png
+³   ³       firarwex.png
+³   ³       fireba01.png
+³   ³       fireba02.png
+³   ³       fireba03.png
+³   ³       fireba04.png
+³   ³       fireba05.png
+³   ³       fireba06.png
+³   ³       fireba07.png
+³   ³       fireba08.png
+³   ³       fireba09.png
+³   ³       fireba10.png
+³   ³       fireba11.png
+³   ³       fireba12.png
+³   ³       fireba13.png
+³   ³       fireba14.png
+³   ³       fireba15.png
+³   ³       fireba16.png
+³   ³       fireplar.png
+³   ³       firerun01.png
+³   ³       firerun02.png
+³   ³       firerun03.png
+³   ³       firerun04.png
+³   ³       firerun05.png
+³   ³       firerun06.png
+³   ³       firerun07.png
+³   ³       firerun08.png
+³   ³       firewal01.png
+³   ³       firewal02.png
+³   ³       flamel01.png
+³   ³       flamel02.png
+³   ³       flamel03.png
+³   ³       flamel04.png
+³   ³       flamel05.png
+³   ³       flamel06.png
+³   ³       flamel07.png
+³   ³       flamel08.png
+³   ³       flamel09.png
+³   ³       flamel10.png
+³   ³       flamel11.png
+³   ³       flamel12.png
+³   ³       flamel13.png
+³   ³       flamel14.png
+³   ³       flamel15.png
+³   ³       flamel16.png
+³   ³       flames01.png
+³   ³       flames02.png
+³   ³       flames03.png
+³   ³       flames04.png
+³   ³       flames05.png
+³   ³       flames06.png
+³   ³       flames07.png
+³   ³       flames08.png
+³   ³       flames09.png
+³   ³       flames10.png
+³   ³       flames11.png
+³   ³       flames12.png
+³   ³       flames13.png
+³   ³       flames14.png
+³   ³       flames15.png
+³   ³       flames16.png
+³   ³       flaml01.png
+³   ³       flaml02.png
+³   ³       flaml03.png
+³   ³       flaml04.png
+³   ³       flaml05.png
+³   ³       flaml06.png
+³   ³       flaml07.png
+³   ³       flaml08.png
+³   ³       flams01.png
+³   ³       flams02.png
+³   ³       flams03.png
+³   ³       flams04.png
+³   ³       flams05.png
+³   ³       flams06.png
+³   ³       flams07.png
+³   ³       flams08.png
+³   ³       flare.png
+³   ³       flareexp.png
+³   ³       guard01.png
+³   ³       guard02.png
+³   ³       guard03.png
+³   ³       guard23.png
+³   ³       holy01.png
+³   ³       holy02.png
+³   ³       holy03.png
+³   ³       holy04.png
+³   ³       holy05.png
+³   ³       holy06.png
+³   ³       holy07.png
+³   ³       holy08.png
+³   ³       holy09.png
+³   ³       holy10.png
+³   ³       holy11.png
+³   ³       holy12.png
+³   ³       holy13.png
+³   ³       holy14.png
+³   ³       holy15.png
+³   ³       holy16.png
+³   ³       holyexpl.png
+³   ³       inferno.png
+³   ³       krull.png
+³   ³       larrow01.png
+³   ³       larrow02.png
+³   ³       larrow03.png
+³   ³       larrow04.png
+³   ³       larrow05.png
+³   ³       larrow06.png
+³   ³       larrow07.png
+³   ³       larrow08.png
+³   ³       larrow09.png
+³   ³       larrow10.png
+³   ³       larrow11.png
+³   ³       larrow12.png
+³   ³       larrow13.png
+³   ³       larrow14.png
+³   ³       larrow15.png
+³   ³       larrow16.png
+³   ³       lghning.png
+³   ³       magball01.png
+³   ³       magball02.png
+³   ³       magball03.png
+³   ³       magball04.png
+³   ³       magball05.png
+³   ³       magball06.png
+³   ³       magball07.png
+³   ³       magball08.png
+³   ³       magblos.png
+³   ³       manashld.png
+³   ³       metlhit01.png
+³   ³       metlhit02.png
+³   ³       metlhit03.png
+³   ³       mindmace.png
+³   ³       miniltng.png
+³   ³       newexp.png
+³   ³       portal.png
+³   ³       portal01.png
+³   ³       portal02.png
+³   ³       portalu.png
+³   ³       ressur.png
+³   ³       rportal01.png
+³   ³       rportal02.png
+³   ³       scbsexpb.png
+³   ³       scbsexpc.png
+³   ³       scbsexpd.png
+³   ³       scubmisb.png
+³   ³       scubmisc.png
+³   ³       scubmisd.png
+³   ³       sentfr.png
+³   ³       sentout.png
+³   ³       sentup.png
+³   ³       shatter01.png
+³   ³       sklball01.png
+³   ³       sklball02.png
+³   ³       sklball03.png
+³   ³       sklball04.png
+³   ³       sklball05.png
+³   ³       sklball06.png
+³   ³       sklball07.png
+³   ³       sklball08.png
+³   ³       sklball09.png
+³   ³       thinlght.png
+³   ³       
+³   ÃÄÄÄmissilesExp
+³   ³       acidbf01.png
+³   ³       acidbf02.png
+³   ³       acidbf03.png
+³   ³       acidbf04.png
+³   ³       acidbf05.png
+³   ³       acidbf06.png
+³   ³       acidbf07.png
+³   ³       acidbf08.png
+³   ³       acidbf09.png
+³   ³       acidbf10.png
+³   ³       acidbf11.png
+³   ³       acidbf12.png
+³   ³       acidbf13.png
+³   ³       acidbf14.png
+³   ³       acidbf15.png
+³   ³       acidbf16.png
+³   ³       acidpud01.png
+³   ³       acidpud02.png
+³   ³       acidspla.png
+³   ³       arrows.png
+³   ³       bigexp.png
+³   ³       blodbur00.png
+³   ³       blodbur01.png
+³   ³       blodbur02.png
+³   ³       blodburs.png
+³   ³       blood01.png
+³   ³       blood02.png
+³   ³       blood03.png
+³   ³       blood04.png
+³   ³       bluexbk.png
+³   ³       bluexfr.png
+³   ³       bone01.png
+³   ³       bone02.png
+³   ³       bone03.png
+³   ³       doom01.png
+³   ³       doom02.png
+³   ³       doom03.png
+³   ³       doom04.png
+³   ³       doom05.png
+³   ³       doom06.png
+³   ³       doom07.png
+³   ³       doom08.png
+³   ³       doom09.png
+³   ³       doomexp.png
+³   ³       ethrshld.png
+³   ³       export.py
+³   ³       farrow01.png
+³   ³       farrow02.png
+³   ³       farrow03.png
+³   ³       farrow04.png
+³   ³       farrow05.png
+³   ³       farrow06.png
+³   ³       farrow07.png
+³   ³       farrow08.png
+³   ³       farrow09.png
+³   ³       farrow10.png
+³   ³       farrow11.png
+³   ³       farrow12.png
+³   ³       farrow13.png
+³   ³       farrow14.png
+³   ³       farrow15.png
+³   ³       farrow16.png
+³   ³       firarwex.png
+³   ³       fireba01.png
+³   ³       fireba02.png
+³   ³       fireba03.png
+³   ³       fireba04.png
+³   ³       fireba05.png
+³   ³       fireba06.png
+³   ³       fireba07.png
+³   ³       fireba08.png
+³   ³       fireba09.png
+³   ³       fireba10.png
+³   ³       fireba11.png
+³   ³       fireba12.png
+³   ³       fireba13.png
+³   ³       fireba14.png
+³   ³       fireba15.png
+³   ³       fireba16.png
+³   ³       Fireplar.png
+³   ³       firerun01.png
+³   ³       firerun02.png
+³   ³       firerun03.png
+³   ³       firerun04.png
+³   ³       firerun05.png
+³   ³       firerun06.png
+³   ³       firerun07.png
+³   ³       firerun08.png
+³   ³       firewal01.png
+³   ³       firewal02.png
+³   ³       flamel01.png
+³   ³       flamel02.png
+³   ³       flamel03.png
+³   ³       flamel04.png
+³   ³       flamel05.png
+³   ³       flamel06.png
+³   ³       flamel07.png
+³   ³       flamel08.png
+³   ³       flamel09.png
+³   ³       flamel10.png
+³   ³       flamel11.png
+³   ³       flamel12.png
+³   ³       flamel13.png
+³   ³       flamel14.png
+³   ³       flamel15.png
+³   ³       flamel16.png
+³   ³       flames01.png
+³   ³       flames02.png
+³   ³       flames03.png
+³   ³       flames04.png
+³   ³       flames05.png
+³   ³       flames06.png
+³   ³       flames07.png
+³   ³       flames08.png
+³   ³       flames09.png
+³   ³       flames10.png
+³   ³       flames11.png
+³   ³       flames12.png
+³   ³       flames13.png
+³   ³       flames14.png
+³   ³       flames15.png
+³   ³       flames16.png
+³   ³       flaml01.png
+³   ³       flaml02.png
+³   ³       flaml03.png
+³   ³       flaml04.png
+³   ³       flaml05.png
+³   ³       flaml06.png
+³   ³       flaml07.png
+³   ³       flaml08.png
+³   ³       flams01.png
+³   ³       flams02.png
+³   ³       flams03.png
+³   ³       flams04.png
+³   ³       flams05.png
+³   ³       flams06.png
+³   ³       flams07.png
+³   ³       flams08.png
+³   ³       flare.png
+³   ³       flareexp.png
+³   ³       gfx_list.txt
+³   ³       guard01.png
+³   ³       guard02.png
+³   ³       guard03.png
+³   ³       holy01.png
+³   ³       holy02.png
+³   ³       holy03.png
+³   ³       holy04.png
+³   ³       holy05.png
+³   ³       holy06.png
+³   ³       holy07.png
+³   ³       holy08.png
+³   ³       holy09.png
+³   ³       holy10.png
+³   ³       holy11.png
+³   ³       holy12.png
+³   ³       holy13.png
+³   ³       holy14.png
+³   ³       holy15.png
+³   ³       holy16.png
+³   ³       holyexpl.png
+³   ³       inferno.png
+³   ³       krull.png
+³   ³       larrow01.png
+³   ³       larrow02.png
+³   ³       larrow03.png
+³   ³       larrow04.png
+³   ³       larrow05.png
+³   ³       larrow06.png
+³   ³       larrow07.png
+³   ³       larrow08.png
+³   ³       larrow09.png
+³   ³       larrow10.png
+³   ³       larrow11.png
+³   ³       larrow12.png
+³   ³       larrow13.png
+³   ³       larrow14.png
+³   ³       larrow15.png
+³   ³       larrow16.png
+³   ³       lghning.png
+³   ³       magball01.png
+³   ³       magball02.png
+³   ³       magball03.png
+³   ³       magball04.png
+³   ³       magball05.png
+³   ³       magball06.png
+³   ³       magball07.png
+³   ³       magball08.png
+³   ³       magblos.png
+³   ³       manashld.png
+³   ³       metlhit01.png
+³   ³       metlhit02.png
+³   ³       metlhit03.png
+³   ³       mindmace.png
+³   ³       miniltng.png
+³   ³       newexp.png
+³   ³       Portal.png
+³   ³       portal01.png
+³   ³       portal02.png
+³   ³       portalu.png
+³   ³       ressur01.png
+³   ³       rportal01.png
+³   ³       rportal02.png
+³   ³       scbsexpb.png
+³   ³       Scbsexpc.png
+³   ³       Scbsexpd.png
+³   ³       scubmisb.png
+³   ³       Scubmisc.png
+³   ³       Scubmisd.png
+³   ³       sentfr.png
+³   ³       sentout.png
+³   ³       sentup.png
+³   ³       shatter01.png
+³   ³       sklball01.png
+³   ³       sklball02.png
+³   ³       sklball03.png
+³   ³       sklball04.png
+³   ³       sklball05.png
+³   ³       sklball06.png
+³   ³       sklball07.png
+³   ³       sklball08.png
+³   ³       sklball09.png
+³   ³       thinlght.png
+³   ³       
+³   ÃÄÄÄmonsters
+³   ³   ÃÄÄÄbat
+³   ³   ³       bata.png
+³   ³   ³       batd.png
+³   ³   ³       bath.png
+³   ³   ³       batn.png
+³   ³   ³       batw.png
+³   ³   ³       
+³   ³   ÃÄÄÄfalspear
+³   ³   ³       phalla.png
+³   ³   ³       phalld.png
+³   ³   ³       phallh.png
+³   ³   ³       phalln.png
+³   ³   ³       phalls.png
+³   ³   ³       phallw.png
+³   ³   ³       
+³   ³   ÃÄÄÄfalsword
+³   ³   ³       falla.png
+³   ³   ³       falld.png
+³   ³   ³       fallh.png
+³   ³   ³       falln.png
+³   ³   ³       falls.png
+³   ³   ³       fallw.png
+³   ³   ³       
+³   ³   ÃÄÄÄfat
+³   ³   ³       fata.png
+³   ³   ³       fatd.png
+³   ³   ³       fath.png
+³   ³   ³       fatn.png
+³   ³   ³       fats.png
+³   ³   ³       fatw.png
+³   ³   ³       
+³   ³   ÃÄÄÄgolem
+³   ³   ³       golema.png
+³   ³   ³       golemd.png
+³   ³   ³       golems.png
+³   ³   ³       golems1.png
+³   ³   ³       golemw.png
+³   ³   ³       
+³   ³   ÃÄÄÄgreenslime
+³   ³   ³       greenslime_down_1.png
+³   ³   ³       greenslime_down_2.png
+³   ³   ³       
+³   ³   ÃÄÄÄskelaxe
+³   ³   ³       sklaxa.png
+³   ³   ³       sklaxd.png
+³   ³   ³       sklaxh.png
+³   ³   ³       sklaxn.png
+³   ³   ³       sklaxs.png
+³   ³   ³       sklaxw.png
+³   ³   ³       
+³   ³   ÃÄÄÄskelbow
+³   ³   ³       arrows.png
+³   ³   ³       MaketArrow.png
+³   ³   ³       sklbwa.png
+³   ³   ³       sklbwd.png
+³   ³   ³       sklbwh.png
+³   ³   ³       sklbwn.png
+³   ³   ³       sklbws.png
+³   ³   ³       sklbww.png
+³   ³   ³       
+³   ³   ÃÄÄÄsneak
+³   ³   ³       sneaka.png
+³   ³   ³       sneakd.png
+³   ³   ³       sneakh.png
+³   ³   ³       sneakn.png
+³   ³   ³       sneaks.png
+³   ³   ³       sneakw.png
+³   ³   ³       
+³   ³   ÀÄÄÄzombie
+³   ³           zombiea.png
+³   ³           zombied.png
+³   ³           zombieh.png
+³   ³           zombien.png
+³   ³           zombies.png
+³   ³           zombiew.png
+³   ³           
+³   ÃÄÄÄnpc
+³   ³       healer.png
+³   ³       HealerGreeting.wav
+³   ³       pegkid1.png
+³   ³       priest8.png
+³   ³       smithn.png
+³   ³       smithw.png
+³   ³       witch.png
+³   ³       wmnn.png
+³   ³       wmnw.png
+³   ³       
+³   ÃÄÄÄobjects
+³   ³   ÃÄÄÄamulet
+³   ³   ³       Optic Amulet.png
+³   ³   ³       
+³   ³   ÃÄÄÄarmor
+³   ³   ³       Breast Plate.png
+³   ³   ³       Cape.png
+³   ³   ³       Chain Mail.png
+³   ³   ³       Cloak.png
+³   ³   ³       Field Plate Mail.png
+³   ³   ³       Full Plate Mail.png
+³   ³   ³       Gothic Plate.png
+³   ³   ³       Hard Leather Armor.png
+³   ³   ³       Leather Armor.png
+³   ³   ³       Quilted Armor.png
+³   ³   ³       Rags.png
+³   ³   ³       Ring Mail.png
+³   ³   ³       Robe.png
+³   ³   ³       Scale Mail.png
+³   ³   ³       Splint Mail.png
+³   ³   ³       Studded Leather Armor.png
+³   ³   ³       
+³   ³   ÃÄÄÄaxe
+³   ³   ³       Axe.png
+³   ³   ³       Battle Axe.png
+³   ³   ³       Broad Axe.png
+³   ³   ³       Great Axe.png
+³   ³   ³       Large Axe.png
+³   ³   ³       Small Axe.png
+³   ³   ³       
+³   ³   ÃÄÄÄbook
+³   ³   ³       book1.png
+³   ³   ³       book2.png
+³   ³   ³       book3.png
+³   ³   ³       
+³   ³   ÃÄÄÄbow
+³   ³   ³       Composite Bow.png
+³   ³   ³       Hunters Bow.png
+³   ³   ³       Long Battle Bow.png
+³   ³   ³       Long Bow.png
+³   ³   ³       Long War Bow.png
+³   ³   ³       Short Battle Bow.png
+³   ³   ³       Short Bow.png
+³   ³   ³       Short War Bow.png
+³   ³   ³       
+³   ³   ÃÄÄÄcolumn
+³   ³   ³       broken_column.png
+³   ³   ³       column.png
+³   ³   ³       
+³   ³   ÃÄÄÄgold
+³   ³   ³       many_gold.png
+³   ³   ³       medium_gold.png
+³   ³   ³       small_gold.png
+³   ³   ³       
+³   ³   ÃÄÄÄhelm
+³   ³   ³       Cap.png
+³   ³   ³       Crown.png
+³   ³   ³       Full Helm.png
+³   ³   ³       Great Helm.png
+³   ³   ³       Helm.png
+³   ³   ³       Skull Cap.png
+³   ³   ³       
+³   ³   ÃÄÄÄlighting
+³   ³   ³       candle2.png
+³   ³   ³       skullfire.png
+³   ³   ³       wtorch1.png
+³   ³   ³       wtorch2.png
+³   ³   ³       wtorch3.png
+³   ³   ³       wtorch4.png
+³   ³   ³       
+³   ³   ÃÄÄÄmace
+³   ³   ³       Club.png
+³   ³   ³       Flail.png
+³   ³   ³       Mace.png
+³   ³   ³       Maul.png
+³   ³   ³       Morning Star.png
+³   ³   ³       Spiked Club.png
+³   ³   ³       War Hammer.png
+³   ³   ³       
+³   ³   ÃÄÄÄpotion
+³   ³   ³       Choking Gas Potion.png
+³   ³   ³       Exploding Potion.png
+³   ³   ³       Full Health Potion.png
+³   ³   ³       Full Mana Potion.png
+³   ³   ³       Full Rebirth Potion.png
+³   ³   ³       Full Rejuvenation Potions.png
+³   ³   ³       Fulminating Potion.png
+³   ³   ³       Healing Potion.png
+³   ³   ³       Health Potion.png
+³   ³   ³       Light Healing Potion.png
+³   ³   ³       Light Mana Potion.png
+³   ³   ³       Mana Potion.png
+³   ³   ³       Minor Healing Potion.png
+³   ³   ³       Minor Mana Potion.png
+³   ³   ³       Oil Potion.png
+³   ³   ³       Rancid Gas Potion.png
+³   ³   ³       Rebirth Potion.png
+³   ³   ³       Rejuvenation Potions.png
+³   ³   ³       Strangling Gas Potion.png
+³   ³   ³       
+³   ³   ÃÄÄÄring
+³   ³   ³       Simple Ring.png
+³   ³   ³       
+³   ³   ÃÄÄÄshield
+³   ³   ³       buckler.png
+³   ³   ³       gotic_shield.png
+³   ³   ³       kite_shield.png
+³   ³   ³       large_shield .png
+³   ³   ³       small_shield.png
+³   ³   ³       tower_shield.png
+³   ³   ³       
+³   ³   ÃÄÄÄstaff
+³   ³   ³       composite_staff.png
+³   ³   ³       long_staff.png
+³   ³   ³       quarter_staff.png
+³   ³   ³       short_sword.png
+³   ³   ³       war_staff.png
+³   ³   ³       
+³   ³   ÃÄÄÄstorage
+³   ³   ³       armstand.png
+³   ³   ³       barrel.png
+³   ³   ³       barrelex.png
+³   ³   ³       chest1.png
+³   ³   ³       chest2.png
+³   ³   ³       chest3.png
+³   ³   ³       lzstand.png
+³   ³   ³       sarc.png
+³   ³   ³       weapstnd.png
+³   ³   ³       
+³   ³   ÃÄÄÄsword
+³   ³   ³       bastard_sword.png
+³   ³   ³       blade.png
+³   ³   ³       broad_sword.png
+³   ³   ³       claymore.png
+³   ³   ³       dagger.png
+³   ³   ³       falchion.png
+³   ³   ³       long_sword.png
+³   ³   ³       sabre.png
+³   ³   ³       scimitar.png
+³   ³   ³       short_sword.png
+³   ³   ³       two_handed_sword.png
+³   ³   ³       
+³   ³   ÀÄÄÄtrees
+³   ³           tree01.png
+³   ³           tree02.png
+³   ³           tree03.png
+³   ³           tree04.png
+³   ³           tree05.png
+³   ³           tree06.png
+³   ³           tree07.png
+³   ³           tree08.png
+³   ³           tree09.png
+³   ³           tree10.png
+³   ³           tree11.png
+³   ³           tree12.png
+³   ³           
+³   ÃÄÄÄpanel
+³   ³   ³   bulbleft.png
+³   ³   ³   bulbright.png
+³   ³   ³   golddrop.png
+³   ³   ³   panel.png
+³   ³   ³   panel_both.png
+³   ³   ³   panel_left.png
+³   ³   ³   panel_right.png
+³   ³   ³   
+³   ³   ÀÄÄÄpanelbutton
+³   ³           charDown.png
+³   ³           charUp.png
+³   ³           invDown.png
+³   ³           invUp.png
+³   ³           mapDown.png
+³   ³           mapUp.png
+³   ³           menuDown.png
+³   ³           menuUp.png
+³   ³           questsDown.png
+³   ³           questsUp.png
+³   ³           spellsDown.png
+³   ³           spellsUp.png
+³   ³           
+³   ÃÄÄÄplayer
+³   ³   ÃÄÄÄrla
+³   ³   ³       rlaas.png
+³   ³   ³       rlaat.png
+³   ³   ³       rlaaw.png
+³   ³   ³       rlafm.png
+³   ³   ³       rlaht.png
+³   ³   ³       rlalm.png
+³   ³   ³       rlaqm.png
+³   ³   ³       rlast.png
+³   ³   ³       rlawl.png
+³   ³   ³       
+³   ³   ÃÄÄÄrlb
+³   ³   ³       rlbas.png
+³   ³   ³       rlbat.png
+³   ³   ³       rlbaw.png
+³   ³   ³       rlbfm.png
+³   ³   ³       rlbht.png
+³   ³   ³       rlblm.png
+³   ³   ³       rlbqm.png
+³   ³   ³       rlbst.png
+³   ³   ³       rlbwl.png
+³   ³   ³       
+³   ³   ÃÄÄÄrld
+³   ³   ³       rldas.png
+³   ³   ³       rldat.png
+³   ³   ³       rldaw.png
+³   ³   ³       rldbl.png
+³   ³   ³       rldfm.png
+³   ³   ³       rldht.png
+³   ³   ³       rldlm.png
+³   ³   ³       rldqm.png
+³   ³   ³       rldst.png
+³   ³   ³       rldwl.png
+³   ³   ³       
+³   ³   ÃÄÄÄrlh
+³   ³   ³       rlhas.png
+³   ³   ³       rlhat.png
+³   ³   ³       rlhaw.png
+³   ³   ³       rlhbl.png
+³   ³   ³       rlhfm.png
+³   ³   ³       rlhht.png
+³   ³   ³       rlhlm.png
+³   ³   ³       rlhqm.png
+³   ³   ³       rlhst.png
+³   ³   ³       rlhwl.png
+³   ³   ³       
+³   ³   ÃÄÄÄrlm
+³   ³   ³       rlmas.png
+³   ³   ³       rlmat.png
+³   ³   ³       rlmaw.png
+³   ³   ³       rlmfm.png
+³   ³   ³       rlmht.png
+³   ³   ³       rlmlm.png
+³   ³   ³       rlmqm.png
+³   ³   ³       rlmst.png
+³   ³   ³       rlmwl.png
+³   ³   ³       
+³   ³   ÃÄÄÄrln
+³   ³   ³       rlnas.png
+³   ³   ³       rlnat.png
+³   ³   ³       rlnaw.png
+³   ³   ³       rlndt.png
+³   ³   ³       rlnfm.png
+³   ³   ³       rlnht.png
+³   ³   ³       rlnlm.png
+³   ³   ³       rlnqm.png
+³   ³   ³       rlnst.png
+³   ³   ³       rlnwl.png
+³   ³   ³       
+³   ³   ÃÄÄÄrls
+³   ³   ³       rlsas.png
+³   ³   ³       rlsat.png
+³   ³   ³       rlsaw.png
+³   ³   ³       rlsfm.png
+³   ³   ³       rlsht.png
+³   ³   ³       rlslm.png
+³   ³   ³       rlsqm.png
+³   ³   ³       rlsst.png
+³   ³   ³       rlswl.png
+³   ³   ³       
+³   ³   ÃÄÄÄrlt
+³   ³   ³       rltas.png
+³   ³   ³       rltat.png
+³   ³   ³       rltaw.png
+³   ³   ³       rltfm.png
+³   ³   ³       rltht.png
+³   ³   ³       rltlm.png
+³   ³   ³       rltqm.png
+³   ³   ³       rltst.png
+³   ³   ³       rltwl.png
+³   ³   ³       
+³   ³   ÀÄÄÄrlu
+³   ³           rluas.png
+³   ³           rluat.png
+³   ³           rluaw.png
+³   ³           rlubl.png
+³   ³           rlufm.png
+³   ³           rluht.png
+³   ³           rlulm.png
+³   ³           rluqm.png
+³   ³           rlust.png
+³   ³           rluwl.png
+³   ³           
+³   ÃÄÄÄquest
+³   ³       quest.png
+³   ³       
+³   ÃÄÄÄsound
+³   ³   ÃÄÄÄgold
+³   ³   ³       gold.wav
+³   ³   ³       gold1.wav
+³   ³   ³       
+³   ³   ÃÄÄÄgolem
+³   ³   ³       golma1.wav
+³   ³   ³       golma2.wav
+³   ³   ³       golmd1.wav
+³   ³   ³       golmd2.wav
+³   ³   ³       golmh1.wav
+³   ³   ³       golmh2.wav
+³   ³   ³       resurrection.wav
+³   ³   ³       
+³   ³   ÃÄÄÄitems
+³   ³   ³       armrfkd.wav
+³   ³   ³       barfire.wav
+³   ³   ³       barlfire.wav
+³   ³   ³       barrel.wav
+³   ³   ³       bfire.wav
+³   ³   ³       bhit.wav
+³   ³   ³       bhit1.wav
+³   ³   ³       chest.wav
+³   ³   ³       doorclos.wav
+³   ³   ³       dooropen.wav
+³   ³   ³       flip.wav
+³   ³   ³       flip1.wav
+³   ³   ³       flipanvl.wav
+³   ³   ³       flipaxe.wav
+³   ³   ³       flipblst.wav
+³   ³   ³       flipbody.wav
+³   ³   ³       flipbook.wav
+³   ³   ³       flipbow.wav
+³   ³   ³       flipcap.wav
+³   ³   ³       flipharm.wav
+³   ³   ³       fliplarm.wav
+³   ³   ³       flipmag.wav
+³   ³   ³       flipmag1.wav
+³   ³   ³       flipmush.wav
+³   ³   ³       flippot.wav
+³   ³   ³       flipring.wav
+³   ³   ³       fliprock.wav
+³   ³   ³       flipsarc.wav
+³   ³   ³       flipscrl.wav
+³   ³   ³       flipshld.wav
+³   ³   ³       flipsign.wav
+³   ³   ³       flipstaf.wav
+³   ³   ³       flipswor.wav
+³   ³   ³       gold.wav
+³   ³   ³       gold1.wav
+³   ³   ³       hlmtfkd.wav
+³   ³   ³       invanvl.wav
+³   ³   ³       invaxe.wav
+³   ³   ³       invblst.wav
+³   ³   ³       invbody.wav
+³   ³   ³       invbook.wav
+³   ³   ³       invbow.wav
+³   ³   ³       invcap.wav
+³   ³   ³       invgrab.wav
+³   ³   ³       invharm.wav
+³   ³   ³       invlarm.wav
+³   ³   ³       invmush.wav
+³   ³   ³       invpot.wav
+³   ³   ³       invring.wav
+³   ³   ³       invrock.wav
+³   ³   ³       invscrol.wav
+³   ³   ³       invshiel.wav
+³   ³   ³       invsign.wav
+³   ³   ³       invstaf.wav
+³   ³   ³       invsword.wav
+³   ³   ³       lever.wav
+³   ³   ³       magic.wav
+³   ³   ³       Magic1.wav
+³   ³   ³       readbook.wav
+³   ³   ³       sarc.wav
+³   ³   ³       sarca.wav
+³   ³   ³       sarcb.wav
+³   ³   ³       shielfkd.wav
+³   ³   ³       sttest.wav
+³   ³   ³       swrdfkd.wav
+³   ³   ³       titlemov.wav
+³   ³   ³       titlslct.wav
+³   ³   ³       Trap.wav
+³   ³   ³       
+³   ³   ÃÄÄÄmisc
+³   ³   ³       acids1.wav
+³   ³   ³       acids2.wav
+³   ³   ³       apoc.wav
+³   ³   ³       arrowall.wav
+³   ³   ³       bfire.wav
+³   ³   ³       blank.wav
+³   ³   ³       bldboil.wav
+³   ³   ³       blodstar.wav
+³   ³   ³       blsimpt.wav
+³   ³   ³       bonesp.wav
+³   ³   ³       bsimpct.wav
+³   ³   ³       bspirit.wav
+³   ³   ³       caldron.wav
+³   ³   ³       cast1.wav
+³   ³   ³       cast10.wav
+³   ³   ³       cast12.wav
+³   ³   ³       cast2.wav
+³   ³   ³       cast3.wav
+³   ³   ³       cast4.wav
+³   ³   ³       cast5.wav
+³   ³   ³       cast6.wav
+³   ³   ³       cast7.wav
+³   ³   ³       cast8.wav
+³   ³   ³       cast9.wav
+³   ³   ³       cbolt.wav
+³   ³   ³       chltning.wav
+³   ³   ³       dead.wav
+³   ³   ³       dserp.wav
+³   ³   ³       dserpatt.wav
+³   ³   ³       elecimp1.wav
+³   ³   ³       elementl.wav
+³   ³   ³       ethereal.wav
+³   ³   ³       fball.wav
+³   ³   ³       fbolt1.wav
+³   ³   ³       fbolt2.wav
+³   ³   ³       firimp1.wav
+³   ³   ³       firimp2.wav
+³   ³   ³       flamwave.wav
+³   ³   ³       flash.wav
+³   ³   ³       fmag.wav
+³   ³   ³       fountain.wav
+³   ³   ³       golum.wav
+³   ³   ³       golumded.wav
+³   ³   ³       grdlanch.wav
+³   ³   ³       gshrine.wav
+³   ³   ³       guard.wav
+³   ³   ³       healing.wav
+³   ³   ³       holybolt.wav
+³   ³   ³       hyper.wav
+³   ³   ³       infravis.wav
+³   ³   ³       invisibl.wav
+³   ³   ³       invpot.wav
+³   ³   ³       lghit.wav
+³   ³   ³       lghit1.wav
+³   ³   ³       Lmag.wav
+³   ³   ³       lning1.wav
+³   ³   ³       ltning.wav
+³   ³   ³       lvl16int.wav
+³   ³   ³       mshield.wav
+³   ³   ³       nova.wav
+³   ³   ³       portal.wav
+³   ³   ³       puddle.wav
+³   ³   ³       questdon.wav
+³   ³   ³       readbook.wav
+³   ³   ³       repair.wav
+³   ³   ³       resur.wav
+³   ³   ³       scurimp.wav
+³   ³   ³       scurse.wav
+³   ³   ³       sentinel.wav
+³   ³   ³       shatter.wav
+³   ³   ³       soulfire.wav
+³   ³   ³       spoutlop.wav
+³   ³   ³       spoutstr.wav
+³   ³   ³       storm.wav
+³   ³   ³       swing.wav
+³   ³   ³       swing2.wav
+³   ³   ³       teleport.wav
+³   ³   ³       tmag.wav
+³   ³   ³       trapdis.wav
+³   ³   ³       vtheft.wav
+³   ³   ³       walk1.wav
+³   ³   ³       walk2.wav
+³   ³   ³       walk3.wav
+³   ³   ³       walk4.wav
+³   ³   ³       wallloop.wav
+³   ³   ³       wallstrt.wav
+³   ³   ³       
+³   ³   ÃÄÄÄmonsters
+³   ³   ³   ÃÄÄÄbat
+³   ³   ³   ³       bata1.wav
+³   ³   ³   ³       bata2.wav
+³   ³   ³   ³       batd1.wav
+³   ³   ³   ³       batd2.wav
+³   ³   ³   ³       bath1.wav
+³   ³   ³   ³       bath2.wav
+³   ³   ³   ³       bats1.wav
+³   ³   ³   ³       bats2.wav
+³   ³   ³   ³       
+³   ³   ³   ÃÄÄÄfalspear
+³   ³   ³   ³       phalla1.wav
+³   ³   ³   ³       phalla2.wav
+³   ³   ³   ³       phalld1.wav
+³   ³   ³   ³       phalld2.wav
+³   ³   ³   ³       phallh1.wav
+³   ³   ³   ³       phallh2.wav
+³   ³   ³   ³       phalls1.wav
+³   ³   ³   ³       phalls2.wav
+³   ³   ³   ³       
+³   ³   ³   ÃÄÄÄfalsword
+³   ³   ³   ³       falla1.wav
+³   ³   ³   ³       falla2.wav
+³   ³   ³   ³       falld1.wav
+³   ³   ³   ³       falld2.wav
+³   ³   ³   ³       fallh1.wav
+³   ³   ³   ³       fallh2.wav
+³   ³   ³   ³       falls1.wav
+³   ³   ³   ³       falls2.wav
+³   ³   ³   ³       
+³   ³   ³   ÃÄÄÄfat
+³   ³   ³   ³       fata1.wav
+³   ³   ³   ³       fata2.wav
+³   ³   ³   ³       fatd1.wav
+³   ³   ³   ³       fatd2.wav
+³   ³   ³   ³       fath1.wav
+³   ³   ³   ³       fath2.wav
+³   ³   ³   ³       fats1.wav
+³   ³   ³   ³       fats2.wav
+³   ³   ³   ³       
+³   ³   ³   ÃÄÄÄsneak
+³   ³   ³   ³       sneaka1.wav
+³   ³   ³   ³       sneaka2.wav
+³   ³   ³   ³       sneakd1.wav
+³   ³   ³   ³       sneakd2.wav
+³   ³   ³   ³       sneakh1.wav
+³   ³   ³   ³       sneakh2.wav
+³   ³   ³   ³       sneaks1.wav
+³   ³   ³   ³       sneaks2.wav
+³   ³   ³   ³       
+³   ³   ³   ÀÄÄÄzombie
+³   ³   ³           zombiea1.wav
+³   ³   ³           zombiea2.wav
+³   ³   ³           zombied1.wav
+³   ³   ³           zombied2.wav
+³   ³   ³           zombieh1.wav
+³   ³   ³           zombieh2.wav
+³   ³   ³           zombies1.wav
+³   ³   ³           zombies2.wav
+³   ³   ³           
+³   ³   ÃÄÄÄmusic
+³   ³   ³       MenuTheme.wav
+³   ³   ³       MissionTheme.wav
+³   ³   ³       TownTheme.wav
+³   ³   ³       
+³   ³   ÃÄÄÄother
+³   ³   ³       blocked.wav
+³   ³   ³       BlueBoyAdventure.wav
+³   ³   ³       burning.wav
+³   ³   ³       chipwall.wav
+³   ³   ³       coin.wav
+³   ³   ³       cursor.wav
+³   ³   ³       cuttree.wav
+³   ³   ³       dont-look-up-main-title-theme.wav
+³   ³   ³       dooropen.wav
+³   ³   ³       Dungeon.wav
+³   ³   ³       fanfare.wav
+³   ³   ³       FinalBattle.wav
+³   ³   ³       gameover.wav
+³   ³   ³       hitmonster.wav
+³   ³   ³       levelup.wav
+³   ³   ³       Merchant.wav
+³   ³   ³       parry.wav
+³   ³   ³       powerup.wav
+³   ³   ³       receivedamage.wav
+³   ³   ³       sleep.wav
+³   ³   ³       speak.wav
+³   ³   ³       stairs.wav
+³   ³   ³       swingweapon.wav
+³   ³   ³       unlock.wav
+³   ³   ³       
+³   ³   ÃÄÄÄplayer
+³   ³   ³       bfire.wav
+³   ³   ³       bhit1.wav
+³   ³   ³       cuttree.wav
+³   ³   ³       damage_player.wav
+³   ³   ³       item_unusable.wav
+³   ³   ³       not_enough_mana.wav
+³   ³   ³       no_many.wav
+³   ³   ³       no_place.wav
+³   ³   ³       road_to_dungeon.wav
+³   ³   ³       So what do I do.wav
+³   ³   ³       walk1.wav
+³   ³   ³       
+³   ³   ÃÄÄÄskelaxe
+³   ³   ³       sklaxa1.wav
+³   ³   ³       sklaxa2.wav
+³   ³   ³       sklaxd1.wav
+³   ³   ³       sklaxd2.wav
+³   ³   ³       sklaxh1.wav
+³   ³   ³       sklaxh2.wav
+³   ³   ³       sklaxs1.wav
+³   ³   ³       sklaxs2.wav
+³   ³   ³       
+³   ³   ÃÄÄÄskelbow
+³   ³   ³       sklbwa1.wav
+³   ³   ³       sklbwa2.wav
+³   ³   ³       sklbwd1.wav
+³   ³   ³       sklbwd2.wav
+³   ³   ³       sklbwh1.wav
+³   ³   ³       sklbwh2.wav
+³   ³   ³       sklbws1.wav
+³   ³   ³       sklbws2.wav
+³   ³   ³       
+³   ³   ÀÄÄÄtowners
+³   ³       ³   HealerGreeting.wav
+³   ³       ³   
+³   ³       ÃÄÄÄhealer
+³   ³       ³       HealerGreeting.wav
+³   ³       ³       healer_first_meeting.wav
+³   ³       ³       quest_find_water.wav
+³   ³       ³       
+³   ³       ÀÄÄÄMolly
+³   ³               MollyGreeting.wav
+³   ³               storage.wav
+³   ³               
+³   ÃÄÄÄspell
+³   ³   ³   resize_icons.py
+³   ³   ³   spellsPanel.png
+³   ³   ³   
+³   ³   ÃÄÄÄiconlarge
+³   ³   ³   ³   Apocalypse.png
+³   ³   ³   ³   Berserk.png
+³   ³   ³   ³   BloodStar.png
+³   ³   ³   ³   BoneSpirit.png
+³   ³   ³   ³   ChainLightning.png
+³   ³   ³   ³   ChargedBolt.png
+³   ³   ³   ³   Elemental.png
+³   ³   ³   ³   FireBall.png
+³   ³   ³   ³   Firebolt.png
+³   ³   ³   ³   FireWall.png
+³   ³   ³   ³   FlameWave.png
+³   ³   ³   ³   Flash.png
+³   ³   ³   ³   Golem.png
+³   ³   ³   ³   Guarding.png
+³   ³   ³   ³   Healing.png
+³   ³   ³   ³   HolyBolt.png
+³   ³   ³   ³   Identify.png
+³   ³   ³   ³   Inferno.png
+³   ³   ³   ³   ItemRepair.png
+³   ³   ³   ³   Lightning.png
+³   ³   ³   ³   LightningWall.png
+³   ³   ³   ³   ManaShield.png
+³   ³   ³   ³   None.png
+³   ³   ³   ³   Nova.png
+³   ³   ³   ³   Reflect.png
+³   ³   ³   ³   Search.png
+³   ³   ³   ³   StaffRecharge.png
+³   ³   ³   ³   TownPortal.png
+³   ³   ³   ³   
+³   ³   ³   ÀÄÄÄicons38
+³   ³   ³           Apocalypse.png
+³   ³   ³           BloodRitual.png
+³   ³   ³           BloodStar.png
+³   ³   ³           BoneSpirit.png
+³   ³   ³           ChainLightning.png
+³   ³   ³           ChargedBolt.png
+³   ³   ³           DoomSerpents.png
+³   ³   ³           Elemental.png
+³   ³   ³           Etherealize.png
+³   ³   ³           Fireball.png
+³   ³   ³           Firebolt.png
+³   ³   ³           FireWall.png
+³   ³   ³           FlameWave.png
+³   ³   ³           Flash.png
+³   ³   ³           Golem.png
+³   ³   ³           Guardian.png
+³   ³   ³           Healing.png
+³   ³   ³           HealOther.png
+³   ³   ³           HolyBolt.png
+³   ³   ³           Identify.png
+³   ³   ³           Immolation.png
+³   ³   ³           Inferno.png
+³   ³   ³           Infravision.png
+³   ³   ³           Invisibility.png
+³   ³   ³           ItemRepair.png
+³   ³   ³           Jester.png
+³   ³   ³           Lightning.png
+³   ³   ³           LightningWall.png
+³   ³   ³           Magi.png
+³   ³   ³           Mana.png
+³   ³   ³           ManaShield.png
+³   ³   ³           Nova.png
+³   ³   ³           Phasing.png
+³   ³   ³           Rage.png
+³   ³   ³           Resurrect.png
+³   ³   ³           StaffRecharge.png
+³   ³   ³           StoneCurse.png
+³   ³   ³           Telekinesis.png
+³   ³   ³           Teleport.png
+³   ³   ³           TownPortal.png
+³   ³   ³           TrapDisarm.png
+³   ³   ³           Warp.png
+³   ³   ³           
+³   ³   ÃÄÄÄiconlargeOld
+³   ³   ³       apocalypse.png
+³   ³   ³       chain_lightning.png
+³   ³   ³       charged_bolt.png
+³   ³   ³       fireball.png
+³   ³   ³       firebolt.png
+³   ³   ³       firewall.png
+³   ³   ³       flame_wave.png
+³   ³   ³       flash.png
+³   ³   ³       golem.png
+³   ³   ³       guardian.png
+³   ³   ³       healing.png
+³   ³   ³       holy_bolt.png
+³   ³   ³       inferno.png
+³   ³   ³       lightning.png
+³   ³   ³       mana_shield.png
+³   ³   ³       nova.png
+³   ³   ³       phasing.png
+³   ³   ³       
+³   ³   ÃÄÄÄiconsmall
+³   ³   ³       Apocalypse.png
+³   ³   ³       Berserk.png
+³   ³   ³       BloodStar.png
+³   ³   ³       BoneSpirit.png
+³   ³   ³       ChainLightning.png
+³   ³   ³       ChargedBolt.png
+³   ³   ³       Elemental.png
+³   ³   ³       FireBall.png
+³   ³   ³       Firebolt.png
+³   ³   ³       Firewall.png
+³   ³   ³       FlameWave.png
+³   ³   ³       Flash.png
+³   ³   ³       Golem.png
+³   ³   ³       Guarding.png
+³   ³   ³       Healing.png
+³   ³   ³       HolyBolt.png
+³   ³   ³       Identify.png
+³   ³   ³       Inferno.png
+³   ³   ³       ItemRepair.png
+³   ³   ³       Lightning.png
+³   ³   ³       LightningWall.png
+³   ³   ³       ManaShield.png
+³   ³   ³       None.png
+³   ³   ³       Nova.png
+³   ³   ³       Reflect.png
+³   ³   ³       RepairItems.png
+³   ³   ³       Search.png
+³   ³   ³       StaffRecharge.png
+³   ³   ³       TownPortal.png
+³   ³   ³       
+³   ³   ÀÄÄÄspellbut
+³   ³           spellbut1.png
+³   ³           spellbut2.png
+³   ³           spellbut3.png
+³   ³           spellbut4.png
+³   ³           spellbut_empty.png
+³   ³           
+³   ÃÄÄÄtiles
+³   ³       mountain.png
+³   ³       terrain_atlas.png
+³   ³       terrain_atlas01.png
+³   ³       Townhall.png
+³   ³       
+³   ÀÄÄÄtitle_animation
+³           mapz00.png
+³           mapz01.png
+³           mapz02.png
+³           mapz03.png
+³           mapz04.png
+³           mapz05.png
+³           mapz06.png
+³           mapz07.png
+³           mapz08.png
+³           mapz09.png
+³           mapz10.png
+³           mapz11.png
+³           mapz12.png
+³           mapz13.png
+³           mapz14.png
+³           mapz15.png
+³           mapz16.png
+³           mapz17.png
+³           mapz18.png
+³           mapz19.png
+³           mapz20.png
+³           mapz21.png
+³           mapz22.png
+³           mapz23.png
+³           mapz24.png
+³           mapz25.png
+³           mapz26.png
+³           mapz27.png
+³           mapz28.png
+³           mapz29.png
+³           mapz30.png
+³           mapz31.png
+³           mapz32.png
+³           mapz33.png
+³           mapz34.png
+³           mapz35.png
+³           mapz36.png
+³           mapz37.png
+³           mapz38.png
+³           mapz39.png
+³           mapz40.png
+³           mapz41.png
+³           mapz42.png
+³           mapz43.png
+³           mapz44.png
+³           mapz45.png
+³           mapz46.png
+³           mapz47.png
+³           mapz48.png
+³           mapz49.png
+³           mapz50.png
+³           mapz51.png
+³           mapz52.png
+³           mapz53.png
+³           mapz54.png
+³           mapz55.png
+³           mapz56.png
+³           mapz57.png
+³           mapz58.png
+³           mapz59.png
+³           
+ÃÄÄÄSFML-2.6.1
+³   ³   license.md
+³   ³   readme.md
+³   ³   
+³   ÃÄÄÄbin
+³   ³       openal32.dll
+³   ³       sfml-audio-2.dll
+³   ³       sfml-audio-d-2.dll
+³   ³       sfml-graphics-2.dll
+³   ³       sfml-graphics-d-2.dll
+³   ³       sfml-network-2.dll
+³   ³       sfml-network-d-2.dll
+³   ³       sfml-system-2.dll
+³   ³       sfml-system-d-2.dll
+³   ³       sfml-window-2.dll
+³   ³       sfml-window-d-2.dll
+³   ³       
+³   ÃÄÄÄdoc
+³   ³   ³   SFML.tag
+³   ³   ³   
+³   ³   ÀÄÄÄhtml
+³   ³       ³   AlResource_8hpp_source.html
+³   ³       ³   annotated.html
+³   ³       ³   Audio_2Export_8hpp_source.html
+³   ³       ³   Audio_8hpp_source.html
+³   ³       ³   bc_s.png
+³   ³       ³   bc_sd.png
+³   ³       ³   bdwn.png
+³   ³       ³   BlendMode_8hpp_source.html
+³   ³       ³   CircleShape_8hpp_source.html
+³   ³       ³   classes.html
+³   ³       ³   classsf_1_1AlResource-members.html
+³   ³       ³   classsf_1_1AlResource.html
+³   ³       ³   classsf_1_1AlResource.png
+³   ³       ³   classsf_1_1CircleShape-members.html
+³   ³       ³   classsf_1_1CircleShape.html
+³   ³       ³   classsf_1_1CircleShape.png
+³   ³       ³   classsf_1_1Clipboard-members.html
+³   ³       ³   classsf_1_1Clipboard.html
+³   ³       ³   classsf_1_1Clock-members.html
+³   ³       ³   classsf_1_1Clock.html
+³   ³       ³   classsf_1_1Color-members.html
+³   ³       ³   classsf_1_1Color.html
+³   ³       ³   classsf_1_1Context-members.html
+³   ³       ³   classsf_1_1Context.html
+³   ³       ³   classsf_1_1Context.png
+³   ³       ³   classsf_1_1ConvexShape-members.html
+³   ³       ³   classsf_1_1ConvexShape.html
+³   ³       ³   classsf_1_1ConvexShape.png
+³   ³       ³   classsf_1_1Cursor-members.html
+³   ³       ³   classsf_1_1Cursor.html
+³   ³       ³   classsf_1_1Cursor.png
+³   ³       ³   classsf_1_1Drawable-members.html
+³   ³       ³   classsf_1_1Drawable.html
+³   ³       ³   classsf_1_1Drawable.png
+³   ³       ³   classsf_1_1Event-members.html
+³   ³       ³   classsf_1_1Event.html
+³   ³       ³   classsf_1_1FileInputStream-members.html
+³   ³       ³   classsf_1_1FileInputStream.html
+³   ³       ³   classsf_1_1FileInputStream.png
+³   ³       ³   classsf_1_1Font-members.html
+³   ³       ³   classsf_1_1Font.html
+³   ³       ³   classsf_1_1Ftp-members.html
+³   ³       ³   classsf_1_1Ftp.html
+³   ³       ³   classsf_1_1Ftp.png
+³   ³       ³   classsf_1_1Ftp_1_1DirectoryResponse-members.html
+³   ³       ³   classsf_1_1Ftp_1_1DirectoryResponse.html
+³   ³       ³   classsf_1_1Ftp_1_1DirectoryResponse.png
+³   ³       ³   classsf_1_1Ftp_1_1ListingResponse-members.html
+³   ³       ³   classsf_1_1Ftp_1_1ListingResponse.html
+³   ³       ³   classsf_1_1Ftp_1_1ListingResponse.png
+³   ³       ³   classsf_1_1Ftp_1_1Response-members.html
+³   ³       ³   classsf_1_1Ftp_1_1Response.html
+³   ³       ³   classsf_1_1Ftp_1_1Response.png
+³   ³       ³   classsf_1_1GlResource-members.html
+³   ³       ³   classsf_1_1GlResource.html
+³   ³       ³   classsf_1_1GlResource.png
+³   ³       ³   classsf_1_1GlResource_1_1TransientContextLock-members.html
+³   ³       ³   classsf_1_1GlResource_1_1TransientContextLock.html
+³   ³       ³   classsf_1_1GlResource_1_1TransientContextLock.png
+³   ³       ³   classsf_1_1Glyph-members.html
+³   ³       ³   classsf_1_1Glyph.html
+³   ³       ³   classsf_1_1Http-members.html
+³   ³       ³   classsf_1_1Http.html
+³   ³       ³   classsf_1_1Http.png
+³   ³       ³   classsf_1_1Http_1_1Request-members.html
+³   ³       ³   classsf_1_1Http_1_1Request.html
+³   ³       ³   classsf_1_1Http_1_1Response-members.html
+³   ³       ³   classsf_1_1Http_1_1Response.html
+³   ³       ³   classsf_1_1Image-members.html
+³   ³       ³   classsf_1_1Image.html
+³   ³       ³   classsf_1_1InputSoundFile-members.html
+³   ³       ³   classsf_1_1InputSoundFile.html
+³   ³       ³   classsf_1_1InputSoundFile.png
+³   ³       ³   classsf_1_1InputStream-members.html
+³   ³       ³   classsf_1_1InputStream.html
+³   ³       ³   classsf_1_1InputStream.png
+³   ³       ³   classsf_1_1IpAddress-members.html
+³   ³       ³   classsf_1_1IpAddress.html
+³   ³       ³   classsf_1_1Joystick-members.html
+³   ³       ³   classsf_1_1Joystick.html
+³   ³       ³   classsf_1_1Keyboard-members.html
+³   ³       ³   classsf_1_1Keyboard.html
+³   ³       ³   classsf_1_1Listener-members.html
+³   ³       ³   classsf_1_1Listener.html
+³   ³       ³   classsf_1_1Lock-members.html
+³   ³       ³   classsf_1_1Lock.html
+³   ³       ³   classsf_1_1Lock.png
+³   ³       ³   classsf_1_1MemoryInputStream-members.html
+³   ³       ³   classsf_1_1MemoryInputStream.html
+³   ³       ³   classsf_1_1MemoryInputStream.png
+³   ³       ³   classsf_1_1Mouse-members.html
+³   ³       ³   classsf_1_1Mouse.html
+³   ³       ³   classsf_1_1Music-members.html
+³   ³       ³   classsf_1_1Music.html
+³   ³       ³   classsf_1_1Music.png
+³   ³       ³   classsf_1_1Mutex-members.html
+³   ³       ³   classsf_1_1Mutex.html
+³   ³       ³   classsf_1_1Mutex.png
+³   ³       ³   classsf_1_1NonCopyable-members.html
+³   ³       ³   classsf_1_1NonCopyable.html
+³   ³       ³   classsf_1_1NonCopyable.png
+³   ³       ³   classsf_1_1OutputSoundFile-members.html
+³   ³       ³   classsf_1_1OutputSoundFile.html
+³   ³       ³   classsf_1_1OutputSoundFile.png
+³   ³       ³   classsf_1_1Packet-members.html
+³   ³       ³   classsf_1_1Packet.html
+³   ³       ³   classsf_1_1Rect-members.html
+³   ³       ³   classsf_1_1Rect.html
+³   ³       ³   classsf_1_1RectangleShape-members.html
+³   ³       ³   classsf_1_1RectangleShape.html
+³   ³       ³   classsf_1_1RectangleShape.png
+³   ³       ³   classsf_1_1RenderStates-members.html
+³   ³       ³   classsf_1_1RenderStates.html
+³   ³       ³   classsf_1_1RenderTarget-members.html
+³   ³       ³   classsf_1_1RenderTarget.html
+³   ³       ³   classsf_1_1RenderTarget.png
+³   ³       ³   classsf_1_1RenderTexture-members.html
+³   ³       ³   classsf_1_1RenderTexture.html
+³   ³       ³   classsf_1_1RenderTexture.png
+³   ³       ³   classsf_1_1RenderWindow-members.html
+³   ³       ³   classsf_1_1RenderWindow.html
+³   ³       ³   classsf_1_1RenderWindow.png
+³   ³       ³   classsf_1_1Sensor-members.html
+³   ³       ³   classsf_1_1Sensor.html
+³   ³       ³   classsf_1_1Shader-members.html
+³   ³       ³   classsf_1_1Shader.html
+³   ³       ³   classsf_1_1Shader.png
+³   ³       ³   classsf_1_1Shape-members.html
+³   ³       ³   classsf_1_1Shape.html
+³   ³       ³   classsf_1_1Shape.png
+³   ³       ³   classsf_1_1Socket-members.html
+³   ³       ³   classsf_1_1Socket.html
+³   ³       ³   classsf_1_1Socket.png
+³   ³       ³   classsf_1_1SocketSelector-members.html
+³   ³       ³   classsf_1_1SocketSelector.html
+³   ³       ³   classsf_1_1Sound-members.html
+³   ³       ³   classsf_1_1Sound.html
+³   ³       ³   classsf_1_1Sound.png
+³   ³       ³   classsf_1_1SoundBuffer-members.html
+³   ³       ³   classsf_1_1SoundBuffer.html
+³   ³       ³   classsf_1_1SoundBuffer.png
+³   ³       ³   classsf_1_1SoundBufferRecorder-members.html
+³   ³       ³   classsf_1_1SoundBufferRecorder.html
+³   ³       ³   classsf_1_1SoundBufferRecorder.png
+³   ³       ³   classsf_1_1SoundFileFactory-members.html
+³   ³       ³   classsf_1_1SoundFileFactory.html
+³   ³       ³   classsf_1_1SoundFileReader-members.html
+³   ³       ³   classsf_1_1SoundFileReader.html
+³   ³       ³   classsf_1_1SoundFileWriter-members.html
+³   ³       ³   classsf_1_1SoundFileWriter.html
+³   ³       ³   classsf_1_1SoundRecorder-members.html
+³   ³       ³   classsf_1_1SoundRecorder.html
+³   ³       ³   classsf_1_1SoundRecorder.png
+³   ³       ³   classsf_1_1SoundSource-members.html
+³   ³       ³   classsf_1_1SoundSource.html
+³   ³       ³   classsf_1_1SoundSource.png
+³   ³       ³   classsf_1_1SoundStream-members.html
+³   ³       ³   classsf_1_1SoundStream.html
+³   ³       ³   classsf_1_1SoundStream.png
+³   ³       ³   classsf_1_1Sprite-members.html
+³   ³       ³   classsf_1_1Sprite.html
+³   ³       ³   classsf_1_1Sprite.png
+³   ³       ³   classsf_1_1String-members.html
+³   ³       ³   classsf_1_1String.html
+³   ³       ³   classsf_1_1TcpListener-members.html
+³   ³       ³   classsf_1_1TcpListener.html
+³   ³       ³   classsf_1_1TcpListener.png
+³   ³       ³   classsf_1_1TcpSocket-members.html
+³   ³       ³   classsf_1_1TcpSocket.html
+³   ³       ³   classsf_1_1TcpSocket.png
+³   ³       ³   classsf_1_1Text-members.html
+³   ³       ³   classsf_1_1Text.html
+³   ³       ³   classsf_1_1Text.png
+³   ³       ³   classsf_1_1Texture-members.html
+³   ³       ³   classsf_1_1Texture.html
+³   ³       ³   classsf_1_1Texture.png
+³   ³       ³   classsf_1_1Thread-members.html
+³   ³       ³   classsf_1_1Thread.html
+³   ³       ³   classsf_1_1Thread.png
+³   ³       ³   classsf_1_1ThreadLocal-members.html
+³   ³       ³   classsf_1_1ThreadLocal.html
+³   ³       ³   classsf_1_1ThreadLocal.png
+³   ³       ³   classsf_1_1ThreadLocalPtr-members.html
+³   ³       ³   classsf_1_1ThreadLocalPtr.html
+³   ³       ³   classsf_1_1ThreadLocalPtr.png
+³   ³       ³   classsf_1_1Time-members.html
+³   ³       ³   classsf_1_1Time.html
+³   ³       ³   classsf_1_1Touch-members.html
+³   ³       ³   classsf_1_1Touch.html
+³   ³       ³   classsf_1_1Transform-members.html
+³   ³       ³   classsf_1_1Transform.html
+³   ³       ³   classsf_1_1Transformable-members.html
+³   ³       ³   classsf_1_1Transformable.html
+³   ³       ³   classsf_1_1Transformable.png
+³   ³       ³   classsf_1_1UdpSocket-members.html
+³   ³       ³   classsf_1_1UdpSocket.html
+³   ³       ³   classsf_1_1UdpSocket.png
+³   ³       ³   classsf_1_1Utf.html
+³   ³       ³   classsf_1_1Utf_3_0116_01_4-members.html
+³   ³       ³   classsf_1_1Utf_3_0116_01_4.html
+³   ³       ³   classsf_1_1Utf_3_0132_01_4-members.html
+³   ³       ³   classsf_1_1Utf_3_0132_01_4.html
+³   ³       ³   classsf_1_1Utf_3_018_01_4-members.html
+³   ³       ³   classsf_1_1Utf_3_018_01_4.html
+³   ³       ³   classsf_1_1Vector2-members.html
+³   ³       ³   classsf_1_1Vector2.html
+³   ³       ³   classsf_1_1Vector3-members.html
+³   ³       ³   classsf_1_1Vector3.html
+³   ³       ³   classsf_1_1Vertex-members.html
+³   ³       ³   classsf_1_1Vertex.html
+³   ³       ³   classsf_1_1VertexArray-members.html
+³   ³       ³   classsf_1_1VertexArray.html
+³   ³       ³   classsf_1_1VertexArray.png
+³   ³       ³   classsf_1_1VertexBuffer-members.html
+³   ³       ³   classsf_1_1VertexBuffer.html
+³   ³       ³   classsf_1_1VertexBuffer.png
+³   ³       ³   classsf_1_1VideoMode-members.html
+³   ³       ³   classsf_1_1VideoMode.html
+³   ³       ³   classsf_1_1View-members.html
+³   ³       ³   classsf_1_1View.html
+³   ³       ³   classsf_1_1Vulkan-members.html
+³   ³       ³   classsf_1_1Vulkan.html
+³   ³       ³   classsf_1_1Window-members.html
+³   ³       ³   classsf_1_1Window.html
+³   ³       ³   classsf_1_1Window.png
+³   ³       ³   classsf_1_1WindowBase-members.html
+³   ³       ³   classsf_1_1WindowBase.html
+³   ³       ³   classsf_1_1WindowBase.png
+³   ³       ³   Clipboard_8hpp_source.html
+³   ³       ³   Clock_8hpp_source.html
+³   ³       ³   closed.png
+³   ³       ³   Color_8hpp_source.html
+³   ³       ³   Config_8hpp_source.html
+³   ³       ³   ContextSettings_8hpp_source.html
+³   ³       ³   Context_8hpp_source.html
+³   ³       ³   ConvexShape_8hpp_source.html
+³   ³       ³   Cursor_8hpp_source.html
+³   ³       ³   deprecated.html
+³   ³       ³   dir_5cf786e58cbf7297a26339ae6e44357c.html
+³   ³       ³   dir_83d50c0b1f1eceb6f182949162e90861.html
+³   ³       ³   dir_89e9fb32471ae291b179a889144513db.html
+³   ³       ³   dir_c0a853e81d6f1c1f0a3eb7a27dc24256.html
+³   ³       ³   dir_d44c64559bbebec7f509842c48db8b23.html
+³   ³       ³   dir_dd49ddb3ba8035e4a328f8c5f31cda7e.html
+³   ³       ³   dir_e68e8157741866f444e17edd764ebbae.html
+³   ³       ³   dir_e71ec51a9abd604c65f6abb639f6ea75.html
+³   ³       ³   doc.png
+³   ³       ³   docd.png
+³   ³       ³   doxygen.css
+³   ³       ³   doxygen.svg
+³   ³       ³   Drawable_8hpp_source.html
+³   ³       ³   dynsections.js
+³   ³       ³   Err_8hpp_source.html
+³   ³       ³   Event_8hpp_source.html
+³   ³       ³   FileInputStream_8hpp_source.html
+³   ³       ³   files.html
+³   ³       ³   folderclosed.png
+³   ³       ³   folderopen.png
+³   ³       ³   Font_8hpp_source.html
+³   ³       ³   Ftp_8hpp_source.html
+³   ³       ³   functions.html
+³   ³       ³   functions_b.html
+³   ³       ³   functions_c.html
+³   ³       ³   functions_d.html
+³   ³       ³   functions_e.html
+³   ³       ³   functions_enum.html
+³   ³       ³   functions_eval.html
+³   ³       ³   functions_eval_b.html
+³   ³       ³   functions_eval_c.html
+³   ³       ³   functions_eval_d.html
+³   ³       ³   functions_eval_e.html
+³   ³       ³   functions_eval_f.html
+³   ³       ³   functions_eval_g.html
+³   ³       ³   functions_eval_h.html
+³   ³       ³   functions_eval_i.html
+³   ³       ³   functions_eval_j.html
+³   ³       ³   functions_eval_k.html
+³   ³       ³   functions_eval_l.html
+³   ³       ³   functions_eval_m.html
+³   ³       ³   functions_eval_n.html
+³   ³       ³   functions_eval_o.html
+³   ³       ³   functions_eval_p.html
+³   ³       ³   functions_eval_q.html
+³   ³       ³   functions_eval_r.html
+³   ³       ³   functions_eval_s.html
+³   ³       ³   functions_eval_t.html
+³   ³       ³   functions_eval_u.html
+³   ³       ³   functions_eval_v.html
+³   ³       ³   functions_eval_w.html
+³   ³       ³   functions_eval_x.html
+³   ³       ³   functions_eval_y.html
+³   ³       ³   functions_eval_z.html
+³   ³       ³   functions_f.html
+³   ³       ³   functions_func.html
+³   ³       ³   functions_func_b.html
+³   ³       ³   functions_func_c.html
+³   ³       ³   functions_func_d.html
+³   ³       ³   functions_func_e.html
+³   ³       ³   functions_func_f.html
+³   ³       ³   functions_func_g.html
+³   ³       ³   functions_func_h.html
+³   ³       ³   functions_func_i.html
+³   ³       ³   functions_func_k.html
+³   ³       ³   functions_func_l.html
+³   ³       ³   functions_func_m.html
+³   ³       ³   functions_func_n.html
+³   ³       ³   functions_func_o.html
+³   ³       ³   functions_func_p.html
+³   ³       ³   functions_func_r.html
+³   ³       ³   functions_func_s.html
+³   ³       ³   functions_func_t.html
+³   ³       ³   functions_func_u.html
+³   ³       ³   functions_func_v.html
+³   ³       ³   functions_func_w.html
+³   ³       ³   functions_func_z.html
+³   ³       ³   functions_func_~.html
+³   ³       ³   functions_g.html
+³   ³       ³   functions_h.html
+³   ³       ³   functions_i.html
+³   ³       ³   functions_j.html
+³   ³       ³   functions_k.html
+³   ³       ³   functions_l.html
+³   ³       ³   functions_m.html
+³   ³       ³   functions_n.html
+³   ³       ³   functions_o.html
+³   ³       ³   functions_p.html
+³   ³       ³   functions_q.html
+³   ³       ³   functions_r.html
+³   ³       ³   functions_rela.html
+³   ³       ³   functions_s.html
+³   ³       ³   functions_t.html
+³   ³       ³   functions_type.html
+³   ³       ³   functions_u.html
+³   ³       ³   functions_v.html
+³   ³       ³   functions_vars.html
+³   ³       ³   functions_w.html
+³   ³       ³   functions_x.html
+³   ³       ³   functions_y.html
+³   ³       ³   functions_z.html
+³   ³       ³   functions_~.html
+³   ³       ³   globals.html
+³   ³       ³   globals_defs.html
+³   ³       ³   GlResource_8hpp_source.html
+³   ³       ³   Glsl_8hpp_source.html
+³   ³       ³   Glyph_8hpp_source.html
+³   ³       ³   GpuPreference_8hpp.html
+³   ³       ³   GpuPreference_8hpp_source.html
+³   ³       ³   Graphics_2Export_8hpp_source.html
+³   ³       ³   Graphics_8hpp_source.html
+³   ³       ³   group__audio.html
+³   ³       ³   group__graphics.html
+³   ³       ³   group__network.html
+³   ³       ³   group__system.html
+³   ³       ³   group__window.html
+³   ³       ³   hierarchy.html
+³   ³       ³   Http_8hpp_source.html
+³   ³       ³   Image_8hpp_source.html
+³   ³       ³   index.html
+³   ³       ³   InputSoundFile_8hpp_source.html
+³   ³       ³   InputStream_8hpp_source.html
+³   ³       ³   IpAddress_8hpp_source.html
+³   ³       ³   Joystick_8hpp_source.html
+³   ³       ³   jquery.js
+³   ³       ³   Keyboard_8hpp_source.html
+³   ³       ³   Listener_8hpp_source.html
+³   ³       ³   Lock_8hpp_source.html
+³   ³       ³   mainpage_8hpp_source.html
+³   ³       ³   Main_8hpp_source.html
+³   ³       ³   MemoryInputStream_8hpp_source.html
+³   ³       ³   menudata.js
+³   ³       ³   modules.html
+³   ³       ³   Mouse_8hpp_source.html
+³   ³       ³   Music_8hpp_source.html
+³   ³       ³   Mutex_8hpp_source.html
+³   ³       ³   namespacemembers.html
+³   ³       ³   namespacemembers_type.html
+³   ³       ³   namespaces.html
+³   ³       ³   namespacesf_1_1Glsl.html
+³   ³       ³   NativeActivity_8hpp_source.html
+³   ³       ³   nav_f.png
+³   ³       ³   nav_fd.png
+³   ³       ³   nav_g.png
+³   ³       ³   nav_h.png
+³   ³       ³   nav_hd.png
+³   ³       ³   Network_2Export_8hpp_source.html
+³   ³       ³   Network_8hpp_source.html
+³   ³       ³   NonCopyable_8hpp_source.html
+³   ³       ³   open.png
+³   ³       ³   OpenGL_8hpp_source.html
+³   ³       ³   OutputSoundFile_8hpp_source.html
+³   ³       ³   Packet_8hpp_source.html
+³   ³       ³   pages.html
+³   ³       ³   PrimitiveType_8hpp_source.html
+³   ³       ³   RectangleShape_8hpp_source.html
+³   ³       ³   Rect_8hpp_source.html
+³   ³       ³   RenderStates_8hpp_source.html
+³   ³       ³   RenderTarget_8hpp_source.html
+³   ³       ³   RenderTexture_8hpp_source.html
+³   ³       ³   RenderWindow_8hpp_source.html
+³   ³       ³   searchOverrides.css
+³   ³       ³   Sensor_8hpp_source.html
+³   ³       ³   Shader_8hpp_source.html
+³   ³       ³   Shape_8hpp_source.html
+³   ³       ³   Sleep_8hpp_source.html
+³   ³       ³   SocketHandle_8hpp_source.html
+³   ³       ³   SocketSelector_8hpp_source.html
+³   ³       ³   Socket_8hpp_source.html
+³   ³       ³   SoundBufferRecorder_8hpp_source.html
+³   ³       ³   SoundBuffer_8hpp_source.html
+³   ³       ³   SoundFileFactory_8hpp_source.html
+³   ³       ³   SoundFileReader_8hpp_source.html
+³   ³       ³   SoundFileWriter_8hpp_source.html
+³   ³       ³   SoundRecorder_8hpp_source.html
+³   ³       ³   SoundSource_8hpp_source.html
+³   ³       ³   SoundStream_8hpp_source.html
+³   ³       ³   Sound_8hpp_source.html
+³   ³       ³   splitbar.png
+³   ³       ³   splitbard.png
+³   ³       ³   Sprite_8hpp_source.html
+³   ³       ³   String_8hpp_source.html
+³   ³       ³   structsf_1_1BlendMode-members.html
+³   ³       ³   structsf_1_1BlendMode.html
+³   ³       ³   structsf_1_1ContextSettings-members.html
+³   ³       ³   structsf_1_1ContextSettings.html
+³   ³       ³   structsf_1_1Event_1_1JoystickButtonEvent-members.html
+³   ³       ³   structsf_1_1Event_1_1JoystickButtonEvent.html
+³   ³       ³   structsf_1_1Event_1_1JoystickConnectEvent-members.html
+³   ³       ³   structsf_1_1Event_1_1JoystickConnectEvent.html
+³   ³       ³   structsf_1_1Event_1_1JoystickMoveEvent-members.html
+³   ³       ³   structsf_1_1Event_1_1JoystickMoveEvent.html
+³   ³       ³   structsf_1_1Event_1_1KeyEvent-members.html
+³   ³       ³   structsf_1_1Event_1_1KeyEvent.html
+³   ³       ³   structsf_1_1Event_1_1MouseButtonEvent-members.html
+³   ³       ³   structsf_1_1Event_1_1MouseButtonEvent.html
+³   ³       ³   structsf_1_1Event_1_1MouseMoveEvent-members.html
+³   ³       ³   structsf_1_1Event_1_1MouseMoveEvent.html
+³   ³       ³   structsf_1_1Event_1_1MouseWheelEvent-members.html
+³   ³       ³   structsf_1_1Event_1_1MouseWheelEvent.html
+³   ³       ³   structsf_1_1Event_1_1MouseWheelScrollEvent-members.html
+³   ³       ³   structsf_1_1Event_1_1MouseWheelScrollEvent.html
+³   ³       ³   structsf_1_1Event_1_1SensorEvent-members.html
+³   ³       ³   structsf_1_1Event_1_1SensorEvent.html
+³   ³       ³   structsf_1_1Event_1_1SizeEvent-members.html
+³   ³       ³   structsf_1_1Event_1_1SizeEvent.html
+³   ³       ³   structsf_1_1Event_1_1TextEvent-members.html
+³   ³       ³   structsf_1_1Event_1_1TextEvent.html
+³   ³       ³   structsf_1_1Event_1_1TouchEvent-members.html
+³   ³       ³   structsf_1_1Event_1_1TouchEvent.html
+³   ³       ³   structsf_1_1Font_1_1Info-members.html
+³   ³       ³   structsf_1_1Font_1_1Info.html
+³   ³       ³   structsf_1_1Joystick_1_1Identification-members.html
+³   ³       ³   structsf_1_1Joystick_1_1Identification.html
+³   ³       ³   structsf_1_1Keyboard_1_1Scan-members.html
+³   ³       ³   structsf_1_1Keyboard_1_1Scan.html
+³   ³       ³   structsf_1_1Music_1_1Span-members.html
+³   ³       ³   structsf_1_1Music_1_1Span.html
+³   ³       ³   structsf_1_1Shader_1_1CurrentTextureType.html
+³   ³       ³   structsf_1_1SoundFileReader_1_1Info-members.html
+³   ³       ³   structsf_1_1SoundFileReader_1_1Info.html
+³   ³       ³   structsf_1_1SoundStream_1_1Chunk-members.html
+³   ³       ³   structsf_1_1SoundStream_1_1Chunk.html
+³   ³       ³   sync_off.png
+³   ³       ³   sync_on.png
+³   ³       ³   System_2Export_8hpp_source.html
+³   ³       ³   System_8hpp_source.html
+³   ³       ³   tabs.css
+³   ³       ³   tab_a.png
+³   ³       ³   tab_ad.png
+³   ³       ³   tab_b.png
+³   ³       ³   tab_bd.png
+³   ³       ³   tab_h.png
+³   ³       ³   tab_hd.png
+³   ³       ³   tab_s.png
+³   ³       ³   tab_sd.png
+³   ³       ³   TcpListener_8hpp_source.html
+³   ³       ³   TcpSocket_8hpp_source.html
+³   ³       ³   Texture_8hpp_source.html
+³   ³       ³   Text_8hpp_source.html
+³   ³       ³   ThreadLocalPtr_8hpp_source.html
+³   ³       ³   ThreadLocal_8hpp_source.html
+³   ³       ³   Thread_8hpp_source.html
+³   ³       ³   Time_8hpp_source.html
+³   ³       ³   Touch_8hpp_source.html
+³   ³       ³   Transformable_8hpp_source.html
+³   ³       ³   Transform_8hpp_source.html
+³   ³       ³   UdpSocket_8hpp_source.html
+³   ³       ³   Utf_8hpp_source.html
+³   ³       ³   Vector2_8hpp_source.html
+³   ³       ³   Vector3_8hpp_source.html
+³   ³       ³   VertexArray_8hpp_source.html
+³   ³       ³   VertexBuffer_8hpp_source.html
+³   ³       ³   Vertex_8hpp_source.html
+³   ³       ³   VideoMode_8hpp_source.html
+³   ³       ³   View_8hpp_source.html
+³   ³       ³   Vulkan_8hpp_source.html
+³   ³       ³   WindowBase_8hpp_source.html
+³   ³       ³   WindowHandle_8hpp_source.html
+³   ³       ³   WindowStyle_8hpp_source.html
+³   ³       ³   Window_2Export_8hpp_source.html
+³   ³       ³   Window_2Window_8hpp_source.html
+³   ³       ³   Window_8hpp_source.html
+³   ³       ³   
+³   ³       ÀÄÄÄsearch
+³   ³               all_0.js
+³   ³               all_1.js
+³   ³               all_10.js
+³   ³               all_11.js
+³   ³               all_12.js
+³   ³               all_13.js
+³   ³               all_14.js
+³   ³               all_15.js
+³   ³               all_16.js
+³   ³               all_17.js
+³   ³               all_18.js
+³   ³               all_19.js
+³   ³               all_1a.js
+³   ³               all_2.js
+³   ³               all_3.js
+³   ³               all_4.js
+³   ³               all_5.js
+³   ³               all_6.js
+³   ³               all_7.js
+³   ³               all_8.js
+³   ³               all_9.js
+³   ³               all_a.js
+³   ³               all_b.js
+³   ³               all_c.js
+³   ³               all_d.js
+³   ³               all_e.js
+³   ³               all_f.js
+³   ³               classes_0.js
+³   ³               classes_1.js
+³   ³               classes_10.js
+³   ³               classes_11.js
+³   ³               classes_12.js
+³   ³               classes_13.js
+³   ³               classes_14.js
+³   ³               classes_15.js
+³   ³               classes_2.js
+³   ³               classes_3.js
+³   ³               classes_4.js
+³   ³               classes_5.js
+³   ³               classes_6.js
+³   ³               classes_7.js
+³   ³               classes_8.js
+³   ³               classes_9.js
+³   ³               classes_a.js
+³   ³               classes_b.js
+³   ³               classes_c.js
+³   ³               classes_d.js
+³   ³               classes_e.js
+³   ³               classes_f.js
+³   ³               close.svg
+³   ³               defines_0.js
+³   ³               enums_0.js
+³   ³               enums_1.js
+³   ³               enums_2.js
+³   ³               enums_3.js
+³   ³               enums_4.js
+³   ³               enums_5.js
+³   ³               enums_6.js
+³   ³               enums_7.js
+³   ³               enums_8.js
+³   ³               enums_9.js
+³   ³               enums_a.js
+³   ³               enums_b.js
+³   ³               enumvalues_0.js
+³   ³               enumvalues_1.js
+³   ³               enumvalues_10.js
+³   ³               enumvalues_11.js
+³   ³               enumvalues_12.js
+³   ³               enumvalues_13.js
+³   ³               enumvalues_14.js
+³   ³               enumvalues_15.js
+³   ³               enumvalues_16.js
+³   ³               enumvalues_17.js
+³   ³               enumvalues_18.js
+³   ³               enumvalues_19.js
+³   ³               enumvalues_2.js
+³   ³               enumvalues_3.js
+³   ³               enumvalues_4.js
+³   ³               enumvalues_5.js
+³   ³               enumvalues_6.js
+³   ³               enumvalues_7.js
+³   ³               enumvalues_8.js
+³   ³               enumvalues_9.js
+³   ³               enumvalues_a.js
+³   ³               enumvalues_b.js
+³   ³               enumvalues_c.js
+³   ³               enumvalues_d.js
+³   ³               enumvalues_e.js
+³   ³               enumvalues_f.js
+³   ³               files_0.js
+³   ³               functions_0.js
+³   ³               functions_1.js
+³   ³               functions_10.js
+³   ³               functions_11.js
+³   ³               functions_12.js
+³   ³               functions_13.js
+³   ³               functions_14.js
+³   ³               functions_15.js
+³   ³               functions_16.js
+³   ³               functions_2.js
+³   ³               functions_3.js
+³   ³               functions_4.js
+³   ³               functions_5.js
+³   ³               functions_6.js
+³   ³               functions_7.js
+³   ³               functions_8.js
+³   ³               functions_9.js
+³   ³               functions_a.js
+³   ³               functions_b.js
+³   ³               functions_c.js
+³   ³               functions_d.js
+³   ³               functions_e.js
+³   ³               functions_f.js
+³   ³               groups_0.js
+³   ³               groups_1.js
+³   ³               groups_2.js
+³   ³               groups_3.js
+³   ³               groups_4.js
+³   ³               mag.svg
+³   ³               mag_d.svg
+³   ³               mag_sel.svg
+³   ³               mag_seld.svg
+³   ³               namespaces_0.js
+³   ³               pages_0.js
+³   ³               pages_1.js
+³   ³               related_0.js
+³   ³               search.css
+³   ³               search.js
+³   ³               searchdata.js
+³   ³               typedefs_0.js
+³   ³               typedefs_1.js
+³   ³               typedefs_2.js
+³   ³               typedefs_3.js
+³   ³               typedefs_4.js
+³   ³               typedefs_5.js
+³   ³               variables_0.js
+³   ³               variables_1.js
+³   ³               variables_10.js
+³   ³               variables_11.js
+³   ³               variables_12.js
+³   ³               variables_13.js
+³   ³               variables_14.js
+³   ³               variables_15.js
+³   ³               variables_16.js
+³   ³               variables_17.js
+³   ³               variables_2.js
+³   ³               variables_3.js
+³   ³               variables_4.js
+³   ³               variables_5.js
+³   ³               variables_6.js
+³   ³               variables_7.js
+³   ³               variables_8.js
+³   ³               variables_9.js
+³   ³               variables_a.js
+³   ³               variables_b.js
+³   ³               variables_c.js
+³   ³               variables_d.js
+³   ³               variables_e.js
+³   ³               variables_f.js
+³   ³               
+³   ÃÄÄÄexamples
+³   ³   ³   asset_licenses.md
+³   ³   ³   
+³   ³   ÃÄÄÄassets
+³   ³   ³       logo.png
+³   ³   ³       
+³   ³   ÃÄÄÄftp
+³   ³   ³       Ftp.cpp
+³   ³   ³       ftp.exe
+³   ³   ³       
+³   ³   ÃÄÄÄisland
+³   ³   ³   ³   Island.cpp
+³   ³   ³   ³   island.exe
+³   ³   ³   ³   
+³   ³   ³   ÀÄÄÄresources
+³   ³   ³           terrain.frag
+³   ³   ³           terrain.vert
+³   ³   ³           tuffy.ttf
+³   ³   ³           
+³   ³   ÃÄÄÄjoystick
+³   ³   ³   ³   Joystick.cpp
+³   ³   ³   ³   joystick.exe
+³   ³   ³   ³   
+³   ³   ³   ÀÄÄÄresources
+³   ³   ³           tuffy.ttf
+³   ³   ³           
+³   ³   ÃÄÄÄopengl
+³   ³   ³   ³   OpenGL.cpp
+³   ³   ³   ³   opengl.exe
+³   ³   ³   ³   
+³   ³   ³   ÀÄÄÄresources
+³   ³   ³           background.jpg
+³   ³   ³           logo.png
+³   ³   ³           tuffy.ttf
+³   ³   ³           
+³   ³   ÃÄÄÄshader
+³   ³   ³   ³   Effect.hpp
+³   ³   ³   ³   Shader.cpp
+³   ³   ³   ³   shader.exe
+³   ³   ³   ³   
+³   ³   ³   ÀÄÄÄresources
+³   ³   ³           background.jpg
+³   ³   ³           billboard.frag
+³   ³   ³           billboard.geom
+³   ³   ³           billboard.vert
+³   ³   ³           blink.frag
+³   ³   ³           blur.frag
+³   ³   ³           devices.png
+³   ³   ³           edge.frag
+³   ³   ³           logo.png
+³   ³   ³           pixelate.frag
+³   ³   ³           sfml.png
+³   ³   ³           storm.vert
+³   ³   ³           text-background.png
+³   ³   ³           tuffy.ttf
+³   ³   ³           wave.vert
+³   ³   ³           
+³   ³   ÃÄÄÄsockets
+³   ³   ³       Sockets.cpp
+³   ³   ³       sockets.exe
+³   ³   ³       TCP.cpp
+³   ³   ³       UDP.cpp
+³   ³   ³       
+³   ³   ÃÄÄÄsound
+³   ³   ³   ³   Sound.cpp
+³   ³   ³   ³   sound.exe
+³   ³   ³   ³   
+³   ³   ³   ÀÄÄÄresources
+³   ³   ³           ding.flac
+³   ³   ³           ding.mp3
+³   ³   ³           doodle_pop.ogg
+³   ³   ³           killdeer.wav
+³   ³   ³           
+³   ³   ÃÄÄÄsound_capture
+³   ³   ³       sound-capture.exe
+³   ³   ³       SoundCapture.cpp
+³   ³   ³       
+³   ³   ÃÄÄÄtennis
+³   ³   ³   ³   Tennis.cpp
+³   ³   ³   ³   tennis.exe
+³   ³   ³   ³   
+³   ³   ³   ÀÄÄÄresources
+³   ³   ³           ball.wav
+³   ³   ³           sfml_logo.png
+³   ³   ³           tuffy.ttf
+³   ³   ³           
+³   ³   ÃÄÄÄvoip
+³   ³   ³       Client.cpp
+³   ³   ³       Server.cpp
+³   ³   ³       VoIP.cpp
+³   ³   ³       voip.exe
+³   ³   ³       
+³   ³   ÃÄÄÄvulkan
+³   ³   ³   ³   Vulkan.cpp
+³   ³   ³   ³   vulkan.exe
+³   ³   ³   ³   
+³   ³   ³   ÀÄÄÄresources
+³   ³   ³           logo.png
+³   ³   ³           shader.frag
+³   ³   ³           shader.frag.spv
+³   ³   ³           shader.vert
+³   ³   ³           shader.vert.spv
+³   ³   ³           
+³   ³   ÃÄÄÄwin32
+³   ³   ³   ³   Win32.cpp
+³   ³   ³   ³   win32.exe
+³   ³   ³   ³   
+³   ³   ³   ÀÄÄÄresources
+³   ³   ³           image1.jpg
+³   ³   ³           image2.jpg
+³   ³   ³           
+³   ³   ÀÄÄÄwindow
+³   ³           Window.cpp
+³   ³           window.exe
+³   ³           
+³   ÃÄÄÄinclude
+³   ³   ÀÄÄÄSFML
+³   ³       ³   Audio.hpp
+³   ³       ³   Config.hpp
+³   ³       ³   GpuPreference.hpp
+³   ³       ³   Graphics.hpp
+³   ³       ³   Main.hpp
+³   ³       ³   Network.hpp
+³   ³       ³   OpenGL.hpp
+³   ³       ³   System.hpp
+³   ³       ³   Window.hpp
+³   ³       ³   
+³   ³       ÃÄÄÄAudio
+³   ³       ³       AlResource.hpp
+³   ³       ³       Export.hpp
+³   ³       ³       InputSoundFile.hpp
+³   ³       ³       Listener.hpp
+³   ³       ³       Music.hpp
+³   ³       ³       OutputSoundFile.hpp
+³   ³       ³       Sound.hpp
+³   ³       ³       SoundBuffer.hpp
+³   ³       ³       SoundBufferRecorder.hpp
+³   ³       ³       SoundFileFactory.hpp
+³   ³       ³       SoundFileFactory.inl
+³   ³       ³       SoundFileReader.hpp
+³   ³       ³       SoundFileWriter.hpp
+³   ³       ³       SoundRecorder.hpp
+³   ³       ³       SoundSource.hpp
+³   ³       ³       SoundStream.hpp
+³   ³       ³       
+³   ³       ÃÄÄÄGraphics
+³   ³       ³       BlendMode.hpp
+³   ³       ³       CircleShape.hpp
+³   ³       ³       Color.hpp
+³   ³       ³       ConvexShape.hpp
+³   ³       ³       Drawable.hpp
+³   ³       ³       Export.hpp
+³   ³       ³       Font.hpp
+³   ³       ³       Glsl.hpp
+³   ³       ³       Glsl.inl
+³   ³       ³       Glyph.hpp
+³   ³       ³       Image.hpp
+³   ³       ³       PrimitiveType.hpp
+³   ³       ³       Rect.hpp
+³   ³       ³       Rect.inl
+³   ³       ³       RectangleShape.hpp
+³   ³       ³       RenderStates.hpp
+³   ³       ³       RenderTarget.hpp
+³   ³       ³       RenderTexture.hpp
+³   ³       ³       RenderWindow.hpp
+³   ³       ³       Shader.hpp
+³   ³       ³       Shape.hpp
+³   ³       ³       Sprite.hpp
+³   ³       ³       Text.hpp
+³   ³       ³       Texture.hpp
+³   ³       ³       Transform.hpp
+³   ³       ³       Transformable.hpp
+³   ³       ³       Vertex.hpp
+³   ³       ³       VertexArray.hpp
+³   ³       ³       VertexBuffer.hpp
+³   ³       ³       View.hpp
+³   ³       ³       
+³   ³       ÃÄÄÄNetwork
+³   ³       ³       Export.hpp
+³   ³       ³       Ftp.hpp
+³   ³       ³       Http.hpp
+³   ³       ³       IpAddress.hpp
+³   ³       ³       Packet.hpp
+³   ³       ³       Socket.hpp
+³   ³       ³       SocketHandle.hpp
+³   ³       ³       SocketSelector.hpp
+³   ³       ³       TcpListener.hpp
+³   ³       ³       TcpSocket.hpp
+³   ³       ³       UdpSocket.hpp
+³   ³       ³       
+³   ³       ÃÄÄÄSystem
+³   ³       ³       Clock.hpp
+³   ³       ³       Err.hpp
+³   ³       ³       Export.hpp
+³   ³       ³       FileInputStream.hpp
+³   ³       ³       InputStream.hpp
+³   ³       ³       Lock.hpp
+³   ³       ³       MemoryInputStream.hpp
+³   ³       ³       Mutex.hpp
+³   ³       ³       NativeActivity.hpp
+³   ³       ³       NonCopyable.hpp
+³   ³       ³       Sleep.hpp
+³   ³       ³       String.hpp
+³   ³       ³       String.inl
+³   ³       ³       Thread.hpp
+³   ³       ³       Thread.inl
+³   ³       ³       ThreadLocal.hpp
+³   ³       ³       ThreadLocalPtr.hpp
+³   ³       ³       ThreadLocalPtr.inl
+³   ³       ³       Time.hpp
+³   ³       ³       Utf.hpp
+³   ³       ³       Utf.inl
+³   ³       ³       Vector2.hpp
+³   ³       ³       Vector2.inl
+³   ³       ³       Vector3.hpp
+³   ³       ³       Vector3.inl
+³   ³       ³       
+³   ³       ÀÄÄÄWindow
+³   ³               Clipboard.hpp
+³   ³               Context.hpp
+³   ³               ContextSettings.hpp
+³   ³               Cursor.hpp
+³   ³               Event.hpp
+³   ³               Export.hpp
+³   ³               GlResource.hpp
+³   ³               Joystick.hpp
+³   ³               Keyboard.hpp
+³   ³               Mouse.hpp
+³   ³               Sensor.hpp
+³   ³               Touch.hpp
+³   ³               VideoMode.hpp
+³   ³               Vulkan.hpp
+³   ³               Window.hpp
+³   ³               WindowBase.hpp
+³   ³               WindowHandle.hpp
+³   ³               WindowStyle.hpp
+³   ³               
+³   ÀÄÄÄlib
+³       ³   flac.lib
+³       ³   freetype.lib
+³       ³   ogg.lib
+³       ³   openal32.lib
+³       ³   sfml-audio-d.lib
+³       ³   sfml-audio-s-d.lib
+³       ³   sfml-audio-s.lib
+³       ³   sfml-audio.lib
+³       ³   sfml-graphics-d.lib
+³       ³   sfml-graphics-s-d.lib
+³       ³   sfml-graphics-s.lib
+³       ³   sfml-graphics.lib
+³       ³   sfml-main-d.lib
+³       ³   sfml-main.lib
+³       ³   sfml-network-d.lib
+³       ³   sfml-network-s-d.lib
+³       ³   sfml-network-s.lib
+³       ³   sfml-network.lib
+³       ³   sfml-system-d.lib
+³       ³   sfml-system-s-d.lib
+³       ³   sfml-system-s.lib
+³       ³   sfml-system.lib
+³       ³   sfml-window-d.lib
+³       ³   sfml-window-s-d.lib
+³       ³   sfml-window-s.lib
+³       ³   sfml-window.lib
+³       ³   vorbis.lib
+³       ³   vorbisenc.lib
+³       ³   vorbisfile.lib
+³       ³   
+³       ÃÄÄÄcmake
+³       ³   ÀÄÄÄSFML
+³       ³           SFMLConfig.cmake
+³       ³           SFMLConfigDependencies.cmake
+³       ³           SFMLConfigVersion.cmake
+³       ³           SFMLSharedTargets-debug.cmake
+³       ³           SFMLSharedTargets-release.cmake
+³       ³           SFMLSharedTargets.cmake
+³       ³           SFMLStaticTargets-debug.cmake
+³       ³           SFMLStaticTargets-release.cmake
+³       ³           SFMLStaticTargets.cmake
+³       ³           
+³       ÃÄÄÄDebug
+³       ³       sfml-audio-s-d.pdb
+³       ³       sfml-audio-s.pdb
+³       ³       sfml-audio.pdb
+³       ³       sfml-graphics-s-d.pdb
+³       ³       sfml-graphics-s.pdb
+³       ³       sfml-graphics.pdb
+³       ³       sfml-main-d.pdb
+³       ³       sfml-main-s.pdb
+³       ³       sfml-network-s-d.pdb
+³       ³       sfml-network-s.pdb
+³       ³       sfml-network.pdb
+³       ³       sfml-system-s-d.pdb
+³       ³       sfml-system-s.pdb
+³       ³       sfml-system.pdb
+³       ³       sfml-window-s-d.pdb
+³       ³       sfml-window-s.pdb
+³       ³       sfml-window.pdb
+³       ³       
+³       ÀÄÄÄRelease
+ÃÄÄÄsrc
+³       ai_controller.cpp
+³       animation_holder.cpp
+³       animator.cpp
+³       asset_manager.cpp
+³       asset_setter.cpp
+³       broken_column.cpp
+³       character.cpp
+³       character_panel.cpp
+³       chest_left.cpp
+³       chest_right.cpp
+³       collision_checker.cpp
+³       collision_grid.cpp
+³       column.cpp
+³       combat_system.cpp
+³       control_panel.cpp
+³       csv.cpp
+³       dialogue_repository.cpp
+³       dialogue_system.cpp
+³       enemy.cpp
+³       entity.cpp
+³       equipment.cpp
+³       event_manager.cpp
+³       game.cpp
+³       inventory.cpp
+³       item_entity.cpp
+³       item_registry.cpp
+³       item_stats.cpp
+³       landscape.cpp
+³       loot_system.cpp
+³       main.cpp
+³       missile.cpp
+³       missiles.cpp
+³       missile_manager.cpp
+³       mouse_handler.cpp
+³       movement_controller.cpp
+³       music_player.cpp
+³       npc.cpp
+³       panel.cpp
+³       path_finder.cpp
+³       player.cpp
+³       skelbow.cpp
+³       sound_player.cpp
+³       spells.cpp
+³       spells_panel.cpp
+³       sprite_effect.cpp
+³       state_manager.cpp
+³       stats_component.cpp
+³       string_utils.cpp
+³       strite_effect.cpp
+³       tile_manager.cpp
+³       trade_system.cpp
+³       type_converter.cpp
+³       window.cpp
+³       
+ÀÄÄÄx64
+    ÀÄÄÄDebug
+        ³   ai_controller.cpp.obj.dt.d.json
+        ³   ai_controller.cpp.obj.dt.module.json
+        ³   ai_controller.cpp.obj.dt.module.json.command
+        ³   ai_controller.hpp.obj.dt.d.json
+        ³   ai_controller.hpp.obj.dt.module.json
+        ³   ai_controller.hpp.obj.dt.module.json.command
+        ³   ai_controller.obj
+        ³   animation_holder.cpp.obj.dt.d.json
+        ³   animation_holder.cpp.obj.dt.module.json
+        ³   animation_holder.cpp.obj.dt.module.json.command
+        ³   animation_holder.hpp.obj.dt.d.json
+        ³   animation_holder.hpp.obj.dt.module.json
+        ³   animation_holder.hpp.obj.dt.module.json.command
+        ³   animation_holder.obj
+        ³   animation_state.hpp.obj.dt.d.json
+        ³   animation_state.hpp.obj.dt.module.json
+        ³   animation_state.hpp.obj.dt.module.json.command
+        ³   animator.cpp.obj.dt.d.json
+        ³   animator.cpp.obj.dt.module.json
+        ³   animator.cpp.obj.dt.module.json.command
+        ³   animator.hpp.obj.dt.d.json
+        ³   animator.hpp.obj.dt.module.json
+        ³   animator.hpp.obj.dt.module.json.command
+        ³   animator.obj
+        ³   asset_manager.cpp.obj.dt.d.json
+        ³   asset_manager.cpp.obj.dt.module.json
+        ³   asset_manager.cpp.obj.dt.module.json.command
+        ³   asset_manager.hpp.obj.dt.d.json
+        ³   asset_manager.hpp.obj.dt.module.json
+        ³   asset_manager.hpp.obj.dt.module.json.command
+        ³   asset_manager.obj
+        ³   asset_setter.cpp.obj.dt.d.json
+        ³   asset_setter.cpp.obj.dt.module.json
+        ³   asset_setter.cpp.obj.dt.module.json.command
+        ³   asset_setter.hpp.obj.dt.d.json
+        ³   asset_setter.hpp.obj.dt.module.json
+        ³   asset_setter.hpp.obj.dt.module.json.command
+        ³   asset_setter.obj
+        ³   bow.cpp.obj.dt.d.json
+        ³   bow.cpp.obj.dt.module.json
+        ³   bow.cpp.obj.dt.module.json.command
+        ³   bow.hpp.obj.dt.d.json
+        ³   bow.hpp.obj.dt.module.json
+        ³   bow.hpp.obj.dt.module.json.command
+        ³   broken_column.cpp.obj.dt.d.json
+        ³   broken_column.cpp.obj.dt.module.json
+        ³   broken_column.cpp.obj.dt.module.json.command
+        ³   broken_column.hpp.obj.dt.d.json
+        ³   broken_column.hpp.obj.dt.module.json
+        ³   broken_column.hpp.obj.dt.module.json.command
+        ³   broken_column.obj
+        ³   character.cpp.obj.dt.d.json
+        ³   character.cpp.obj.dt.module.json
+        ³   character.cpp.obj.dt.module.json.command
+        ³   character.hpp.obj.dt.d.json
+        ³   character.hpp.obj.dt.module.json
+        ³   character.hpp.obj.dt.module.json.command
+        ³   character.obj
+        ³   character_panel.cpp.obj.dt.d.json
+        ³   character_panel.cpp.obj.dt.module.json
+        ³   character_panel.cpp.obj.dt.module.json.command
+        ³   character_panel.hpp.obj.dt.d.json
+        ³   character_panel.hpp.obj.dt.module.json
+        ³   character_panel.hpp.obj.dt.module.json.command
+        ³   character_panel.obj
+        ³   chest_left.cpp.obj.dt.d.json
+        ³   chest_left.cpp.obj.dt.module.json
+        ³   chest_left.cpp.obj.dt.module.json.command
+        ³   chest_left.hpp.obj.dt.d.json
+        ³   chest_left.hpp.obj.dt.module.json
+        ³   chest_left.hpp.obj.dt.module.json.command
+        ³   chest_left.obj
+        ³   chest_right.cpp.obj.dt.d.json
+        ³   chest_right.cpp.obj.dt.module.json
+        ³   chest_right.cpp.obj.dt.module.json.command
+        ³   chest_right.hpp.obj.dt.d.json
+        ³   chest_right.hpp.obj.dt.module.json
+        ³   chest_right.hpp.obj.dt.module.json.command
+        ³   chest_right.obj
+        ³   collision_checker.cpp.obj.dt.d.json
+        ³   collision_checker.cpp.obj.dt.module.json
+        ³   collision_checker.cpp.obj.dt.module.json.command
+        ³   collision_checker.hpp.obj.dt.d.json
+        ³   collision_checker.hpp.obj.dt.module.json
+        ³   collision_checker.hpp.obj.dt.module.json.command
+        ³   collision_checker.inl.obj.dt.d.json
+        ³   collision_checker.inl.obj.dt.module.json
+        ³   collision_checker.inl.obj.dt.module.json.command
+        ³   collision_checker.obj
+        ³   collision_grid.cpp.obj.dt.d.json
+        ³   collision_grid.cpp.obj.dt.module.json
+        ³   collision_grid.cpp.obj.dt.module.json.command
+        ³   collision_grid.hpp.obj.dt.d.json
+        ³   collision_grid.hpp.obj.dt.module.json
+        ³   collision_grid.hpp.obj.dt.module.json.command
+        ³   collision_grid.obj
+        ³   column.cpp.obj.dt.d.json
+        ³   column.cpp.obj.dt.module.json
+        ³   column.cpp.obj.dt.module.json.command
+        ³   column.hpp.obj.dt.d.json
+        ³   column.hpp.obj.dt.module.json
+        ³   column.hpp.obj.dt.module.json.command
+        ³   column.obj
+        ³   combat_system.cpp.obj.dt.d.json
+        ³   combat_system.cpp.obj.dt.module.json
+        ³   combat_system.cpp.obj.dt.module.json.command
+        ³   combat_system.obj
+        ³   Config.hpp.obj.dt.d.json
+        ³   Config.hpp.obj.dt.module.json
+        ³   Config.hpp.obj.dt.module.json.command
+        ³   control_panel.cpp.obj.dt.d.json
+        ³   control_panel.cpp.obj.dt.module.json
+        ³   control_panel.cpp.obj.dt.module.json.command
+        ³   control_panel.hpp.obj.dt.d.json
+        ³   control_panel.hpp.obj.dt.module.json
+        ³   control_panel.hpp.obj.dt.module.json.command
+        ³   control_panel.obj
+        ³   csv.cpp.obj.dt.d.json
+        ³   csv.cpp.obj.dt.module.json
+        ³   csv.cpp.obj.dt.module.json.command
+        ³   csv.hpp.obj.dt.d.json
+        ³   csv.hpp.obj.dt.module.json
+        ³   csv.hpp.obj.dt.module.json.command
+        ³   csv.obj
+        ³   dialogue_repository.cpp.obj.dt.d.json
+        ³   dialogue_repository.cpp.obj.dt.module.json
+        ³   dialogue_repository.cpp.obj.dt.module.json.command
+        ³   dialogue_repository.hpp.obj.dt.d.json
+        ³   dialogue_repository.hpp.obj.dt.module.json
+        ³   dialogue_repository.hpp.obj.dt.module.json.command
+        ³   dialogue_repository.obj
+        ³   dialogue_system.cpp.obj.dt.d.json
+        ³   dialogue_system.cpp.obj.dt.module.json
+        ³   dialogue_system.cpp.obj.dt.module.json.command
+        ³   dialogue_system.hpp.obj.dt.d.json
+        ³   dialogue_system.hpp.obj.dt.module.json
+        ³   dialogue_system.hpp.obj.dt.module.json.command
+        ³   dialogue_system.obj
+        ³   direction.hpp.obj.dt.d.json
+        ³   direction.hpp.obj.dt.module.json
+        ³   direction.hpp.obj.dt.module.json.command
+        ³   enemy.cpp.obj.dt.d.json
+        ³   enemy.cpp.obj.dt.module.json
+        ³   enemy.cpp.obj.dt.module.json.command
+        ³   enemy.hpp.obj.dt.d.json
+        ³   enemy.hpp.obj.dt.module.json
+        ³   enemy.hpp.obj.dt.module.json.command
+        ³   enemy.obj
+        ³   entity.cpp.obj.dt.d.json
+        ³   entity.cpp.obj.dt.module.json
+        ³   entity.cpp.obj.dt.module.json.command
+        ³   entity.hpp.obj.dt.d.json
+        ³   entity.hpp.obj.dt.module.json
+        ³   entity.hpp.obj.dt.module.json.command
+        ³   entity.obj
+        ³   equipment.cpp.obj.dt.d.json
+        ³   equipment.cpp.obj.dt.module.json
+        ³   equipment.cpp.obj.dt.module.json.command
+        ³   equipment.hpp.obj.dt.d.json
+        ³   equipment.hpp.obj.dt.module.json
+        ³   equipment.hpp.obj.dt.module.json.command
+        ³   equipment.obj
+        ³   event_manager.cpp.obj.dt.d.json
+        ³   event_manager.cpp.obj.dt.module.json.command
+        ³   event_manager.hpp.obj.dt.d.json
+        ³   event_manager.hpp.obj.dt.module.json
+        ³   event_manager.hpp.obj.dt.module.json.command
+        ³   event_manager.obj
+        ³   FreeFuncs.obj
+        ³   game.cpp.obj.dt.d.json
+        ³   game.cpp.obj.dt.module.json
+        ³   game.cpp.obj.dt.module.json.command
+        ³   game.hpp.obj.dt.d.json
+        ³   game.hpp.obj.dt.module.json
+        ³   game.hpp.obj.dt.module.json.command
+        ³   game.obj
+        ³   Header.h.obj.dt.d.json
+        ³   Header.h.obj.dt.module.json
+        ³   Header.h.obj.dt.module.json.command
+        ³   hunter_bow.cpp.obj.dt.d.json
+        ³   hunter_bow.cpp.obj.dt.module.json
+        ³   hunter_bow.cpp.obj.dt.module.json.command
+        ³   hunter_bow.hpp.obj.dt.d.json
+        ³   hunter_bow.hpp.obj.dt.module.json
+        ³   hunter_bow.hpp.obj.dt.module.json.command
+        ³   ImageLayer.obj
+        ³   inventory.cpp.obj.dt.d.json
+        ³   inventory.cpp.obj.dt.module.json
+        ³   inventory.cpp.obj.dt.module.json.command
+        ³   inventory.hpp.obj.dt.d.json
+        ³   inventory.hpp.obj.dt.module.json
+        ³   inventory.hpp.obj.dt.module.json.command
+        ³   inventory.obj
+        ³   inventory_component.cpp.obj.dt.d.json
+        ³   inventory_component.cpp.obj.dt.module.json
+        ³   inventory_component.cpp.obj.dt.module.json.command
+        ³   inventory_component.hpp.obj.dt.d.json
+        ³   inventory_component.hpp.obj.dt.module.json
+        ³   inventory_component.hpp.obj.dt.module.json.command
+        ³   inventory_panel.cpp.obj.dt.d.json
+        ³   inventory_panel.cpp.obj.dt.module.json
+        ³   inventory_panel.cpp.obj.dt.module.json.command
+        ³   inventory_panel.hpp.obj.dt.d.json
+        ³   inventory_panel.hpp.obj.dt.module.json
+        ³   inventory_panel.hpp.obj.dt.module.json.command
+        ³   item_entity.cpp.obj.dt.d.json
+        ³   item_entity.cpp.obj.dt.module.json
+        ³   item_entity.cpp.obj.dt.module.json.command
+        ³   item_entity.hpp.obj.dt.d.json
+        ³   item_entity.hpp.obj.dt.module.json
+        ³   item_entity.hpp.obj.dt.module.json.command
+        ³   item_entity.obj
+        ³   item_registry.cpp.obj.dt.d.json
+        ³   item_registry.cpp.obj.dt.module.json
+        ³   item_registry.cpp.obj.dt.module.json.command
+        ³   item_registry.hpp.obj.dt.d.json
+        ³   item_registry.hpp.obj.dt.module.json
+        ³   item_registry.hpp.obj.dt.module.json.command
+        ³   item_registry.obj
+        ³   item_registry_new.cpp.obj.dt.d.json
+        ³   item_registry_new.cpp.obj.dt.module.json
+        ³   item_registry_new.cpp.obj.dt.module.json.command
+        ³   item_registry_new.hpp.obj.dt.d.json
+        ³   item_registry_new.hpp.obj.dt.module.json
+        ³   item_registry_new.hpp.obj.dt.module.json.command
+        ³   item_stats.cpp.obj.dt.d.json
+        ³   item_stats.cpp.obj.dt.module.json
+        ³   item_stats.cpp.obj.dt.module.json.command
+        ³   item_stats.hpp.obj.dt.d.json
+        ³   item_stats.hpp.obj.dt.module.json
+        ³   item_stats.hpp.obj.dt.module.json.command
+        ³   item_stats.obj
+        ³   json.hpp.obj.dt.module.json.command
+        ³   landscape.cpp.obj.dt.d.json
+        ³   landscape.cpp.obj.dt.module.json
+        ³   landscape.cpp.obj.dt.module.json.command
+        ³   landscape.hpp.obj.dt.d.json
+        ³   landscape.hpp.obj.dt.module.json
+        ³   landscape.hpp.obj.dt.module.json.command
+        ³   landscape.obj
+        ³   LayerGroup.obj
+        ³   loot_system.cpp.obj.dt.d.json
+        ³   loot_system.cpp.obj.dt.module.json
+        ³   loot_system.cpp.obj.dt.module.json.command
+        ³   loot_system.hpp.obj.dt.d.json
+        ³   loot_system.hpp.obj.dt.module.json
+        ³   loot_system.hpp.obj.dt.module.json.command
+        ³   loot_system.obj
+        ³   Maghreb.Build.CppClean.log
+        ³   Maghreb.exe.recipe
+        ³   Maghreb.ilk
+        ³   Maghreb.log
+        ³   Maghreb.vcxproj.FileListAbsolute.txt
+        ³   main.cpp.obj.dt.d.json
+        ³   main.cpp.obj.dt.module.json
+        ³   main.cpp.obj.dt.module.json.command
+        ³   main.obj
+        ³   Map.hpp.obj.dt.d.json
+        ³   Map.hpp.obj.dt.module.json
+        ³   Map.hpp.obj.dt.module.json.command
+        ³   Map.obj
+        ³   memory.obj.dt.d.json
+        ³   memory.obj.dt.module.json
+        ³   memory.obj.dt.module.json.command
+        ³   miniz.c.obj.dt.module.json.command
+        ³   miniz.obj
+        ³   missile.cpp.obj.dt.d.json
+        ³   missile.cpp.obj.dt.module.json
+        ³   missile.cpp.obj.dt.module.json.command
+        ³   missile.hpp.obj.dt.d.json
+        ³   missile.hpp.obj.dt.module.json
+        ³   missile.hpp.obj.dt.module.json.command
+        ³   missile.obj
+        ³   missiles.cpp.obj.dt.d.json
+        ³   missiles.cpp.obj.dt.module.json
+        ³   missiles.cpp.obj.dt.module.json.command
+        ³   missiles.hpp.obj.dt.d.json
+        ³   missiles.hpp.obj.dt.module.json
+        ³   missiles.hpp.obj.dt.module.json.command
+        ³   missiles.obj
+        ³   missile_manager.cpp.obj.dt.d.json
+        ³   missile_manager.cpp.obj.dt.module.json
+        ³   missile_manager.cpp.obj.dt.module.json.command
+        ³   missile_manager.hpp.obj.dt.d.json
+        ³   missile_manager.hpp.obj.dt.module.json
+        ³   missile_manager.hpp.obj.dt.module.json.command
+        ³   missile_manager.obj
+        ³   Mouse.hpp.obj.dt.d.json
+        ³   Mouse.hpp.obj.dt.module.json
+        ³   Mouse.hpp.obj.dt.module.json.command
+        ³   mouse_handler.cpp.obj.dt.d.json
+        ³   mouse_handler.cpp.obj.dt.module.json
+        ³   mouse_handler.cpp.obj.dt.module.json.command
+        ³   mouse_handler.hpp.obj.dt.d.json
+        ³   mouse_handler.hpp.obj.dt.module.json
+        ³   mouse_handler.hpp.obj.dt.module.json.command
+        ³   mouse_handler.obj
+        ³   movement_controller.cpp.obj.dt.d.json
+        ³   movement_controller.cpp.obj.dt.module.json
+        ³   movement_controller.cpp.obj.dt.module.json.command
+        ³   movement_controller.hpp.obj.dt.d.json
+        ³   movement_controller.hpp.obj.dt.module.json
+        ³   movement_controller.hpp.obj.dt.module.json.command
+        ³   movement_controller.obj
+        ³   music_player.hpp.obj.dt.d.json
+        ³   music_player.hpp.obj.dt.module.json
+        ³   music_player.hpp.obj.dt.module.json.command
+        ³   music_player.obj
+        ³   npc.cpp.obj.dt.d.json
+        ³   npc.cpp.obj.dt.module.json
+        ³   npc.cpp.obj.dt.module.json.command
+        ³   npc.hpp.obj.dt.d.json
+        ³   npc.hpp.obj.dt.module.json
+        ³   npc.hpp.obj.dt.module.json.command
+        ³   npc.obj
+        ³   Object.cpp.obj.dt.d.json
+        ³   Object.cpp.obj.dt.module.json
+        ³   Object.cpp.obj.dt.module.json.command
+        ³   Object.hpp.obj.dt.d.json
+        ³   Object.hpp.obj.dt.module.json
+        ³   Object.hpp.obj.dt.module.json.command
+        ³   Object.obj
+        ³   ObjectGroup.cpp.obj.dt.d.json
+        ³   ObjectGroup.cpp.obj.dt.module.json
+        ³   ObjectGroup.cpp.obj.dt.module.json.command
+        ³   ObjectGroup.obj
+        ³   ObjectTypes.obj
+        ³   panel.cpp.obj.dt.d.json
+        ³   panel.cpp.obj.dt.module.json
+        ³   panel.cpp.obj.dt.module.json.command
+        ³   panel.hpp.obj.dt.d.json
+        ³   panel.hpp.obj.dt.module.json
+        ³   panel.hpp.obj.dt.module.json.command
+        ³   panel.obj
+        ³   path_finder.cpp.obj.dt.d.json
+        ³   path_finder.cpp.obj.dt.module.json
+        ³   path_finder.cpp.obj.dt.module.json.command
+        ³   path_finder.obj
+        ³   player.cpp.obj.dt.d.json
+        ³   player.cpp.obj.dt.module.json
+        ³   player.cpp.obj.dt.module.json.command
+        ³   player.hpp.obj.dt.d.json
+        ³   player.hpp.obj.dt.module.json
+        ³   player.hpp.obj.dt.module.json.command
+        ³   player.obj
+        ³   Property.obj
+        ³   pugixml.obj
+        ³   Rect.inl.obj.dt.d.json
+        ³   Rect.inl.obj.dt.module.json
+        ³   Rect.inl.obj.dt.module.json.command
+        ³   RenderTarget.hpp.obj.dt.d.json
+        ³   RenderTarget.hpp.obj.dt.module.json
+        ³   RenderTarget.hpp.obj.dt.module.json.command
+        ³   shared_context.hpp.obj.dt.d.json
+        ³   shared_context.hpp.obj.dt.module.json
+        ³   shared_context.hpp.obj.dt.module.json.command
+        ³   skelbow.cpp.obj.dt.d.json
+        ³   skelbow.cpp.obj.dt.module.json
+        ³   skelbow.cpp.obj.dt.module.json.command
+        ³   skelbow.hpp.obj.dt.d.json
+        ³   skelbow.hpp.obj.dt.module.json
+        ³   skelbow.hpp.obj.dt.module.json.command
+        ³   skelbow.obj
+        ³   sound_player.cpp.obj.dt.d.json
+        ³   sound_player.cpp.obj.dt.module.json
+        ³   sound_player.cpp.obj.dt.module.json.command
+        ³   sound_player.hpp.obj.dt.d.json
+        ³   sound_player.hpp.obj.dt.module.json
+        ³   sound_player.hpp.obj.dt.module.json.command
+        ³   sound_player.obj
+        ³   Source.cpp.obj.dt.d.json
+        ³   Source.cpp.obj.dt.module.json
+        ³   Source.cpp.obj.dt.module.json.command
+        ³   spells.cpp.obj.dt.d.json
+        ³   spells.cpp.obj.dt.module.json
+        ³   spells.cpp.obj.dt.module.json.command
+        ³   spells.hpp.obj.dt.d.json
+        ³   spells.hpp.obj.dt.module.json
+        ³   spells.hpp.obj.dt.module.json.command
+        ³   spells.obj
+        ³   spells_panel.cpp.obj.dt.d.json
+        ³   spells_panel.cpp.obj.dt.module.json
+        ³   spells_panel.cpp.obj.dt.module.json.command
+        ³   spells_panel.hpp.obj.dt.d.json
+        ³   spells_panel.hpp.obj.dt.module.json
+        ³   spells_panel.hpp.obj.dt.module.json.command
+        ³   spells_panel.obj
+        ³   spell_registry.cpp.obj.dt.d.json
+        ³   spell_registry.cpp.obj.dt.module.json
+        ³   spell_registry.cpp.obj.dt.module.json.command
+        ³   spell_registry.hpp.obj.dt.d.json
+        ³   spell_registry.hpp.obj.dt.module.json
+        ³   spell_registry.hpp.obj.dt.module.json.command
+        ³   Sprite.hpp.obj.dt.d.json
+        ³   Sprite.hpp.obj.dt.module.json
+        ³   Sprite.hpp.obj.dt.module.json.command
+        ³   sprite_effect.cpp.obj.dt.d.json
+        ³   sprite_effect.cpp.obj.dt.module.json
+        ³   sprite_effect.cpp.obj.dt.module.json.command
+        ³   sprite_effect.hpp.obj.dt.d.json
+        ³   sprite_effect.hpp.obj.dt.module.json
+        ³   sprite_effect.hpp.obj.dt.module.json.command
+        ³   sprite_effect.obj
+        ³   stats_component.cpp.obj.dt.d.json
+        ³   stats_component.cpp.obj.dt.module.json
+        ³   stats_component.cpp.obj.dt.module.json.command
+        ³   stats_component.hpp.obj.dt.d.json
+        ³   stats_component.hpp.obj.dt.module.json
+        ³   stats_component.hpp.obj.dt.module.json.command
+        ³   stats_component.obj
+        ³   string_utils.cpp.obj.dt.d.json
+        ³   string_utils.cpp.obj.dt.module.json
+        ³   string_utils.cpp.obj.dt.module.json.command
+        ³   string_utils.hpp.obj.dt.d.json
+        ³   string_utils.hpp.obj.dt.module.json
+        ³   string_utils.hpp.obj.dt.module.json.command
+        ³   string_utils.obj
+        ³   Texture.hpp.obj.dt.d.json
+        ³   Texture.hpp.obj.dt.module.json
+        ³   Texture.hpp.obj.dt.module.json.command
+        ³   TileLayer.obj
+        ³   Tileset.obj
+        ³   tile_manager.cpp.obj.dt.d.json
+        ³   tile_manager.cpp.obj.dt.module.json
+        ³   tile_manager.cpp.obj.dt.module.json.command
+        ³   tile_manager.hpp.obj.dt.d.json
+        ³   tile_manager.hpp.obj.dt.module.json
+        ³   tile_manager.hpp.obj.dt.module.json.command
+        ³   tile_manager.obj
+        ³   trade_system.cpp.obj.dt.d.json
+        ³   trade_system.cpp.obj.dt.module.json
+        ³   trade_system.cpp.obj.dt.module.json.command
+        ³   trade_system.hpp.obj.dt.d.json
+        ³   trade_system.hpp.obj.dt.module.json
+        ³   trade_system.hpp.obj.dt.module.json.command
+        ³   trade_system.obj
+        ³   Transformable.hpp.obj.dt.d.json
+        ³   Transformable.hpp.obj.dt.module.json
+        ³   Transformable.hpp.obj.dt.module.json.command
+        ³   Types.hpp.obj.dt.d.json
+        ³   Types.hpp.obj.dt.module.json
+        ³   Types.hpp.obj.dt.module.json.command
+        ³   type_converter.cpp.obj.dt.d.json
+        ³   type_converter.cpp.obj.dt.module.json
+        ³   type_converter.cpp.obj.dt.module.json.command
+        ³   type_converter.hpp.obj.dt.d.json
+        ³   type_converter.hpp.obj.dt.module.json
+        ³   type_converter.hpp.obj.dt.module.json.command
+        ³   type_converter.obj
+        ³   utils.hpp.obj.dt.d.json
+        ³   utils.hpp.obj.dt.module.json
+        ³   utils.hpp.obj.dt.module.json.command
+        ³   vc145.idb
+        ³   vc145.pdb
+        ³   vector.obj.dt.d.json
+        ³   vector.obj.dt.module.json
+        ³   vector.obj.dt.module.json.command
+        ³   window.cpp.obj.dt.d.json
+        ³   window.cpp.obj.dt.module.json
+        ³   window.cpp.obj.dt.module.json.command
+        ³   window.hpp.obj.dt.d.json
+        ³   window.hpp.obj.dt.module.json
+        ³   window.hpp.obj.dt.module.json.command
+        ³   window.obj
+        ³   xhash.obj.dt.d.json
+        ³   xhash.obj.dt.module.json
+        ³   xhash.obj.dt.module.json.command
+        ³   xlocbuf.obj.dt.d.json
+        ³   xlocbuf.obj.dt.module.json
+        ³   xlocbuf.obj.dt.module.json.command
+        ³   xmemory.obj.dt.d.json
+        ³   xmemory.obj.dt.module.json
+        ³   xmemory.obj.dt.module.json.command
+        ³   xstring.obj.dt.d.json
+        ³   xstring.obj.dt.module.json
+        ³   xstring.obj.dt.module.json.command
+        ³   
+        ÃÄÄÄlibs
+        ³   ÀÄÄÄtmxlite
+        ³       ÀÄÄÄsrc
+        ³           ÀÄÄÄdetail
+        ÃÄÄÄMaghreb.tlog
+        ³       CL.command.1.tlog
+        ³       Cl.items.tlog
+        ³       CL.read.1.tlog
+        ³       CL.write.1.tlog
+        ³       link.command.1.tlog
+        ³       link.read.1.tlog
+        ³       link.secondary.1.tlog
+        ³       link.write.1.tlog
+        ³       Maghreb.lastbuildstate
+        ³       
+        ÃÄÄÄMaghreb_MD.tlog
+        ÃÄÄÄmicrosoft
+        ³   ÀÄÄÄSTL
+        ÀÄÄÄsrc

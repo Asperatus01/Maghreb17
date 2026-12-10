@@ -85,6 +85,12 @@
     <Filter Include="Исходные файлы\monsters">
       <UniqueIdentifier>{c656aeb9-1efe-4667-b737-48078dca4f83}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Исходные файлы\magic">
+      <UniqueIdentifier>{ed7c4402-9e82-4b3d-80a8-bd20a5068fb7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Файлы заголовков\magic">
+      <UniqueIdentifier>{36e0b56f-d60c-47a4-a5af-478f7691aa7a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="libs\tmxlite\src\FreeFuncs.cpp">
@@ -264,6 +270,18 @@
     <ClCompile Include="src\spells_panel.cpp">
       <Filter>Исходные файлы\panels</Filter>
     </ClCompile>
+    <ClCompile Include="src\csv.cpp">
+      <Filter>Исходные файлы\utils</Filter>
+    </ClCompile>
+    <ClCompile Include="src\missiles.cpp">
+      <Filter>Исходные файлы\panels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\missile.cpp">
+      <Filter>Исходные файлы\magic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\missile_manager.cpp">
+      <Filter>Исходные файлы\magic</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\main\game.hpp">
@@ -415,6 +433,18 @@
     </ClInclude>
     <ClInclude Include="include\panels\spells_panel.hpp">
       <Filter>Файлы заголовков\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="include\utils\csv.hpp">
+      <Filter>Файлы заголовков\utils</Filter>
+    </ClInclude>
+    <ClInclude Include="include\panels\missiles.hpp">
+      <Filter>Файлы заголовков\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="include\magic\missile.hpp">
+      <Filter>Файлы заголовков\magic</Filter>
+    </ClInclude>
+    <ClInclude Include="include\magic\missile_manager.hpp">
+      <Filter>Файлы заголовков\magic</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

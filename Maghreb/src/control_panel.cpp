@@ -69,8 +69,7 @@ void ControlPanel::onCreate()
 	createPanelButton();
 	createCellsCP();
 
-	m_spellIcon.setPosition(panelPos + kSpellIconLocalPos);
-	m_spellIconZone = sf::FloatRect(panelPos + kSpellIconLocalPos, kSpellIconSize);
+	m_spellIconSprite.setPosition(panelPos + kSpellIconLocalPos);
 
 	m_information.setFont(*m_context.m_fontPtr);
 	m_information.setStyle(sf::Text::Italic);
@@ -196,11 +195,27 @@ void ControlPanel::performAction(Action action)
 	}
 }
 
-// Заглушка выбора заклинания: вызвать, когда будет готова панель выбора
-void ControlPanel::onSpellChosen(SpellId id)
-{
+void ControlPanel::setSelectedSpellIcon(const std::string& path) {
+	if (path.empty()) return;         // kUnknown: пустые пути — ничего не меняем
+	if (path == m_spellIconPath) return;   // та же иконка — ничего не перезагружаем
+
+	// Загрузка текстуры — через кэш/менеджер ресурсов, не sf::Texture с диска
+	sf::Texture* tex = &AssetManager::getTexture(path);   // <-- подставь свой способ
+	if (!tex) {
+		std::cerr << "[UI] missing spell icon: " << path << "\n";
+		return;
+	}
+
+	m_spellIconSprite.setTexture(*tex, true);
+	m_spellIconPath = path;
+}
+
+void ControlPanel::onSpellChosen(SpellId id) {
+	if (id == m_selectedSpell)
+		return;   // тот же спелл — не перезагружаем иконку
+
 	m_selectedSpell = id;
-	// Позже выбор переедет в Player: m_context.m_playerPtr->setSelectedSpell(id);
+	setSelectedSpellIcon(SpellRegistry::get(id).largeIconPath);
 }
 
 void ControlPanel::drawDrainedBulb(sf::RenderTarget& target, const sf::Sprite& bulbProto,
@@ -344,8 +359,8 @@ void ControlPanel::draw(sf::RenderTarget& target) const
 		drawItemInfo(target);
 
 	// Иконка выбранного заклинания (пока спеллы не выбраны — пустая зона)
-	/*if (m_selectedSpell != SpellId::None)
-		target.draw(m_spellIcon);*/
+	if (m_selectedSpell != SpellId::None)
+		target.draw(m_spellIconSprite);
 
 	//Предмет в руке — поверх всего интерфейса
 	drawCarriedItem(target);

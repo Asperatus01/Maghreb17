@@ -19,7 +19,6 @@ public:
 
 	// Вызов из handleLeftClick. Возвращает true, если клик съеден панелью
 	bool handleClick(const sf::Vector2i& mousePos);
-
 	void render(sf::RenderTarget* target);
 
 	sf::Sprite& getSprite() { return m_panelSprite; }   // для isOverPanel

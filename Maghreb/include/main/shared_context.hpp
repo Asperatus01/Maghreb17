@@ -21,6 +21,7 @@ class AnimationHolder;
 class Inventory;
 class CharacterPanel;
 class SpellsPanel;
+class MissileManager;
 // Диалог
 class DialogueSystem; // forward
 class DialogueRepository;
@@ -47,6 +48,7 @@ public:
 		, m_mouseHandlerPtr(nullptr)
 		, m_musicPlayerPtr(nullptr)
 		, m_soundPlayerPtr(nullptr)
+		, m_missileMgrPtr(nullptr)
 		, m_renderWindowPtr(nullptr)
 		, m_debugMode(false)
 		, m_currentMap(0)
@@ -72,6 +74,7 @@ public:
 	MouseHandler*            m_mouseHandlerPtr;
 	MusicPlayer*             m_musicPlayerPtr;
 	SoundPlayer*             m_soundPlayerPtr;
+	MissileManager*           m_missileMgrPtr;
 	sf::Font*                m_fontPtr;
 
 	void toggleDebugMode() {

@@ -6,6 +6,7 @@
 #include "loader/tile_manager.hpp"
 #include "main/asset_setter.hpp"
 #include "main/collision_grid.hpp"
+#include "entities/enemy.hpp"
 #include <cmath>
 #include <algorithm>
 #include <iostream>

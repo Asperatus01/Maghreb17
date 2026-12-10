@@ -14,6 +14,8 @@
 #include "objects/item_entity.hpp"// <-- Новое, создание предмета из CSV-файла
 #include "monsters/skelbow.hpp"
 #include "entities/player.hpp"
+#include "entities/enemy.hpp"
+#include "magic/missile.hpp"
 
 
 
@@ -32,6 +34,16 @@ void AssetSetter::deleteEntity(Entity* entity) {
 		m_monsters.end()
 	);*/
 }
+
+// AssetSetter.cpp
+std::vector<ICombatTarget*> AssetSetter::getTargets() const {
+	std::vector<ICombatTarget*> targets;
+	targets.reserve(m_monsters.size());
+	for (const auto& m : m_monsters)
+		targets.push_back(m.get());   // unique_ptr<Enemy> -> Enemy* -> ICombatTarget*
+	return targets;
+}
+
 
 template <typename StorageT>
 bool AssetSetter::setStorage(const sf::Vector2i& tilePos, const std::string& lootName)
@@ -140,9 +152,15 @@ void AssetSetter::setNPC() {
 
 void AssetSetter::setMonster() {
 	// Пока один скелет на фиксированной точке — для теста анимации
-	auto monster = std::make_unique<Skelbow>(m_context);
-	m_monsters.push_back(std::move(monster));
-	setEntity(m_monsters.back(), 26, 30);
+	//auto monster = std::make_unique<Skelbow>(m_context);
+	m_monsters.push_back(std::move(std::make_unique<Skelbow>(m_context)));
+	setEntity(m_monsters.back(), 30, 39);
+
+	m_monsters.push_back(std::move(std::make_unique<Skelbow>(m_context)));
+	setEntity(m_monsters.back(), 32, 38);
+
+	m_monsters.push_back(std::move(std::make_unique<Skelbow>(m_context)));
+	setEntity(m_monsters.back(), 29, 38);
 }
 
 void AssetSetter::setInteractiveObjects() {

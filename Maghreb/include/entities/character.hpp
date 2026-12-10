@@ -7,6 +7,7 @@
 #include "ai/movement_controller.hpp"
 #include "ai/direction.hpp"
 #include "main/animation_state.hpp"
+#include "magic/missile.hpp"
 
 class ItemEntity;
 
@@ -20,7 +21,7 @@ enum class AttackKind {
 	Frost        // магия холода  — "qma"
 };
 
-class Character : public Entity {
+class Character : public Entity, public ICombatTarget {
 public:
 	typedef AnimationState AS;
 
@@ -35,7 +36,16 @@ public:
 	// Боевой интерфейс (общий для Player и Enemy)
 	virtual int getAttack() const;
 	virtual int getDefense() const;
-	virtual void takeDamage(int amount);
+
+	// --- ICombatTarget ---
+	sf::FloatRect getBounds() const override;
+	void takeDamage(int amount, MagicElement element) override;
+	bool isAlive() const override;
+	// isUndead() не переопределяем: дефолт false, его переопределит Monster
+
+	// Боевой интерфейс: физический урон — частный случай элемента Physical
+	void takeDamage(int amount);
+	// --------------------
 
 	// Состояние персонажа
 	bool isAttacking() const;
@@ -102,6 +112,8 @@ protected:
 	virtual void tickAnimation(sf::Time const dt) = 0; // и свой Update
 	virtual bool animationEnded() const = 0;   // доиграла ли текущая анимация
 
+	// Урон после модификаторов (броня/сопротивление) — для сообщений и анимаций
+	int applyDamage(int amount, MagicElement element) const;
 	
 	// Атрибуты атаки ////////////////////////////////////////////////
 	AttackKind m_attackKind = AttackKind::CloseCombat;

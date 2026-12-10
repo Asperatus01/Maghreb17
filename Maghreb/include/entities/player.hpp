@@ -2,6 +2,7 @@
 
 #include "entities/character.hpp"
 #include "main/animation_holder.hpp"
+#include "panels/spells.hpp"
 #include <SFML/Graphics.hpp>
 #include <vector>
 
@@ -42,6 +43,17 @@ public:
 	void addMessage(const std::wstring& text);
 	void drawMessages(sf::RenderTarget& target, const sf::FloatRect& viewSpace);
 
+	// ===== Заклинания =====
+	SpellId getCurrentSpell() const { return m_currentSpell; }
+	void setCurrentSpell(SpellId id) { m_currentSpell = id; }
+	int getSpellLevel(SpellId id) const { return 1; }   // TODO: уровень из книги
+
+	void spendMana(int amount) {
+		if (amount <= 0) return;
+		m_stats.m_mana = std::max(0, m_stats.m_mana - amount);
+	}
+
+
 	// ===== Геттеры =====
 	sf::Sprite& getSprite();
 	
@@ -55,9 +67,10 @@ public:
 	// Вид атаки как производная экипировки
 	void updateAttackKind();
 	
-	// Диалог
+	// Диалог, заклинания
 	bool isPlayer() const override { return true; }
 
+	
 private:
 	// Анимация: контракт базы (как у Skelbow). Пока пусто —
 	// реализуем, когда появится пакет анимаций игрока
@@ -68,6 +81,10 @@ private:
 	void changeAnimation(); // пересобрать пакет по текущей экипировке
 
 	std::string attackAnimKey() const override;
+
+
+	SpellId m_currentSpell = SpellId::None;   // не выбрано ничего при старте
+
 
 
 	// Компоненты

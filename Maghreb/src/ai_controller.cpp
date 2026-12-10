@@ -6,7 +6,7 @@
 AiController::AiController() {
 	// ¬–≈ћ≈ЌЌќ: чтобы скелет сразу пошЄл гул€ть по полигону.
 	// ѕозже поведение будет ставить спавн (мелкие Ч Wander, элитные Ч что-то ещЄ).
-	m_behavior = Behavior::Wander;
+	//m_behavior = Behavior::Wander;
 }
 
 void AiController::setBehavior(Behavior behavior) {

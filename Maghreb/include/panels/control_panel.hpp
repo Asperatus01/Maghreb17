@@ -20,10 +20,14 @@ public:
 	void update(const sf::Vector2f& mousePos, const sf::Time dt) override; // РЕАЛИЗОВАНА
 	void draw(sf::RenderTarget& target) const override; // РЕАЛИЗОВАНА
 
-	sf::Sprite getPanelSprite() const { return m_panelBoth; } 
+	sf::Sprite getSprite() const { return m_panelBoth; } 
 	
 	// Определяет на какую кнопку нажали в контрольной панели
 	Action getActionUnderMouse(const sf::Vector2f& mouseScreenPos) const;
+
+	// Иконка выбранного заклинания в слоте контрольной панели.
+	// Путь пустой или заклинание невалидно — иконка не трогается
+	void setSelectedSpellIcon(const std::string& path);
 
 	ItemEntity* getHoveredCPItem() const { return m_hoveredCPItem; }
 
@@ -78,6 +82,9 @@ public:
 		return entity;                   // отдаём наружу
 	}
 
+	// Выбор заклинаний 
+	void onSpellChosen(SpellId id); // РЕАЛИЗОВАНА 
+
 private:
 	struct PanelButton {
 		sf::Sprite*  sprite = nullptr;  // оверлей нажатого состояния (фон панели уже содержит "поднятые")
@@ -91,8 +98,7 @@ private:
 	void createPanelButton(); // РЕАЛИЗОВАНА
 
 	
-	// Выбор заклинаний (заглушка)
-	void onSpellChosen(SpellId id); // РЕАЛИЗОВАНА заглушка
+	
 	void drawDrainedBulb(sf::RenderTarget& target, const sf::Sprite& bulbProto,
 		float offsetX, int value, int maxValue) const; // РЕАЛИЗОВАНА
 	// // Отрисовка предметов из ячеек контрольной панели
@@ -126,10 +132,9 @@ private:
 
 	// Зона заклинаний: отображает иконку выбранного заклинания.
 	// Пока не выбрано — рисуется пустая иконка/заглушка.
-	sf::Sprite m_spellIcon;
-	sf::FloatRect m_spellIconZone;                // Зона для заклинаний
 	SpellId    m_selectedSpell = SpellId::None;   // временно здесь; позже переедет в Player
-	bool       m_spellMenuOpen = false;           // заглушка состояния панели выбора
+	sf::Sprite  m_spellIconSprite;
+	std::string m_spellIconPath;   // текущий путь, чтобы не перезагружать ту же текстуру
 
 	std::vector<PanelButton> m_buttons;
 

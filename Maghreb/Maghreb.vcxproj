@@ -182,6 +182,7 @@
     <ClCompile Include="src\column.cpp" />
     <ClCompile Include="src\combat_system.cpp" />
     <ClCompile Include="src\control_panel.cpp" />
+    <ClCompile Include="src\csv.cpp" />
     <ClCompile Include="src\dialogue_repository.cpp" />
     <ClCompile Include="src\dialogue_system.cpp" />
     <ClCompile Include="src\enemy.cpp" />
@@ -196,6 +197,9 @@
     <ClCompile Include="src\landscape.cpp" />
     <ClCompile Include="src\loot_system.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\missile.cpp" />
+    <ClCompile Include="src\missiles.cpp" />
+    <ClCompile Include="src\missile_manager.cpp" />
     <ClCompile Include="src\mouse_handler.cpp" />
     <ClCompile Include="src\movement_controller.cpp" />
     <ClCompile Include="src\music_player.cpp" />
@@ -232,6 +236,8 @@
     <ClInclude Include="include\entities\player.hpp" />
     <ClInclude Include="include\entities\stats_component.hpp" />
     <ClInclude Include="include\loader\tile_manager.hpp" />
+    <ClInclude Include="include\magic\missile.hpp" />
+    <ClInclude Include="include\magic\missile_manager.hpp" />
     <ClInclude Include="include\main\animation_holder.hpp" />
     <ClInclude Include="include\main\animation_state.hpp" />
     <ClInclude Include="include\main\animator.hpp" />
@@ -258,11 +264,13 @@
     <ClInclude Include="include\panels\character_panel.hpp" />
     <ClInclude Include="include\panels\control_panel.hpp" />
     <ClInclude Include="include\panels\inventory.hpp" />
+    <ClInclude Include="include\panels\missiles.hpp" />
     <ClInclude Include="include\panels\panel.hpp" />
     <ClInclude Include="include\panels\spells.hpp" />
     <ClInclude Include="include\panels\spells_panel.hpp" />
     <ClInclude Include="include\sound\music_player.hpp" />
     <ClInclude Include="include\sound\sound_player.hpp" />
+    <ClInclude Include="include\utils\csv.hpp" />
     <ClInclude Include="include\utils\string_utils.hpp" />
     <ClInclude Include="include\utils\type_converter.hpp" />
     <ClInclude Include="include\utils\utils.hpp" />
